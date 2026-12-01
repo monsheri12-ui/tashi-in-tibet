@@ -3,7 +3,7 @@ name: Publish Tashi to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: [.github/workflows/pages.yml, patches/school-dialogue.patch, patches/cinema-cashier.patch, patches/location-labels.patch, patches/object-labels.patch, patches/purchases.patch, patches/dining-room.patch, patches/venues.patch, patches/release-integrity.patch, patches/release-integrity.json, patches/verified_release.py]
+    paths: [.github/workflows/pages.yml, patches/school-dialogue.patch, patches/cinema-cashier.patch, patches/location-labels.patch, patches/object-labels.patch, patches/purchases.patch, patches/dining-room.patch, patches/venues.patch, patches/release-integrity.patch, patches/release-integrity.json, patches/verified_release.py, patches/shop-practice.patch, patches/shop-practice.json]
   workflow_dispatch:
 
 permissions:
@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.event_name != 'push' || github.event.before != '2697e7e970dc80f40fac6660f78ca1f242057928'
+    if: github.event_name != 'push' || github.event.before != 'd3fb5b714ec7e81bd71bf6befec1e1a235a21d5b'
     runs-on: macos-15
     environment:
       name: github-pages
@@ -730,6 +730,9 @@ jobs:
       - name: Apply the release and verify every game file
         run: python3 school-update/patches/verified_release.py dist
 
+      - name: Verify the shop exercises and final release
+        run: python3 school-update/patches/verified_release.py --shop-practice dist
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
@@ -744,7 +747,7 @@ jobs:
         uses: actions/deploy-pages@v5
 
   publish-verified-release:
-    if: github.event_name == 'push' && github.event.before == '2697e7e970dc80f40fac6660f78ca1f242057928'
+    if: github.event_name == 'push' && github.event.before == 'd3fb5b714ec7e81bd71bf6befec1e1a235a21d5b'
     runs-on: ubuntu-24.04
     environment:
       name: github-pages
@@ -756,7 +759,7 @@ jobs:
           persist-credentials: false
           path: release-source
       - name: Apply the update to the verified previous public release
-        run: python3 release-source/patches/verified_release.py --from-pages dist
+        run: python3 release-source/patches/verified_release.py --shop-practice --from-pages dist
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

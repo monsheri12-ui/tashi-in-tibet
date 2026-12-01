@@ -50,9 +50,9 @@ def read_previous_site(directory, meta):
     with concurrent.futures.ThreadPoolExecutor(max_workers=10) as workers:
         list(workers.map(fetch, meta["before"].items()))
 
-def apply_release(directory, meta):
+def apply_release(directory, meta, patch=PATCH):
     require_inventory(directory, meta["before"])
-    subprocess.run(["git", "apply", "--unidiff-zero", "--whitespace=nowarn", str(PATCH)],
+    subprocess.run(["git", "apply", "--unidiff-zero", "--whitespace=nowarn", str(patch)],
                    cwd=directory, check=True)
     manifest = directory / "assets/manifest.json"
     data = json.loads(manifest.read_bytes())
@@ -65,8 +65,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--from-pages", action="store_true")
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--shop-practice", action="store_true")
     args = parser.parse_args()
     info = json.loads(META.read_bytes())
+    patch = PATCH
+    if args.shop_practice:
+        update = json.loads((FILES / "shop-practice.json").read_bytes())
+        info = {"pages": info["pages"], "before": {**info["before"], **info["changes"]}, **update}
+        patch = FILES / "shop-practice.patch"
     if args.from_pages:
         read_previous_site(args.directory, info)
-    apply_release(args.directory, info)
+    apply_release(args.directory, info, patch)

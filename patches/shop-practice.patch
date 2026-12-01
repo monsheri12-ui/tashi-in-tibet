@@ -1,0 +1,51 @@
+--- a/assets/js/game-27.js
++++ b/assets/js/game-27.js
+@@ -1214 +1214 @@
+-   if(s.travel?.place!==c.department)return {changed:false};const ok=form!==1?c.selected.join()===['0','1','2'].join():+value===0;
++   if(s.travel?.place!==c.department)return {changed:false};const ok=form!==1?c.selected.join()===['0','1','2'].join():String(value)==='0';
+@@ -1245 +1245,6 @@
+-    const form=(s.retail.serial+n)%3,parts=request(p),order=[2,0,1],others=goods.filter(o=>o.department===p.department&&o.id!==p.id).slice(0,2),choices=[p,...others];
++    const turn=s.retail.serial+n,form=turn%3,parts=request(p);
++    // Keep the same exercise on retry and reload. Vary placement between products and visits.
++    const seed=hash(p.id)+Math.floor(turn/3);
++    const tileOrders=[[2,0,1],[1,2,0],[2,1,0],[0,2,1],[1,0,2]],order=tileOrders[seed%tileOrders.length];
++    const choiceOrder=[0,1,2].map(i=>(i+seed)%3);
++    const others=goods.filter(o=>o.department===p.department&&o.id!==p.id).slice(0,2),choices=[p,...others];
+@@ -1248 +1253 @@
+-    if(form===1)body+=`<h3>${b('translate')}</h3><p class=bo lang=bo>${escape(parts.join(''))}</p><div class=options>${[1,2,0].map(i=>btn('request-check',i,escape(GameLocale.language==='en'?'I need: '+choices[i].en:'Мне нужен товар: '+choices[i].ru),'option')).join('')}</div>`;
++    if(form===1)body+=`<h3>${b('translate')}</h3><p class=bo lang=bo>${escape(parts.join(''))}</p><div class=options>${choiceOrder.map(i=>btn('request-check',i,escape(GameLocale.language==='en'?'I need: '+choices[i].en:'Мне нужен товар: '+choices[i].ru),'option')).join('')}</div>`;
+--- a/characters-preview.html
++++ b/characters-preview.html
+@@ -7,4 +7,4 @@
+-<link rel="stylesheet" href="assets/regional-gallery.css?v=1.0.7.26">
+-<script src="assets/game-assets.js?v=1.0.7.26" defer></script>
+-<script src="assets/regional-gallery-data.js?v=1.0.7.26" defer></script>
+-<script src="assets/regional-gallery.js?v=1.0.7.26" defer></script>
++<link rel="stylesheet" href="assets/regional-gallery.css?v=1.0.7.27">
++<script src="assets/game-assets.js?v=1.0.7.27" defer></script>
++<script src="assets/regional-gallery-data.js?v=1.0.7.27" defer></script>
++<script src="assets/regional-gallery.js?v=1.0.7.27" defer></script>
+--- a/index.html
++++ b/index.html
+@@ -4,5 +4,5 @@
+-<link rel="stylesheet" href="assets/styles.css?v=1.0.7.26">
+-<link rel="stylesheet" href="assets/book-style.css?v=1.0.7.26">
+-<link rel="stylesheet" href="assets/country-layout.css?v=1.0.7.26">
+-<link rel="stylesheet" href="assets/journey-layout.css?v=1.0.7.26">
+-<script src="assets/game-assets.js?v=1.0.7.26"></script>
++<link rel="stylesheet" href="assets/styles.css?v=1.0.7.27">
++<link rel="stylesheet" href="assets/book-style.css?v=1.0.7.27">
++<link rel="stylesheet" href="assets/country-layout.css?v=1.0.7.27">
++<link rel="stylesheet" href="assets/journey-layout.css?v=1.0.7.27">
++<script src="assets/game-assets.js?v=1.0.7.27"></script>
+@@ -42,5 +42,5 @@
+-<script src="assets/js/game-00.js?v=1.0.7.26"></script><script src="assets/js/game-01.js?v=1.0.7.26"></script><script src="assets/js/game-02.js?v=1.0.7.26"></script><script src="assets/js/game-03.js?v=1.0.7.26"></script><script src="assets/js/game-04.js?v=1.0.7.26"></script><script src="assets/js/game-05.js?v=1.0.7.26"></script>
+-<script src="assets/js/game-06.js?v=1.0.7.26"></script><script src="assets/js/game-07.js?v=1.0.7.26"></script>
+-<script src="assets/js/game-08.js?v=1.0.7.26"></script>
+-<script src="assets/js/game-09.js?v=1.0.7.26"></script><script src="assets/js/game-10.js?v=1.0.7.26"></script><script src="assets/js/game-11.js?v=1.0.7.26"></script><script src="assets/js/game-12.js?v=1.0.7.26"></script><script src="assets/js/game-13.js?v=1.0.7.26"></script><script src="assets/js/game-14.js?v=1.0.7.26"></script><script src="assets/js/game-15.js?v=1.0.7.26"></script><script src="assets/js/game-16.js?v=1.0.7.26"></script><script src="assets/js/game-17.js?v=1.0.7.26"></script><script src="assets/js/game-18.js?v=1.0.7.26"></script><script src="assets/js/game-19.js?v=1.0.7.26"></script><script src="assets/js/game-20.js?v=1.0.7.26"></script><script src="assets/js/game-21.js?v=1.0.7.26"></script><script src="assets/js/game-22.js?v=1.0.7.26"></script><script src="assets/js/game-23.js?v=1.0.7.26"></script><script src="assets/js/game-24.js?v=1.0.7.26"></script><script src="assets/js/game-25.js?v=1.0.7.26"></script><script src="assets/js/game-26.js?v=1.0.7.26"></script><script src="assets/js/game-27.js?v=1.0.7.26"></script><script src="assets/js/game-28.js?v=1.0.7.26"></script>
+-<script src="assets/js/game-29.js?v=1.0.7.26"></script>
++<script src="assets/js/game-00.js?v=1.0.7.27"></script><script src="assets/js/game-01.js?v=1.0.7.27"></script><script src="assets/js/game-02.js?v=1.0.7.27"></script><script src="assets/js/game-03.js?v=1.0.7.27"></script><script src="assets/js/game-04.js?v=1.0.7.27"></script><script src="assets/js/game-05.js?v=1.0.7.27"></script>
++<script src="assets/js/game-06.js?v=1.0.7.27"></script><script src="assets/js/game-07.js?v=1.0.7.27"></script>
++<script src="assets/js/game-08.js?v=1.0.7.27"></script>
++<script src="assets/js/game-09.js?v=1.0.7.27"></script><script src="assets/js/game-10.js?v=1.0.7.27"></script><script src="assets/js/game-11.js?v=1.0.7.27"></script><script src="assets/js/game-12.js?v=1.0.7.27"></script><script src="assets/js/game-13.js?v=1.0.7.27"></script><script src="assets/js/game-14.js?v=1.0.7.27"></script><script src="assets/js/game-15.js?v=1.0.7.27"></script><script src="assets/js/game-16.js?v=1.0.7.27"></script><script src="assets/js/game-17.js?v=1.0.7.27"></script><script src="assets/js/game-18.js?v=1.0.7.27"></script><script src="assets/js/game-19.js?v=1.0.7.27"></script><script src="assets/js/game-20.js?v=1.0.7.27"></script><script src="assets/js/game-21.js?v=1.0.7.27"></script><script src="assets/js/game-22.js?v=1.0.7.27"></script><script src="assets/js/game-23.js?v=1.0.7.27"></script><script src="assets/js/game-24.js?v=1.0.7.27"></script><script src="assets/js/game-25.js?v=1.0.7.27"></script><script src="assets/js/game-26.js?v=1.0.7.27"></script><script src="assets/js/game-27.js?v=1.0.7.27"></script><script src="assets/js/game-28.js?v=1.0.7.27"></script>
++<script src="assets/js/game-29.js?v=1.0.7.27"></script>
