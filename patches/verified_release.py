@@ -1,0 +1,72 @@
+"""Assemble the next Pages release and compare the entire output with the tested archive."""
+import argparse
+import concurrent.futures
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import time
+from urllib.parse import quote
+from urllib.request import Request, urlopen
+
+FILES = Path(__file__).resolve().parent
+META = FILES / "release-integrity.json"
+PATCH = FILES / "release-integrity.patch"
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+def inventory(directory):
+    return {p.relative_to(directory).as_posix(): digest(p.read_bytes())
+            for p in directory.rglob("*") if p.is_file()}
+
+def require_inventory(directory, expected):
+    actual = inventory(directory)
+    if actual != expected:
+        errors = sorted(n for n in actual.keys() | expected.keys() if actual.get(n) != expected.get(n))
+        raise ValueError("Unexpected game files: " + ", ".join(errors))
+    print("Verified", len(actual), "files", flush=True)
+
+def read_previous_site(directory, meta):
+    directory.mkdir(exist_ok=True)
+    def fetch(item):
+        name, expected = item
+        url = meta["pages"] + quote(name) + "?release=" + meta["previous_commit"]
+        for attempt in range(4):
+            try:
+                req = Request(url, headers={"User-Agent": "Tashi-Pages-release"})
+                with urlopen(req, timeout=60) as response:
+                    body = response.read()
+                if digest(body) != expected:
+                    raise ValueError("Previous release checksum mismatch: " + name)
+                target = directory / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(body)
+                return
+            except (OSError, ValueError):
+                if attempt == 3:
+                    raise
+                time.sleep(2 ** attempt)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=10) as workers:
+        list(workers.map(fetch, meta["before"].items()))
+
+def apply_release(directory, meta):
+    require_inventory(directory, meta["before"])
+    subprocess.run(["git", "apply", "--unidiff-zero", "--whitespace=nowarn", str(PATCH)],
+                   cwd=directory, check=True)
+    manifest = directory / "assets/manifest.json"
+    data = json.loads(manifest.read_bytes())
+    data["htmlBytes"] = (directory / "index.html").stat().st_size
+    data["scriptBytes"] = sum(p.stat().st_size for p in (directory / "assets/js").glob("game-*.js"))
+    manifest.write_bytes((json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n").encode())
+    require_inventory(directory, {**meta["before"], **meta["changes"]})
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--from-pages", action="store_true")
+    parser.add_argument("directory", type=Path)
+    args = parser.parse_args()
+    info = json.loads(META.read_bytes())
+    if args.from_pages:
+        read_previous_site(args.directory, info)
+    apply_release(args.directory, info)
