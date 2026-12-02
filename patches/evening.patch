@@ -1,0 +1,96 @@
+--- a/assets/js/game-29.js
++++ b/assets/js/game-29.js
+@@ -2 +2,5 @@
+- const morningWater=DATA.days[0].tasks.find(t=>t.id==='d0-00');if(morningWater)morningWater.acceptedAnswersBo=[...new Set([...(morningWater.acceptedAnswersBo||[]),...['དགོས་རེད','དགོས་ཀྱི་རེད',"དགོས་ཡོད།","དགོས་ཀྱི་ཡོད།"].flatMap(m=>['ང་གཉིད་སད་པའི་རྗེས་ལ་ཆུ་འཐུང་'+m+'།','གཉིད་སད་པའི་རྗེས་ལ་ང་ཆུ་འཐུང་'+m+'།'])])];const onlineAssignment=DATA.officeWork.assignments.find(a=>a.day===3);if(onlineAssignment)for(const a of [onlineAssignment,...(onlineAssignment.variants||[])]){a.brief={...onlineAssignment.brief,bo:'དྲ་ཐོག་ཚོགས་འདུའི་འཆར་གཞི་བཟོ་རོགས་གནང་།',ru:'Пожалуйста, составьте план онлайн-встречи.',en:'Please make a plan for the online meeting.'};a.taskIds=['d3-pc-make','d3-pc-join'];}GameDirectLight.prepare(DATA);GameDaytime.prepare(DATA);const oldRequired=GameDaytime.required;GameDaytime.required=(task,data,day)=>task.id==='d0-clock'||task.catAction==='feed'||task.meal==='dinner'||task.target==='sink'&&task.scene==='kitchen'&&/སྣོད་ཆས་བཀྲུ/.test(task.parts?.join('')||'')&&GameDaytime.parse(task.sourceTime||task.plannedTime||task.time)>=1020||oldRequired(task,data,day);GameArtBooks.prepare(DATA);GameWeather.install();
++ const morningWater=DATA.days[0].tasks.find(t=>t.id==='d0-00');if(morningWater)morningWater.acceptedAnswersBo=[...new Set([...(morningWater.acceptedAnswersBo||[]),...['དགོས་རེད','དགོས་ཀྱི་རེད',"དགོས་ཡོད།","དགོས་ཀྱི་ཡོད།"].flatMap(m=>['ང་གཉིད་སད་པའི་རྗེས་ལ་ཆུ་འཐུང་'+m+'།','གཉིད་སད་པའི་རྗེས་ལ་ང་ཆུ་འཐུང་'+m+'།'])])];const onlineAssignment=DATA.officeWork.assignments.find(a=>a.day===3);if(onlineAssignment)for(const a of [onlineAssignment,...(onlineAssignment.variants||[])]){a.brief={...onlineAssignment.brief,bo:'དྲ་ཐོག་ཚོགས་འདུའི་འཆར་གཞི་བཟོ་རོགས་གནང་།',ru:'Пожалуйста, составьте план онлайн-встречи.',en:'Please make a plan for the online meeting.'};a.taskIds=['d3-pc-make','d3-pc-join'];}GameDirectLight.prepare(DATA);
++ // The evening walk follows the 17:25 purchase and the park closes at 18:00.
++ const tuesdayWalk=DATA.days[1].tasks.find(task=>task.id==='d1-21');
++ tuesdayWalk.time='17:40';
++ GameDaytime.prepare(DATA);const oldRequired=GameDaytime.required;GameDaytime.required=(task,data,day)=>task.id==='d0-clock'||task.catAction==='feed'||task.meal==='dinner'||task.target==='sink'&&task.scene==='kitchen'&&/སྣོད་ཆས་བཀྲུ/.test(task.parts?.join('')||'')&&GameDaytime.parse(task.sourceTime||task.plannedTime||task.time)>=1020||oldRequired(task,data,day);GameArtBooks.prepare(DATA);GameWeather.install();
+@@ -162 +166 @@
+- function taskNow(){let t=review?allTasks.get(review[reviewPos]):DATA.days[state.day].tasks[state.cursors[state.day]];if(!t)return null;const day=t.missionId||t.exploration||t.followup?state.day:t.day??state.day;t={...t,day,work:DATA.days[day].work,alarmTime:DATA.days[day].wake};if(objectContext?.ids.includes(t.id)){t.scene=objectContext.scene;t.target=objectContext.object;if(t.interactFirst){t.actionPicked=true;t.visualApproach=true}}if(t.routes)t={...t,...t.routes[state.journey.mode||'bus']};if(t.exploration&&!t.readingTask){const a=state.phraseResults[t.id+'|bo-ru']?.correct||0,b=state.phraseResults[t.id+'|ru-bo']?.correct||0;t=explorationDirection(t,(a===0&&b===0||t.assemblyParts&&a===b)&&t.initialDirection?t.initialDirection:a>b?'ru-bo':'bo-ru')}if(t.radioAction==='station')t.radioStation=radioRequestedStation;t.radioOn=state.radio.on;t.radioPlaying=!!radioAudio&&!radioAudio.paused;t.laundryView=GameLaundry.view(state,DATA);t.houseState={...state.household,...(practiceOnly||state.replayDays[state.day]?t.houseBefore:{})};t.contacts=state.contacts;t.journey=state.journey;t.foodOrder=state.foodOrder;t.immersion=Learning?Learning.level(state,t):immersionLevel();t.objectLabelsTibetan=state.immersion!=='supported';if(t.variants){const variant=t.variants[state.branches[day]||'home'];if(variant)t={...t,...variant};if(t.type==='branch')t.type='assemble'}if(t.type==='cook'||t.exploration&&t.ingredient&&t.action)t.actualCook={ingredient:t.ingredient,action:t.action,food:t.food,done:false};t.hairstyle=state.barber?.style;t.actualOutfit=[...(state.outfits[day]||['red','green'])];t.traditional=!state.outfits[day];if(Lifestyle){t={...t,...Lifestyle.context(state,DATA)};t=Lifestyle.wardrobe(t,state,DATA);t=Lifestyle.calendarTask(t,state,DATA);if(t.nativeEn&&typeof ENGLISH!=='undefined')ENGLISH[t.ru]=t.nativeEn}t=Scenarios?Scenarios.adapt(t,state,DATA):t;t=Access?Access.adapt(t,state,DATA):t;if(state.visit?.id==='hotel'&&t.scene==='hotel'){if(!t.target)t.target='staff';t.keepHeroPosition=true;}if(state.visit?.id==='contacts'&&state.visit.phoneScene&&t.id.startsWith('life-contacts-')){t.scene='phone';t.physicalScene=state.visit.phoneScene}if(state.visit&&!objectReturns.length&&!t.story&&!t.sceneDescription)t.sceneDescription=t.prompt;if(Followups&&t.followup)t=Followups.task(t,state.followups,FollowupData,followupOptions());t=GameLaundry.adapt(t,state,DATA);t=GameDailyExercise.adapt(t,state,DATA);t=GamePracticeVariety.adapt(t,state,DATA);t=GameKitchenFood.decorate(t,state);if(t.type==='wardrobe')t=GameWeeklyWardrobe.adapt(t,state);t.animalTravelBlocked=animalTravelBlocked(t.physicalScene||t.scene);t.outdoorOutfit=GameWeather.outfit(state,DATA);t.seasonGear=t.outdoorOutfit.gear;t.wetness=GameWeather.wetness(state,DATA,t.physicalScene||t.scene);return t}
++ function taskNow(){let t=review?allTasks.get(review[reviewPos]):DATA.days[state.day].tasks[state.cursors[state.day]];if(!t)return null;const day=t.missionId||t.exploration||t.followup?state.day:t.day??state.day;t={...t,day,work:DATA.days[day].work,alarmTime:DATA.days[day].wake};if(objectContext?.ids.includes(t.id)){t.scene=objectContext.scene;t.target=objectContext.object;if(t.interactFirst){t.actionPicked=true;t.visualApproach=true}}if(t.routes)t={...t,...t.routes[state.journey.mode||'bus']};if(t.exploration&&!t.readingTask){const a=state.phraseResults[t.id+'|bo-ru']?.correct||0,b=state.phraseResults[t.id+'|ru-bo']?.correct||0;t=explorationDirection(t,(a===0&&b===0||t.assemblyParts&&a===b)&&t.initialDirection?t.initialDirection:a>b?'ru-bo':'bo-ru')}if(t.radioAction==='station')t.radioStation=radioRequestedStation;t.radioOn=state.radio.on;t.radioPlaying=!!radioAudio&&!radioAudio.paused;t.laundryView=GameLaundry.view(state,DATA);t.houseState={...state.household,...(practiceOnly||state.replayDays[state.day]?t.houseBefore:{})};t.contacts=state.contacts;t.journey=state.journey;t.foodOrder=state.foodOrder;t.immersion=Learning?Learning.level(state,t):immersionLevel();t.objectLabelsTibetan=state.immersion!=='supported';if(t.variants){const variant=t.variants[state.branches[day]||'home'];if(variant)t={...t,...variant};if(t.type==='branch')t.type='assemble'}if(t.id==='d1-21'&&t.scene==='park'&&GameTaskAccess.closed(state,DATA,'park')){t.scene='street';t.physicalScene='street';t.target=null;if(state.immersion!=='immersed')t.thought=GameLocale.language==='en'?'The park has closed. My friend is waiting outside.':'Парк уже закрылся. Подруга ждёт меня на улице.'}if(t.type==='cook'||t.exploration&&t.ingredient&&t.action)t.actualCook={ingredient:t.ingredient,action:t.action,food:t.food,done:false};t.hairstyle=state.barber?.style;t.actualOutfit=[...(state.outfits[day]||['red','green'])];t.traditional=!state.outfits[day];if(Lifestyle){t={...t,...Lifestyle.context(state,DATA)};t=Lifestyle.wardrobe(t,state,DATA);t=Lifestyle.calendarTask(t,state,DATA);if(t.nativeEn&&typeof ENGLISH!=='undefined')ENGLISH[t.ru]=t.nativeEn}t=Scenarios?Scenarios.adapt(t,state,DATA):t;t=Access?Access.adapt(t,state,DATA):t;if(state.visit?.id==='hotel'&&t.scene==='hotel'){if(!t.target)t.target='staff';t.keepHeroPosition=true;}if(state.visit?.id==='contacts'&&state.visit.phoneScene&&t.id.startsWith('life-contacts-')){t.scene='phone';t.physicalScene=state.visit.phoneScene}if(state.visit&&!objectReturns.length&&!t.story&&!t.sceneDescription)t.sceneDescription=t.prompt;if(Followups&&t.followup)t=Followups.task(t,state.followups,FollowupData,followupOptions());t=GameLaundry.adapt(t,state,DATA);t=GameDailyExercise.adapt(t,state,DATA);t=GamePracticeVariety.adapt(t,state,DATA);t=GameKitchenFood.decorate(t,state);if(t.type==='wardrobe')t=GameWeeklyWardrobe.adapt(t,state);t.animalTravelBlocked=animalTravelBlocked(t.physicalScene||t.scene);t.outdoorOutfit=GameWeather.outfit(state,DATA);t.seasonGear=t.outdoorOutfit.gear;t.wetness=GameWeather.wetness(state,DATA,t.physicalScene||t.scene);return t}
+--- a/characters-preview.html
++++ b/characters-preview.html
+@@ -7,4 +7,4 @@
+-<link rel="stylesheet" href="assets/regional-gallery.css?v=1.0.8.5">
+-<script src="assets/game-assets.js?v=1.0.8.5" defer></script>
+-<script src="assets/regional-gallery-data.js?v=1.0.8.5" defer></script>
+-<script src="assets/regional-gallery.js?v=1.0.8.5" defer></script>
++<link rel="stylesheet" href="assets/regional-gallery.css?v=1.0.8.6">
++<script src="assets/game-assets.js?v=1.0.8.6" defer></script>
++<script src="assets/regional-gallery-data.js?v=1.0.8.6" defer></script>
++<script src="assets/regional-gallery.js?v=1.0.8.6" defer></script>
+--- a/index.html
++++ b/index.html
+@@ -84,35 +84,35 @@
+-<link rel="stylesheet" href="assets/styles.css?v=1.0.8.5">
+-<link rel="stylesheet" href="assets/book-style.css?v=1.0.8.5">
+-<link rel="stylesheet" href="assets/country-layout.css?v=1.0.8.5">
+-<link rel="stylesheet" href="assets/journey-layout.css?v=1.0.8.5">
+-<script src="assets/game-assets.js?v=1.0.8.5"></script>
+-<script src="assets/js/game-00.js?v=1.0.8.5"></script>
+-<script src="assets/js/game-01.js?v=1.0.8.5"></script>
+-<script src="assets/js/game-02.js?v=1.0.8.5"></script>
+-<script src="assets/js/game-03.js?v=1.0.8.5"></script>
+-<script src="assets/js/game-04.js?v=1.0.8.5"></script>
+-<script src="assets/js/game-05.js?v=1.0.8.5"></script>
+-<script src="assets/js/game-06.js?v=1.0.8.5"></script>
+-<script src="assets/js/game-07.js?v=1.0.8.5"></script>
+-<script src="assets/js/game-08.js?v=1.0.8.5"></script>
+-<script src="assets/js/game-09.js?v=1.0.8.5"></script>
+-<script src="assets/js/game-10.js?v=1.0.8.5"></script>
+-<script src="assets/js/game-11.js?v=1.0.8.5"></script>
+-<script src="assets/js/game-12.js?v=1.0.8.5"></script>
+-<script src="assets/js/game-13.js?v=1.0.8.5"></script>
+-<script src="assets/js/game-14.js?v=1.0.8.5"></script>
+-<script src="assets/js/game-15.js?v=1.0.8.5"></script>
+-<script src="assets/js/game-16.js?v=1.0.8.5"></script>
+-<script src="assets/js/game-17.js?v=1.0.8.5"></script>
+-<script src="assets/js/game-18.js?v=1.0.8.5"></script>
+-<script src="assets/js/game-19.js?v=1.0.8.5"></script>
+-<script src="assets/js/game-20.js?v=1.0.8.5"></script>
+-<script src="assets/js/game-21.js?v=1.0.8.5"></script>
+-<script src="assets/js/game-22.js?v=1.0.8.5"></script>
+-<script src="assets/js/game-23.js?v=1.0.8.5"></script>
+-<script src="assets/js/game-24.js?v=1.0.8.5"></script>
+-<script src="assets/js/game-25.js?v=1.0.8.5"></script>
+-<script src="assets/js/game-26.js?v=1.0.8.5"></script>
+-<script src="assets/js/game-27.js?v=1.0.8.5"></script>
+-<script src="assets/js/game-28.js?v=1.0.8.5"></script>
+-<script src="assets/js/game-29.js?v=1.0.8.5"></script>
++<link rel="stylesheet" href="assets/styles.css?v=1.0.8.6">
++<link rel="stylesheet" href="assets/book-style.css?v=1.0.8.6">
++<link rel="stylesheet" href="assets/country-layout.css?v=1.0.8.6">
++<link rel="stylesheet" href="assets/journey-layout.css?v=1.0.8.6">
++<script src="assets/game-assets.js?v=1.0.8.6"></script>
++<script src="assets/js/game-00.js?v=1.0.8.6"></script>
++<script src="assets/js/game-01.js?v=1.0.8.6"></script>
++<script src="assets/js/game-02.js?v=1.0.8.6"></script>
++<script src="assets/js/game-03.js?v=1.0.8.6"></script>
++<script src="assets/js/game-04.js?v=1.0.8.6"></script>
++<script src="assets/js/game-05.js?v=1.0.8.6"></script>
++<script src="assets/js/game-06.js?v=1.0.8.6"></script>
++<script src="assets/js/game-07.js?v=1.0.8.6"></script>
++<script src="assets/js/game-08.js?v=1.0.8.6"></script>
++<script src="assets/js/game-09.js?v=1.0.8.6"></script>
++<script src="assets/js/game-10.js?v=1.0.8.6"></script>
++<script src="assets/js/game-11.js?v=1.0.8.6"></script>
++<script src="assets/js/game-12.js?v=1.0.8.6"></script>
++<script src="assets/js/game-13.js?v=1.0.8.6"></script>
++<script src="assets/js/game-14.js?v=1.0.8.6"></script>
++<script src="assets/js/game-15.js?v=1.0.8.6"></script>
++<script src="assets/js/game-16.js?v=1.0.8.6"></script>
++<script src="assets/js/game-17.js?v=1.0.8.6"></script>
++<script src="assets/js/game-18.js?v=1.0.8.6"></script>
++<script src="assets/js/game-19.js?v=1.0.8.6"></script>
++<script src="assets/js/game-20.js?v=1.0.8.6"></script>
++<script src="assets/js/game-21.js?v=1.0.8.6"></script>
++<script src="assets/js/game-22.js?v=1.0.8.6"></script>
++<script src="assets/js/game-23.js?v=1.0.8.6"></script>
++<script src="assets/js/game-24.js?v=1.0.8.6"></script>
++<script src="assets/js/game-25.js?v=1.0.8.6"></script>
++<script src="assets/js/game-26.js?v=1.0.8.6"></script>
++<script src="assets/js/game-27.js?v=1.0.8.6"></script>
++<script src="assets/js/game-28.js?v=1.0.8.6"></script>
++<script src="assets/js/game-29.js?v=1.0.8.6"></script>
