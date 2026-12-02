@@ -69,18 +69,21 @@ if __name__ == "__main__":
     parser.add_argument("--scene-captions", action="store_true")
     parser.add_argument("--learning-album", action="store_true")
     parser.add_argument("--startup", action="store_true")
+    parser.add_argument("--viewport", action="store_true")
     args = parser.parse_args()
     info = json.loads(META.read_bytes())
     patch = PATCH
     stages = []
-    if args.shop_practice or args.scene_captions or args.learning_album or args.startup:
+    if args.shop_practice or args.scene_captions or args.learning_album or args.startup or args.viewport:
         stages.append("shop-practice")
-    if args.scene_captions or args.learning_album or args.startup:
+    if args.scene_captions or args.learning_album or args.startup or args.viewport:
         stages.append("scene-captions")
-    if args.learning_album or args.startup:
+    if args.learning_album or args.startup or args.viewport:
         stages.append("learning-album")
-    if args.startup:
+    if args.startup or args.viewport:
         stages.append("startup")
+    if args.viewport:
+        stages.append("viewport")
     for stage in stages:
         update = json.loads((FILES / (stage + ".json")).read_bytes())
         info = {"pages": info["pages"], "before": {**info["before"], **info["changes"]}, **update}

@@ -1,0 +1,413 @@
+--- a/assets/journey-layout.css
++++ b/assets/journey-layout.css
+@@ -239,0 +240,203 @@
++
++/* Keep the first decision and the start button together. Long mode descriptions
++   are also available in a keyboard-accessible guide at every size. */
++#welcome,#welcome .welcome-frame{min-height:100vh;min-height:100dvh}
++#welcome .welcome-frame{box-sizing:border-box;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr)}
++#welcome .welcome-content{padding:clamp(14px,3.5vh,38px) clamp(18px,3.6vw,58px)}
++#welcome .welcome-content::before{height:16px;margin:0 0 14px}
++#welcome .welcome-content::after{height:6px;margin:12px 0 0}
++#welcome .welcome-language-row{margin:0 0 12px;padding:0 0 8px}
++#welcome .welcome-immersion-section{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px}
++#welcome #welcome-immersion{margin:0;font-size:clamp(22px,2.1vw,33px);line-height:1.18}
++#welcome .welcome-modes{grid-column:1/-1;gap:6px}
++#welcome .welcome-modes button{padding:7px 11px;min-height:46px}
++#welcome .mode-copy small{display:none}
++#welcome .welcome-modes [aria-pressed=true] small{display:block}
++#welcome .cat-sound-setting{margin:7px 0;min-height:42px}
++#welcome #welcome-guide-open,#welcome #welcome-guide-close{min-height:44px;min-width:44px;padding:4px 8px;color:#70472e;background:transparent;border:0;box-shadow:none;text-decoration:underline;text-underline-offset:.18em;font:600 14px/1.35 system-ui;white-space:normal}
++#welcome #welcome-guide{position:fixed;inset:0;box-sizing:border-box;width:min(36rem,calc(100% - 24px));max-height:calc(100dvh - 24px);margin:auto;padding:0;border:2px solid #98714a;border-radius:7px;background:#fbefd9;color:#443426;box-shadow:0 12px 54px #34251c55}
++#welcome #welcome-guide[open]{display:flex;flex-direction:column}
++#welcome #welcome-guide::backdrop{background:#30251b99}
++#welcome #welcome-guide header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 16px;border-bottom:1px solid #bc9b6f;background:#efdcbc}
++#welcome #welcome-guide header h2{font:700 clamp(19px,2vw,26px)/1.3 var(--book-serif);margin:0}
++#welcome #welcome-guide form{margin:0}
++#welcome .guide-scroll{overflow:auto;overscroll-behavior:contain;padding:16px 19px;font:16px/1.5 system-ui}
++#welcome #welcome-guide-modes{margin:12px 0}
++#welcome #welcome-guide-modes dt{font:700 19px/1.35 var(--book-serif);margin-top:12px}
++#welcome #welcome-guide-modes dd{margin:3px 0 0}
++#welcome #welcome-guide :is(#welcome-mode-note,#welcome-immersion-explanation){font:inherit;margin:0}
++@media(min-width:1100px) and (min-height:850px){
++ #welcome .mode-copy small{display:block}
++}
++@media(max-width:780px) and (orientation:portrait){
++ #welcome .welcome-frame{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(100px, .7fr) auto;align-content:stretch}
++ #welcome .welcome-hero{height:auto;min-height:0;border-inline-end:0;border-bottom:3px solid #986843}
++ #welcome .welcome-title-block{display:flex;flex-direction:column;justify-content:center;width:70%;height:100%;padding:8px 16px;background:linear-gradient(90deg,#513421ed 0%,#563720cf 60%,transparent)}
++ #welcome #welcome-title{font-size:clamp(28px,6vw,44px)}
++ #welcome .welcome-title-block .welcome-bo{font-size:clamp(18px,4vw,26px);line-height:1.7}
++ #welcome .welcome-journey{inset-inline-start:auto;inset-inline-end:4%;bottom:2%;width:auto;height:min(91%,300px)}
++ #welcome #welcome-fox{width:auto;height:100%;max-height:none}
++ #welcome .welcome-content{align-self:center;width:100%;padding:10px clamp(12px,5vw,38px) max(12px,env(safe-area-inset-bottom));max-width:660px}
++ #welcome .welcome-content::before{height:8px;margin-bottom:6px}
++ #welcome .welcome-content::after{display:none}
++ #welcome .welcome-start-row{gap:6px 14px}
++ #welcome #welcome-save-note{flex:1 1 100px;font-size:14px}
++}
++@media(max-width:500px) and (orientation:portrait){
++ #welcome .welcome-immersion-section{column-gap:5px}
++ #welcome #welcome-immersion{font-size:22px}
++ #welcome .welcome-language-row{margin-bottom:5px;padding-bottom:3px}
++ #welcome .welcome-modes button,#welcome .welcome-modes button.chosen{gap:7px;grid-template-columns:28px minmax(0,1fr) 16px;min-height:44px;padding:5px 9px}
++ #welcome .welcome-languages button{min-height:44px}
++ #welcome .cat-sound-setting{min-height:44px;margin:2px 0}
++ #welcome .welcome-content #start-button{min-width:0;width:auto;padding-inline:15px;min-height:46px}
++}
++@media(max-height:680px){
++ #welcome .welcome-modes [aria-pressed=true] small{display:none}
++ #welcome .welcome-content::before,#welcome .welcome-content::after{display:none}
++ #welcome .welcome-hero{min-height:0}
++}
++@media(orientation:landscape) and (max-height:550px){
++ #welcome .welcome-frame{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);grid-template-rows:1fr}
++ #welcome .welcome-hero{height:auto;border-bottom:0;border-inline-end:4px solid #986843}
++ #welcome .welcome-title-block{display:block;width:100%;height:auto;padding:12px 15px 36px;background:linear-gradient(#523321f5,#5c3b29bd,transparent)}
++ #welcome #welcome-title{font-size:clamp(24px,4vw,38px)}
++ #welcome .welcome-title-block .welcome-bo{font-size:18px;line-height:1.6}
++ #welcome .welcome-journey{bottom:2%;height:50%;width:auto;inset-inline-start:8%;inset-inline-end:auto}
++ #welcome #welcome-fox{height:100%;width:auto}
++ #welcome .welcome-content{padding:6px 14px}
++ #welcome .welcome-language-row{margin:0;padding:0;min-height:44px}
++ #welcome .welcome-languages{padding:1px}
++ #welcome .welcome-immersion-section{gap:3px 5px}
++ #welcome #welcome-immersion{font-size:20px}
++ #welcome .welcome-modes{gap:2px}
++ #welcome .welcome-modes button,#welcome .welcome-modes button.chosen{min-height:44px;padding:3px 7px}
++ #welcome .cat-sound-setting{min-height:36px;margin:0}
++ #welcome .welcome-content #start-button{min-height:44px;padding:4px 12px}
++ #welcome .welcome-start-row{flex-wrap:nowrap}
++}
++/* Keep the room and the task in separate panes on landscape screens.
++   The scene retains its own coordinates, zoom, and pointer targets. */
++#game-app #scene-viewport:not(.is-zoomed){overflow:hidden}
++#game-app #game-shell[data-reading-task] #dialogue-dock .clock-guide>summary{display:list-item;min-height:44px;padding-block:9px;font:600 15px/1.4 system-ui}
++#game-app #game-shell[data-reading-task] #challenge .clock-question .alarm-detail{margin:auto}
++#game-app #game-stage{container-type:inline-size}
++@media(orientation:landscape){
++@container (min-width:735px){
++ #game-app #game-shell[data-reading-task]{--reading-spread:1;display:grid;grid-template-columns:minmax(0,1fr) clamp(325px,34cqw,600px);grid-template-rows:auto minmax(0,1fr) auto;align-items:stretch}
++ #game-app #game-shell[data-reading-task] #day-guidance{grid-column:1;grid-row:1}
++ #game-app #game-shell[data-reading-task] #scene-stage{grid-column:1;grid-row:2;min-width:0;min-height:0;height:auto;aspect-ratio:auto!important}
++ #game-app #game-shell[data-reading-task] .scene-bottom{grid-column:1;grid-row:3}
++ #game-app #game-shell[data-reading-task] #dialogue-dock{grid-column:2;grid-row:1/4;min-width:0;border-top:0;border-inline-start:3px double #b08a5e}
++ #game-app #game-shell[data-reading-task] #challenge{padding:10px clamp(12px,1.2vw,22px)}
++ #game-app #game-shell[data-reading-task] #study-tools{padding:0 clamp(12px,1.2vw,22px)}
++ #game-app #game-shell[data-reading-task] #challenge .options{grid-template-columns:minmax(0,1fr);gap:5px}
++ #game-app #game-shell[data-reading-task] #dialogue-dock .clock-workspace{grid-template-columns:clamp(110px,9vw,150px) minmax(0,1fr);grid-template-areas:"dial copy" "answers answers";align-items:center;gap:8px}
++ #game-app #game-shell[data-reading-task] #dialogue-dock .clock-question{padding:4px}
++ #game-app #game-shell[data-reading-task] #challenge .option[lang=bo]{font-size:clamp(22px,1.7vw,27px)!important;line-height:1.82!important;min-height:46px;padding-block:3px}
++ #game-app #game-shell[data-reading-task] #challenge .inline-task-actions{display:flex;flex-wrap:wrap;gap:4px 8px}
++ #game-app #game-shell[data-reading-task] #challenge .inline-task-actions .primary{order:-1}
++ #game-app #game-shell[data-reading-task] #dialogue-dock .dialogue-bar{padding:7px 12px}
++}
++}
++#welcome .welcome-start-row{flex-direction:row}
++#hud-calendar-toggle,#scene-clock-inset{display:none}
++@media(max-width:600px) and (max-height:740px){
++ #game-app .game-hud:not([data-calendar-open]){grid-template-areas:"brand week actions";grid-template-rows:auto}
++ #game-app .game-hud:not([data-calendar-open]) :is(#hud-season,#game-time){display:none!important}
++ #game-app .game-hud #hud-calendar-toggle{display:block;grid-area:week;align-self:stretch;justify-self:stretch;z-index:1;position:relative;min-width:44px;min-height:44px;padding:0;border:0;background:transparent;box-shadow:none}
++ #game-app #hud-calendar-toggle:after{content:"";position:absolute;right:5px;top:50%;width:7px;height:7px;border-inline-end:2px solid #795338;border-bottom:2px solid #795338;transform:translateY(-70%) rotate(45deg)}
++ #game-app #hud-calendar-toggle[aria-expanded=true]:after{transform:rotate(225deg)}
++ #game-app #hud-calendar-toggle:focus-visible{outline:2px solid #80472f;outline-offset:-2px}
++ #game-app #game-shell[data-reading-task] #challenge .inline-task-actions{display:flex;flex-direction:row;gap:4px 7px}
++ #game-app #game-shell[data-reading-task] #challenge .inline-task-actions button{width:auto;flex:0 1 auto;min-height:44px}
++ #game-app #game-shell[data-reading-task] #challenge .inline-task-actions #check{order:-2}
++}
++@media(max-width:450px) and (max-height:720px) and (orientation:portrait){
++ #game-app #game-shell[data-reading-task=clock]{display:grid;grid-template-columns:minmax(0,1fr) 106px;grid-template-rows:auto clamp(102px,21dvh,146px) auto minmax(0,1fr)}
++ #game-app #game-shell[data-reading-task=clock] #day-guidance{grid-area:1/1/2/3}
++ #game-app #game-shell[data-reading-task=clock] #scene-stage{grid-area:2/1/3/2;width:100%;height:auto;aspect-ratio:auto!important;min-height:0}
++ #game-app #game-shell[data-reading-task=clock] #scene-clock-inset{grid-area:2/2/3/3;display:grid;place-items:center;background:#eadbc1;border-inline-start:1px solid #ab8659}
++ #game-app #scene-clock-inset .clock-question{display:block;width:100%;padding:2px;margin:0;border:0;background:transparent}
++ #game-app #scene-clock-inset .alarm-detail{display:block;width:100%;max-width:103px;height:auto;aspect-ratio:1}
++ #game-app #game-shell[data-reading-task=clock] .scene-bottom{grid-area:3/1/4/3}
++ #game-app #game-shell[data-reading-task=clock] #dialogue-dock{grid-area:4/1/5/3}
++ #game-app #game-shell[data-reading-task=clock] #dialogue-dock .clock-workspace{display:flex;flex-direction:column;align-items:stretch;gap:3px;margin-top:0}
++ #game-app #game-shell[data-reading-task=clock] #dialogue-dock .clock-copy{order:2}
++ #game-app #game-shell[data-reading-task=clock] #dialogue-dock .clock-options{margin-top:2px}
++ #game-app #game-shell[data-reading-task] #challenge .option[lang=bo]{font-size:22px!important;line-height:1.74!important;padding-block:3px;min-height:44px}
++ #game-app #game-shell[data-reading-task] #challenge .hero-thought p:not(.bo){font-size:16px!important;margin:0}
++ #game-app #game-shell[data-reading-task] .scene-bottom{padding:4px 9px;font-size:15px}
++}
++body.developer-mode:has(#welcome:not([hidden])){padding:0}
++body.developer-mode #welcome:not([hidden]){display:grid}
++body.developer-mode:has(#welcome:not([hidden])) :is(.dev-header,.dev-layout){display:none}
++body.developer-mode.in-game{display:flex;flex-direction:column;height:100dvh;min-height:0;padding-block:0;overflow:hidden}
++body.developer-mode.in-game .dev-header{flex:none}
++body.developer-mode.in-game .dev-layout{flex:1 1 0;min-height:0;grid-template-rows:minmax(0,1fr);box-sizing:border-box}
++body.developer-mode.in-game .dev-layout>#game-app{height:100%;min-height:0}
++@media(max-width:720px){
++ body.developer-mode.in-game{padding-inline:0}
++ body.developer-mode.in-game .dev-layout{padding:0;gap:0}
++ body.developer-mode.in-game:not(.dev-catalog-closed) #developer-panel{position:absolute;inset-inline:0;top:auto;z-index:16;width:100%;max-height:76dvh}
++ body.developer-mode.in-game .dev-layout>#game-app{grid-row:1;grid-column:1}
++}
++@media(max-width:450px) and (max-height:740px) and (orientation:portrait){
++ #welcome .welcome-content{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"lang lang" "title title" "modes modes" "sound help" "start start";align-items:center;gap:4px 7px}
++ #welcome .welcome-content::before,#welcome .welcome-content::after{display:none}
++ #welcome .welcome-immersion-section{display:contents}
++ #welcome .welcome-language-row{grid-area:lang}
++ #welcome #welcome-immersion{grid-area:title;font-size:22px;margin:2px 0 4px}
++ #welcome .welcome-modes{grid-area:modes}
++ #welcome #welcome-guide-open{grid-area:help}
++ #welcome .cat-sound-setting{grid-area:sound}
++ #welcome .welcome-start-row{grid-area:start;flex-wrap:nowrap}
++ #welcome #welcome-save-note{flex:1 1 0%;text-align:start}
++}
++@media(max-width:450px) and (max-height:720px) and (orientation:portrait){
++ #game-app #game-shell[data-reading-task=clock]{--inset-clock:1}
++}
++@media(orientation:landscape) and (max-height:480px){
++ @container (min-width:735px){
++  #game-app #game-shell[data-reading-task]{grid-template-columns:minmax(0,1fr) minmax(372px,54%)}
++  #game-app #game-shell[data-reading-task=clock]{--inset-clock:1;grid-template-columns:108px minmax(0,1fr) minmax(372px,54%)}
++  #game-app #game-shell[data-reading-task=clock] #day-guidance{grid-column:1/3;grid-row:1}
++  #game-app #game-shell[data-reading-task=clock] #scene-stage{grid-column:1/3;grid-row:2}
++  #game-app #game-shell[data-reading-task=clock] .scene-bottom{grid-column:2;grid-row:3;align-content:center;height:100%}
++  #game-app #game-shell[data-reading-task=clock] #scene-clock-inset{display:grid;grid-column:1;grid-row:3;place-items:center;background:#eadbc1}
++  #game-app #game-shell[data-reading-task=clock] #scene-clock-inset .clock-question{padding:2px;margin:0;background:transparent}
++  #game-app #game-shell[data-reading-task=clock] #scene-clock-inset .alarm-detail{display:block;width:100px;height:100px}
++  #game-app #game-shell[data-reading-task=clock] #dialogue-dock{grid-column:3}
++  #game-app #game-shell[data-reading-task=clock] #dialogue-dock .clock-workspace{display:flex;flex-direction:column;align-items:stretch;margin:0;gap:3px}
++  #game-app #game-shell[data-reading-task=clock] .clock-copy{order:2}
++  #game-app #game-shell[data-reading-task] #challenge .option[lang=bo]{font-size:22px!important;line-height:1.75!important;min-height:44px;padding-block:2px}
++  #game-app #game-shell[data-reading-task] #challenge .inline-task-actions{margin-top:4px}
++ }
++}
++body.developer-mode .dev-header #dev-catalog-toggle{display:block;min-height:44px;padding:4px 10px}
++body.developer-mode.in-game.dev-catalog-closed .dev-layout{grid-template-columns:minmax(0,1fr);gap:0}
++body.developer-mode.in-game.dev-catalog-closed #developer-panel{display:none}
++body.developer-mode.in-game #game-app #game-shell[data-reading-task] #dialogue-dock{padding-inline:0}
++@media(max-width:1050px),(max-height:700px){
++ body.developer-mode .dev-header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;align-items:center;padding:2px 7px}
++ body.developer-mode .dev-header strong{font-size:15px;line-height:1.35}
++ body.developer-mode .dev-header strong span{margin-inline-start:4px;font-size:11px;padding:1px 4px;border-radius:3px}
++ body.developer-mode .dev-header p{display:none}
++}
++@media(max-width:350px) and (orientation:portrait) and (max-height:650px){
++ #welcome .welcome-title-block{width:72%;padding:5px 12px;box-sizing:border-box}
++ #welcome #welcome-title{font-size:24px;line-height:1.12}
++ #welcome .welcome-title-block .welcome-bo{font-size:18px;line-height:1.9}
++}
++body.developer-mode.in-game.dev-catalog-closed{padding:0}
++body.developer-mode.in-game.dev-catalog-closed .dev-header{display:none}
++body.developer-mode.in-game.dev-catalog-closed .dev-layout{padding:0}
++body.developer-mode #game-app .header-actions #dev-catalog-toggle{display:inline-grid;place-items:center;min-height:44px;min-width:56px;width:auto;padding:4px 7px;background:#fbf0da;color:#573b2a;border:1px solid #aa875e;border-radius:5px;font:600 13px/1.2 system-ui}
++@media(max-width:600px){
++ body.developer-mode #game-app .header-actions #dev-catalog-toggle{flex:0 0 55px;min-width:55px;font-size:12px;padding-inline:2px}
++}
++@media(max-width:600px){
++ #game-app #game-shell[data-reading-task] #challenge .inline-task-actions{flex-direction:row;gap:4px 7px}
++ #game-app #game-shell[data-reading-task] #challenge .inline-task-actions button{width:auto;flex:0 1 auto}
++ #game-app #game-shell[data-reading-task] #challenge .inline-task-actions #check{order:-2}
++}
+--- a/assets/js/game-02.js
++++ b/assets/js/game-02.js
+@@ -82,0 +83,3 @@
++   'welcome-guide-open':['О режимах','About modes'],
++   'welcome-guide-title':['Режимы погружения','Immersion modes'],
++   'welcome-guide-close':['Закрыть','Close'],
+@@ -105,0 +109,12 @@
++  const guide=document.querySelector('#welcome-guide'),list=document.querySelector('#welcome-guide-modes');
++  guide.addEventListener('close',()=>document.querySelector('#welcome-guide-open').focus({preventScroll:true}));
++  document.querySelector('#welcome-guide-open').onclick=()=>{
++   list.replaceChildren();
++   for(const mode of welcomeScreen.querySelectorAll('[data-start-mode]')){
++    const title=document.createElement('dt'),description=document.createElement('dd');
++    title.textContent=mode.querySelector('strong').textContent;
++    description.textContent=mode.querySelector('small').textContent;
++    list.append(title,description);
++   }
++   guide.showModal();guide.querySelector('.guide-scroll').scrollTop=0;
++  };
+--- a/assets/js/game-16.js
++++ b/assets/js/game-16.js
+@@ -8,4 +8,21 @@
+- const mobileQuery=matchMedia('(max-width:600px)'),compactClock=matchMedia('(max-width:700px)');
+- compactClock.addEventListener('change',()=>{
+-  const guide=scroll.querySelector('.clock-guide');if(guide)guide.open=!compactClock.matches;scheduleFit();
+- });
++ const mobileQuery=matchMedia('(max-width:600px)');
++ const clockInset=document.createElement('aside');clockInset.id='scene-clock-inset';stage.after(clockInset);
++ let clockOwner=null,clockFace=null,clockCopy=null,manualCamera=false;
++ function arrangeClock(layout){
++  const workspace=scroll.querySelector('.clock-workspace');
++  if(workspace!==clockOwner){
++   clockInset.replaceChildren();clockOwner=workspace;clockFace=workspace?.querySelector('.clock-question');clockCopy=workspace?.querySelector('.clock-copy');
++  }
++  if(!clockFace)return;
++  const compact=layout.getPropertyValue('--inset-clock').trim()==='1',copy=clockCopy,guide=copy?.querySelector('.clock-guide'),thought=copy?.querySelector('.hero-thought');
++  if(compact){
++   const buttons=scroll.querySelector('#challenge .inline-task-actions');
++   if(copy&&buttons&&buttons.nextElementSibling!==copy)buttons.after(copy);
++   if(clockFace.parentElement!==clockInset)clockInset.append(clockFace);
++   if(guide&&thought&&thought.parentElement!==guide)guide.querySelector('summary').after(thought);
++  }else{
++   if(clockFace.parentElement!==workspace)workspace.prepend(clockFace);
++   if(copy&&copy.parentElement!==workspace)workspace.querySelector('.clock-options').before(copy);
++   if(guide&&thought&&thought.parentElement!==copy)guide.before(thought);
++  }
++ }
+@@ -46,10 +63,6 @@
+-   // The complete reading exercise takes precedence over the room while it is open.
+-   const barHeight=dock.querySelector('.dialogue-bar').getBoundingClientRect().height;
+-   const contentHeight=Array.from(scroll.children).reduce((height,child)=>{
+-    const style=getComputedStyle(child);
+-    if(style.display==='none')return height;
+-    return height+child.getBoundingClientRect().height+(parseFloat(style.marginTop)||0)+(parseFloat(style.marginBottom)||0);
+-   },0);
+-   const needed=barHeight+contentHeight+8;
+-   const sceneMinimum=clamp(available*(previous.wake ? .10 : .14),36,110);
+-   reserve=Math.min(Math.max(0,available-sceneMinimum),Math.max(desiredPanel,needed));
++   // The exercise scrolls independently. Always leave space for the illustration.
++   const controlHeight=dock.querySelector('.dialogue-bar').offsetHeight+scroll.scrollHeight;
++   const primary=previous.wake&&available<570&&mobileQuery.matches?scroll.querySelector('#check'):null;
++   const sceneMinimum=primary?Math.min(viewport.clientWidth/ratio,clamp(available*.18,88,120)):Math.min(viewport.clientWidth/ratio,available*(mobileQuery.matches ? .31 : .47));
++   const untilCheck=primary?dock.querySelector('.dialogue-bar').offsetHeight+primary.getBoundingClientRect().bottom-scroll.getBoundingClientRect().top+scroll.scrollTop+6:controlHeight;
++   reserve=Math.min(available-sceneMinimum,Math.max(desiredPanel,untilCheck));
+@@ -68 +81,6 @@
+-  stage.style.height=sceneHeight(ratio,map);
++  const layout=getComputedStyle(shell);arrangeClock(layout);
++  if(!manualCamera){
++   const fitted=app.clientWidth>600&&layout.getPropertyValue('--reading-spread').trim()!=='1';
++   if(overview!==fitted){overview=fitted;reframe=true;refreshControls()}
++  }
++  stage.style.height=layout.display==='grid'?'':sceneHeight(ratio,map);
+@@ -71 +89 @@
+-  let width=vw;
++  let width=Math.min(vw,Math.floor(vh*ratio));
+@@ -74,0 +93 @@
++   // A close-up may crop the room, but an actor must still fit head to toe.
+@@ -80 +99,6 @@
+-  const height=Math.round(width/ratio);
++  if(zoomed&&subject.height>0&&shell.hasAttribute('data-reading-task')){
++   if(layout.getPropertyValue('--inset-clock').trim()==='1')width=Math.max(width,Math.round(vh*ratio*1.5));
++   const actorLimit=Math.floor(Math.max(1,vh-8)*ratio/(subject.height+.012));
++   width=Math.max(1,Math.min(width,actorLimit));
++  }
++  const height=Math.max(1,Math.round(width/ratio));
+@@ -95 +119 @@
+-   if(resized&&!focusChanged){
++   if(resized&&!focusChanged&&(manualCamera||!shell.hasAttribute('data-reading-task'))){
+@@ -120,0 +145 @@
++  $('hud-calendar-toggle').setAttribute('aria-label',GameLocale.language==='en'?'Date and time':'Дата и время');
+@@ -160 +185 @@
+-  if(next.type==='weather'||next.scene!==previous.scene)overview=!mobileQuery.matches;
++  if(next.scene!==previous.scene)manualCamera=false;
+@@ -178 +203 @@
+-  if(next.type==='clock'&&clockBody&&!clockBody.querySelector('.clock-copy')){
++  if(next.type==='clock'&&clockBody&&!content.querySelector('.clock-copy')){
+@@ -185 +210 @@
+-    guide.className='clock-guide';guide.open=!compactClock.matches;
++    guide.className='clock-guide';
+@@ -228 +253,5 @@
+- $('scene-zoom').onclick=()=>{overview=!overview;diningHeroView=!overview&&!!previous.tableFocus;refreshControls();reframe=true;fit()};
++ $('hud-calendar-toggle').onclick=event=>{
++  const toggle=event.currentTarget,open=toggle.getAttribute('aria-expanded')!=='true';
++  toggle.setAttribute('aria-expanded',String(open));toggle.closest('header').toggleAttribute('data-calendar-open',open);
++ };
++ $('scene-zoom').onclick=()=>{manualCamera=true;overview=!overview;diningHeroView=!overview&&!!previous.tableFocus;refreshControls();reframe=true;fit()};
+@@ -241 +270 @@
+- mobileQuery.addEventListener('change',()=>{overview=!mobileQuery.matches;reframe=true;refreshControls();scheduleFit();});
++ mobileQuery.addEventListener('change',()=>{manualCamera=false;overview=!mobileQuery.matches;reframe=true;refreshControls();scheduleFit();});
+--- a/characters-preview.html
++++ b/characters-preview.html
+@@ -7,4 +7,4 @@
+-<link rel="stylesheet" href="assets/regional-gallery.css?v=1.0.8.1">
+-<script src="assets/game-assets.js?v=1.0.8.1" defer></script>
+-<script src="assets/regional-gallery-data.js?v=1.0.8.1" defer></script>
+-<script src="assets/regional-gallery.js?v=1.0.8.1" defer></script>
++<link rel="stylesheet" href="assets/regional-gallery.css?v=1.0.8.2">
++<script src="assets/game-assets.js?v=1.0.8.2" defer></script>
++<script src="assets/regional-gallery-data.js?v=1.0.8.2" defer></script>
++<script src="assets/regional-gallery.js?v=1.0.8.2" defer></script>
+--- a/index.html
++++ b/index.html
+@@ -55 +55 @@
+-   <section class="welcome-immersion-section" aria-labelledby="welcome-immersion"><h2 id="welcome-immersion">Как глубоко погрузимся в язык?</h2><p id="welcome-immersion-explanation">Погружение — это то, сколько тибетского ты видишь без перевода. Выбери, какая опора тебе нужна сейчас.</p>
++   <section class="welcome-immersion-section" aria-labelledby="welcome-immersion"><h2 id="welcome-immersion">Как глубоко погрузимся в язык?</h2><button type="button" id="welcome-guide-open" aria-haspopup="dialog" aria-controls="welcome-guide">О режимах</button>
+@@ -60 +60 @@
+-    </div><p id="welcome-mode-note" class="welcome-mode-note">Вы всегда можете сменить режим погружения в любой момент, если почувствуете, что слишком сложно.</p>
++    </div>
+@@ -64,0 +65,4 @@
++ <dialog id="welcome-guide" aria-labelledby="welcome-guide-title">
++  <header><h2 id="welcome-guide-title">Режимы погружения</h2><form method="dialog"><button id="welcome-guide-close" type="submit" autofocus>Закрыть</button></form></header>
++  <div class="guide-scroll"><p id="welcome-immersion-explanation">Погружение — это то, сколько тибетского ты видишь без перевода. Выбери, какая опора тебе нужна сейчас.</p><dl id="welcome-guide-modes"></dl><p id="welcome-mode-note" class="welcome-mode-note">Вы всегда можете сменить режим погружения в любой момент, если почувствуете, что слишком сложно.</p></div>
++ </dialog>
+@@ -67 +71 @@
+- <header class="game-hud"><a class="brand" href="#" aria-label="Главный экран"><span class="brand-mark"><img id="mascot" alt="Таши в чубе"></span><span><strong>Таши в Тибете</strong><small>Тибетский в обычной жизни</small></span></a><div id="week" role="list" aria-label="Игровые дни"></div><div id="hud-season" aria-live="polite"></div><div id="game-time" class="game-time" aria-label="Игровое время"><span class="time-phase-icon" aria-hidden="true"></span><span id="clock-phase"></span><time id="clock"></time></div><div class="header-actions"><button id="personal-bag" aria-label="Моя сумка" title="Моя сумка">▣</button><button id="menu-open" class="iconbutton" title="Меню игры" aria-label="Меню игры">☰</button></div></header>
++ <header class="game-hud"><a class="brand" href="#" aria-label="Главный экран"><span class="brand-mark"><img id="mascot" alt="Таши в чубе"></span><span><strong>Таши в Тибете</strong><small>Тибетский в обычной жизни</small></span></a><div id="week" role="list" aria-label="Игровые дни"></div><button type="button" id="hud-calendar-toggle" aria-expanded="false" aria-controls="hud-season game-time" aria-label="Дата и время"></button><div id="hud-season" aria-live="polite"></div><div id="game-time" class="game-time" aria-label="Игровое время"><span class="time-phase-icon" aria-hidden="true"></span><span id="clock-phase"></span><time id="clock"></time></div><div class="header-actions"><button id="personal-bag" aria-label="Моя сумка" title="Моя сумка">▣</button><button id="menu-open" class="iconbutton" title="Меню игры" aria-label="Меню игры">☰</button></div></header>
+@@ -83,35 +87,35 @@
+-<link rel="stylesheet" href="assets/styles.css?v=1.0.8.1">
+-<link rel="stylesheet" href="assets/book-style.css?v=1.0.8.1">
+-<link rel="stylesheet" href="assets/country-layout.css?v=1.0.8.1">
+-<link rel="stylesheet" href="assets/journey-layout.css?v=1.0.8.1">
+-<script src="assets/game-assets.js?v=1.0.8.1"></script>
+-<script src="assets/js/game-00.js?v=1.0.8.1"></script>
+-<script src="assets/js/game-01.js?v=1.0.8.1"></script>
+-<script src="assets/js/game-02.js?v=1.0.8.1"></script>
+-<script src="assets/js/game-03.js?v=1.0.8.1"></script>
+-<script src="assets/js/game-04.js?v=1.0.8.1"></script>
+-<script src="assets/js/game-05.js?v=1.0.8.1"></script>
+-<script src="assets/js/game-06.js?v=1.0.8.1"></script>
+-<script src="assets/js/game-07.js?v=1.0.8.1"></script>
+-<script src="assets/js/game-08.js?v=1.0.8.1"></script>
+-<script src="assets/js/game-09.js?v=1.0.8.1"></script>
+-<script src="assets/js/game-10.js?v=1.0.8.1"></script>
+-<script src="assets/js/game-11.js?v=1.0.8.1"></script>
+-<script src="assets/js/game-12.js?v=1.0.8.1"></script>
+-<script src="assets/js/game-13.js?v=1.0.8.1"></script>
+-<script src="assets/js/game-14.js?v=1.0.8.1"></script>
+-<script src="assets/js/game-15.js?v=1.0.8.1"></script>
+-<script src="assets/js/game-16.js?v=1.0.8.1"></script>
+-<script src="assets/js/game-17.js?v=1.0.8.1"></script>
+-<script src="assets/js/game-18.js?v=1.0.8.1"></script>
+-<script src="assets/js/game-19.js?v=1.0.8.1"></script>
+-<script src="assets/js/game-20.js?v=1.0.8.1"></script>
+-<script src="assets/js/game-21.js?v=1.0.8.1"></script>
+-<script src="assets/js/game-22.js?v=1.0.8.1"></script>
+-<script src="assets/js/game-23.js?v=1.0.8.1"></script>
+-<script src="assets/js/game-24.js?v=1.0.8.1"></script>
+-<script src="assets/js/game-25.js?v=1.0.8.1"></script>
+-<script src="assets/js/game-26.js?v=1.0.8.1"></script>
+-<script src="assets/js/game-27.js?v=1.0.8.1"></script>
+-<script src="assets/js/game-28.js?v=1.0.8.1"></script>
+-<script src="assets/js/game-29.js?v=1.0.8.1"></script>
++<link rel="stylesheet" href="assets/styles.css?v=1.0.8.2">
++<link rel="stylesheet" href="assets/book-style.css?v=1.0.8.2">
++<link rel="stylesheet" href="assets/country-layout.css?v=1.0.8.2">
++<link rel="stylesheet" href="assets/journey-layout.css?v=1.0.8.2">
++<script src="assets/game-assets.js?v=1.0.8.2"></script>
++<script src="assets/js/game-00.js?v=1.0.8.2"></script>
++<script src="assets/js/game-01.js?v=1.0.8.2"></script>
++<script src="assets/js/game-02.js?v=1.0.8.2"></script>
++<script src="assets/js/game-03.js?v=1.0.8.2"></script>
++<script src="assets/js/game-04.js?v=1.0.8.2"></script>
++<script src="assets/js/game-05.js?v=1.0.8.2"></script>
++<script src="assets/js/game-06.js?v=1.0.8.2"></script>
++<script src="assets/js/game-07.js?v=1.0.8.2"></script>
++<script src="assets/js/game-08.js?v=1.0.8.2"></script>
++<script src="assets/js/game-09.js?v=1.0.8.2"></script>
++<script src="assets/js/game-10.js?v=1.0.8.2"></script>
++<script src="assets/js/game-11.js?v=1.0.8.2"></script>
++<script src="assets/js/game-12.js?v=1.0.8.2"></script>
++<script src="assets/js/game-13.js?v=1.0.8.2"></script>
++<script src="assets/js/game-14.js?v=1.0.8.2"></script>
++<script src="assets/js/game-15.js?v=1.0.8.2"></script>
++<script src="assets/js/game-16.js?v=1.0.8.2"></script>
++<script src="assets/js/game-17.js?v=1.0.8.2"></script>
++<script src="assets/js/game-18.js?v=1.0.8.2"></script>
++<script src="assets/js/game-19.js?v=1.0.8.2"></script>
++<script src="assets/js/game-20.js?v=1.0.8.2"></script>
++<script src="assets/js/game-21.js?v=1.0.8.2"></script>
++<script src="assets/js/game-22.js?v=1.0.8.2"></script>
++<script src="assets/js/game-23.js?v=1.0.8.2"></script>
++<script src="assets/js/game-24.js?v=1.0.8.2"></script>
++<script src="assets/js/game-25.js?v=1.0.8.2"></script>
++<script src="assets/js/game-26.js?v=1.0.8.2"></script>
++<script src="assets/js/game-27.js?v=1.0.8.2"></script>
++<script src="assets/js/game-28.js?v=1.0.8.2"></script>
++<script src="assets/js/game-29.js?v=1.0.8.2"></script>

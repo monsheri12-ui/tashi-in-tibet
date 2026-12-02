@@ -1,0 +1,11 @@
+{
+  "previous_commit": "a937a7f017a6b3d717dedd9ef3551a487ca1407a",
+  "changes": {
+    "index.html": "15d1f80ba2df2bc788bce93300e2f2df3a786ace02c8f6289edfc1bc19517401",
+    "characters-preview.html": "cf567dfaf1537f4976f3fe177f26ef979f83b17aa7a3a76a68ebc9e728dfe744",
+    "assets/journey-layout.css": "4f74ebb09570cc649963f60480478b36e25b1bdf7830ce1eddf220075cd27ffc",
+    "assets/manifest.json": "22260f65b184a6997933a0affee50d2efb22b6924e2db3658d65d24f20a85116",
+    "assets/js/game-16.js": "49e383ecf8745d831521af2279595691182de1e10e54b9336293266d7a115f96",
+    "assets/js/game-02.js": "bc6d3c2e3af0299e5ac621b9ccd0834a42ef9b811f071eb3e3d34baf8b191cdf"
+  }
+}

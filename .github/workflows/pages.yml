@@ -3,7 +3,7 @@ name: Publish Tashi to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: [.github/workflows/pages.yml, patches/school-dialogue.patch, patches/cinema-cashier.patch, patches/location-labels.patch, patches/object-labels.patch, patches/purchases.patch, patches/dining-room.patch, patches/venues.patch, patches/release-integrity.patch, patches/release-integrity.json, patches/verified_release.py, patches/shop-practice.patch, patches/shop-practice.json, patches/scene-captions.json, patches/scene-captions.patch, patches/learning-album.patch, patches/learning-album.json, patches/deploy-uploaded-pages.cjs, patches/startup.patch, patches/startup.json]
+    paths: [.github/workflows/pages.yml, patches/school-dialogue.patch, patches/cinema-cashier.patch, patches/location-labels.patch, patches/object-labels.patch, patches/purchases.patch, patches/dining-room.patch, patches/venues.patch, patches/release-integrity.patch, patches/release-integrity.json, patches/verified_release.py, patches/shop-practice.patch, patches/shop-practice.json, patches/scene-captions.json, patches/scene-captions.patch, patches/learning-album.patch, patches/learning-album.json, patches/deploy-uploaded-pages.cjs, patches/startup.patch, patches/startup.json, patches/viewport.patch, patches/viewport.json]
   workflow_dispatch:
 
 permissions:
@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.event_name != 'push' || github.event.before != '620f777d444805f955d7da46377c1ca36b9cab83'
+    if: github.event_name != 'push' || github.event.before != 'a937a7f017a6b3d717dedd9ef3551a487ca1407a'
     runs-on: macos-15
     environment:
       name: github-pages
@@ -742,6 +742,9 @@ jobs:
       - name: Verify the illustrated entry and first exercises
         run: python3 school-update/patches/verified_release.py --startup dist
 
+      - name: Verify the responsive menu and game scene
+        run: python3 school-update/patches/verified_release.py --viewport dist
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
@@ -763,7 +766,7 @@ jobs:
             await publish({ github, context, core });
 
   publish-verified-release:
-    if: github.event_name == 'push' && github.event.before == '620f777d444805f955d7da46377c1ca36b9cab83'
+    if: github.event_name == 'push' && github.event.before == 'a937a7f017a6b3d717dedd9ef3551a487ca1407a'
     runs-on: ubuntu-24.04
     environment:
       name: github-pages
@@ -775,7 +778,7 @@ jobs:
           persist-credentials: false
           path: release-source
       - name: Apply the update to the verified previous public release
-        run: python3 release-source/patches/verified_release.py --startup --from-pages dist
+        run: python3 release-source/patches/verified_release.py --viewport --from-pages dist
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         id: upload
