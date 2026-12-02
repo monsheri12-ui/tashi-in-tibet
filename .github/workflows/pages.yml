@@ -3,7 +3,7 @@ name: Publish Tashi to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: [.github/workflows/pages.yml, patches/school-dialogue.patch, patches/cinema-cashier.patch, patches/location-labels.patch, patches/object-labels.patch, patches/purchases.patch, patches/dining-room.patch, patches/venues.patch, patches/release-integrity.patch, patches/release-integrity.json, patches/verified_release.py, patches/shop-practice.patch, patches/shop-practice.json, patches/scene-captions.json, patches/scene-captions.patch, patches/learning-album.patch, patches/learning-album.json]
+    paths: [.github/workflows/pages.yml, patches/school-dialogue.patch, patches/cinema-cashier.patch, patches/location-labels.patch, patches/object-labels.patch, patches/purchases.patch, patches/dining-room.patch, patches/venues.patch, patches/release-integrity.patch, patches/release-integrity.json, patches/verified_release.py, patches/shop-practice.patch, patches/shop-practice.json, patches/scene-captions.json, patches/scene-captions.patch, patches/learning-album.patch, patches/learning-album.json, patches/deploy-uploaded-pages.cjs]
   workflow_dispatch:
 
 permissions:
@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.event_name != 'push' || github.event.before != 'a2770ace77aa6d9a92c5f2c376e732555ba5d4b9'
+    if: github.event_name != 'push' || github.event.before != 'da76430b8ea4e55266361868cad4b81b6625be85'
     runs-on: macos-15
     environment:
       name: github-pages
@@ -744,16 +744,23 @@ jobs:
 
       - name: Upload the site
         uses: actions/upload-pages-artifact@v3
+        id: upload
         with:
           path: dist
           include-hidden-files: true
 
       - name: Deploy the site
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/github-script@v8
+        env:
+          PAGES_ARTIFACT_ID: ${{ steps.upload.outputs.artifact_id }}
+        with:
+          script: |
+            const publish = require('./school-update/patches/deploy-uploaded-pages.cjs');
+            await publish({ github, context, core });
 
   publish-verified-release:
-    if: github.event_name == 'push' && github.event.before == 'a2770ace77aa6d9a92c5f2c376e732555ba5d4b9'
+    if: github.event_name == 'push' && github.event.before == 'da76430b8ea4e55266361868cad4b81b6625be85'
     runs-on: ubuntu-24.04
     environment:
       name: github-pages
@@ -768,6 +775,7 @@ jobs:
         run: python3 release-source/patches/verified_release.py --learning-album --from-pages dist
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
+        id: upload
         with:
           path: dist
           include-hidden-files: true
@@ -777,4 +785,10 @@ jobs:
         run: test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
       - name: Deploy the verified game
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/github-script@v8
+        env:
+          PAGES_ARTIFACT_ID: ${{ steps.upload.outputs.artifact_id }}
+        with:
+          script: |
+            const publish = require('./release-source/patches/deploy-uploaded-pages.cjs');
+            await publish({ github, context, core });
