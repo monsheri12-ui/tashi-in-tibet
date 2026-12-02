@@ -72,24 +72,27 @@ if __name__ == "__main__":
     parser.add_argument("--viewport", action="store_true")
     parser.add_argument("--panorama", action="store_true")
     parser.add_argument("--playfield", action="store_true")
+    parser.add_argument("--branches", action="store_true")
     args = parser.parse_args()
     info = json.loads(META.read_bytes())
     patch = PATCH
     stages = []
-    if args.shop_practice or args.scene_captions or args.learning_album or args.startup or args.viewport or args.panorama or args.playfield:
+    if args.shop_practice or args.scene_captions or args.learning_album or args.startup or args.viewport or args.panorama or args.playfield or args.branches:
         stages.append("shop-practice")
-    if args.scene_captions or args.learning_album or args.startup or args.viewport or args.panorama or args.playfield:
+    if args.scene_captions or args.learning_album or args.startup or args.viewport or args.panorama or args.playfield or args.branches:
         stages.append("scene-captions")
-    if args.learning_album or args.startup or args.viewport or args.panorama or args.playfield:
+    if args.learning_album or args.startup or args.viewport or args.panorama or args.playfield or args.branches:
         stages.append("learning-album")
-    if args.startup or args.viewport or args.panorama or args.playfield:
+    if args.startup or args.viewport or args.panorama or args.playfield or args.branches:
         stages.append("startup")
-    if args.viewport or args.panorama or args.playfield:
+    if args.viewport or args.panorama or args.playfield or args.branches:
         stages.append("viewport")
-    if args.panorama or args.playfield:
+    if args.panorama or args.playfield or args.branches:
         stages.append("panorama")
-    if args.playfield:
+    if args.playfield or args.branches:
         stages.append("playfield")
+    if args.branches:
+        stages.append("branches")
     for stage in stages:
         update = json.loads((FILES / (stage + ".json")).read_bytes())
         info = {"pages": info["pages"], "before": {**info["before"], **info["changes"]}, **update}
