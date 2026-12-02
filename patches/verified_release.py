@@ -67,14 +67,17 @@ if __name__ == "__main__":
     parser.add_argument("directory", type=Path)
     parser.add_argument("--shop-practice", action="store_true")
     parser.add_argument("--scene-captions", action="store_true")
+    parser.add_argument("--learning-album", action="store_true")
     args = parser.parse_args()
     info = json.loads(META.read_bytes())
     patch = PATCH
     stages = []
-    if args.shop_practice or args.scene_captions:
+    if args.shop_practice or args.scene_captions or args.learning_album:
         stages.append("shop-practice")
-    if args.scene_captions:
+    if args.scene_captions or args.learning_album:
         stages.append("scene-captions")
+    if args.learning_album:
+        stages.append("learning-album")
     for stage in stages:
         update = json.loads((FILES / (stage + ".json")).read_bytes())
         info = {"pages": info["pages"], "before": {**info["before"], **info["changes"]}, **update}

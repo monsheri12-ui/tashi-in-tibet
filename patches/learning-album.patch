@@ -1,0 +1,536 @@
+--- a/assets/journey-layout.css
++++ b/assets/journey-layout.css
+@@ -59,0 +60,30 @@
++
++
++/* Controls share the paper panel and dialog palette already used by the game. */
++.sentence-tools {display:flex; flex-wrap:wrap; gap:.35rem .65rem; margin:.3rem 0 .55rem; align-items:center}
++.sentence-tools[hidden],.sentence-tools button[hidden],#sentence-study [hidden]{display:none!important}
++.sentence-tools button {padding:.32rem .75rem; min-height:38px; font-size:.94rem; line-height:1.3}
++#modal-study-tools {padding-inline:clamp(12px,3vw,28px)}
++#sentence-study {box-sizing:border-box; width:min(38rem,calc(100vw - 1.25rem)); max-width:100%; max-height:88vh; max-height:88dvh; padding:0; overflow:auto; overscroll-behavior:contain; border:1px solid #a89272; border-radius:14px; background:#faf4e5; color:#263f36}
++#sentence-study::backdrop {background:rgba(29,45,40,.65)}
++#sentence-study .sentence-head {position:sticky;top:0; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:12px; background:#f4ead3; border-bottom:1px solid #cdbb99; padding:.7rem 1rem}
++#sentence-study h2 {font-size:1.17rem; margin:0}
++#sentence-study [data-study-body] {padding:.8rem 1rem 1rem;overflow-wrap:anywhere}
++#sentence-study label {display:block; font-size:.94rem;font-weight:600}
++#sentence-study select,#sentence-study input {box-sizing:border-box;width:100%; max-width:100%; margin:.25rem 0 .7rem; padding:.5rem; color:#263f36; background:#fffaf0; border:1px solid #aa9978; border-radius:.45rem}
++#sentence-study select[data-pick-line],#sentence-study .bo {font-family:var(--bo),serif; line-height:1.9}
++#sentence-study .sentence-source {background:#f0e5ce; padding:.5rem .8rem; margin:.25rem 0 .75rem; font-size:1.45rem}
++#sentence-study button {min-height:40px;max-width:100%;white-space:normal}
++#sentence-study button:focus-visible,.sentence-tools button:focus-visible {outline:3px solid #955627;outline-offset:2px}
++#sentence-study .sentence-words {display:flex; flex-wrap:wrap; gap:.4rem}
++#sentence-study .sentence-words button {font-size:1.26rem; color:#28433b; background:#fff9e9; padding:.15rem .65rem; border:1px solid #ad9977; border-radius:.5rem}
++#sentence-study .sentence-words [aria-pressed=true] {background:#2f5144; color:#fff9e9}
++#sentence-study .sentence-selection,#sentence-study .sentence-cards article {padding:.6rem 0; border-top:1px solid #cdbb99}
++#sentence-study .sentence-selection>.bo,#sentence-study .sentence-cards article>.bo {font-size:1.45rem}
++#sentence-study .sentence-range {display:grid; grid-template-columns:1fr 1fr; gap:.6rem}
++#sentence-study .sentence-status:empty {margin:0}
++#sentence-study [data-recall-help],#sentence-study [data-back-question],#sentence-study [data-recall-next] {margin:.45rem .35rem .2rem 0}
++@media (pointer:coarse),(max-width:600px){.sentence-tools button,#sentence-study button {min-height:44px}}
++
++#sentence-study .sentence-hint-word {margin:.5rem 0 .75rem}
++#sentence-study .sentence-hint-word summary {min-height:40px;padding:.4rem 0;cursor:pointer;font-weight:600}
+--- a/assets/js/game-08.js
++++ b/assets/js/game-08.js
+@@ -1884,0 +1885,96 @@
++// Match complete Tibetan syllables. A tsheg separates syllables, not necessarily words.
++const GameSentenceNotebook = (() => {
++ // The Tibetan block includes punctuation between letters and marks. Keep it out of the syllable.
++ const tokenPattern = /[\u0f40-\u0f6c][\u0f40-\u0f6c\u0f71-\u0f84\u0f86-\u0f87\u0f8d-\u0fbc\u0f35\u0f37\u0f39]*/gu;
++ const separator = /^[་༌\u200b]*$/u;
++ const cache = new WeakMap();
++ function tokens(line) {
++  return Array.from(line.matchAll(tokenPattern), m=>({text:m[0],start:m.index,end:m.index+m[0].length}));
++ }
++ function spelling(text) {
++  return String(text||'').normalize('NFC').replace(/༌/gu,'་').replace(/[\u200b-\u200d\ufeff]/gu,'').trim().replace(/[་།༎\s]+$/gu,'');
++ }
++ function indices(data) {
++  if(cache.has(data))return cache.get(data);
++  const entries=new Map(), ids=new Map(), forms=new Map();let longest=1;
++  for(const w of data.lexicon||[]) {
++   if(w.reviewPending||w.quizEligible===false||!w.bo||!w.ru)continue;
++   ids.set(w.id,w);
++   const key=spelling(w.bo), parts=tokens(key);
++   if(!parts.length||parts.map(x=>x.text).join('་')!==key)continue;
++   if(!entries.has(key))entries.set(key,[]);
++   entries.get(key).push(w);
++   longest=Math.max(longest,parts.length);
++  }
++  const reviewed=typeof PHRASE_REVIEW_GRAMMAR==='undefined'?[]:PHRASE_REVIEW_GRAMMAR.contextualWords||[];
++  for(const r of reviewed) {
++   const w=ids.get(r.lexiconId);
++   if(!w||spelling(r.wordBo)!==spelling(w.bo)||!r.answer)continue;
++   const line=(r.prefix||'')+r.answer+(r.suffix||'');
++   const key=spelling(line), surface=spelling(r.answer);
++   if(!forms.has(key))forms.set(key,new Map());
++   const row=forms.get(key),values=row.get(surface)||[];
++   if(!values.some(x=>x.id===w.id))values.push(w);
++   row.set(surface,values);
++   longest=Math.max(longest,tokens(surface).length);
++  }
++  const value={entries,ids,forms,longest};cache.set(data,value);return value;
++ }
++ function lookup(line,start,end,data) {
++  const i=indices(data), key=spelling(line.slice(start,end));
++  const contextual=i.forms.get(spelling(line))?.get(key)||[], general=i.entries.get(key)||[];
++  return [...new Map([...contextual,...general].map(w=>[w.id,w])).values()];
++ }
++ function groups(line,data) {
++  const chars=tokens(line), index=indices(data),out=[];
++  for(let i=0;i<chars.length;) {
++   let last=i;
++   while(last+1<chars.length&&last-i+1<index.longest&&separator.test(line.slice(chars[last].end,chars[last+1].start)))last++;
++   while(last>i&&!lookup(line,chars[i].start,chars[last].end,data).length)last--;
++   out.push({start:chars[i].start,end:chars[last].end});i=last+1;
++  }
++  return out;
++ }
++ function validRange(line,start,end) {
++  if(typeof line!=='string'||line.length>16000||!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<=start||end>line.length)return false;
++  const parts=tokens(line),a=parts.findIndex(x=>x.start===start),b=parts.findIndex(x=>x.end===end);
++  return a>=0&&b>=a&&parts.slice(a+1,b+1).every((part,i)=>separator.test(line.slice(parts[a+i].end,part.start))||/^\s+$/u.test(line.slice(parts[a+i].end,part.start)));
++ }
++ function key(card) {return card.wordId?'id:'+card.wordId:'text:'+spelling(card.line.slice(card.start,card.end));}
++ function findSaved(study,line,start,end,wordId) {
++  const surface=spelling(line.slice(start,end));
++  return (wordId&&study.passages.find(c=>c.wordId===wordId))||study.passages.find(c=>(!wordId||!c.wordId)&&spelling(c.line.slice(c.start,c.end))===surface);
++ }
++ function saveWord(study,line,start,end,wordId,data) {
++  if(!validRange(line,start,end))return null;
++  if(wordId&&!lookup(line,start,end,data).some(w=>w.id===wordId))return null;
++  const card={line,start,end,wordId:wordId||null,recalled:false};
++  const existing=findSaved(study,line,start,end,wordId);
++  if(existing)return existing;
++  if(wordId&&!study.words.includes(wordId))study.words.push(wordId);
++  study.passages.push(card);return card;
++ }
++ function restore(saved,study,data) {
++  if(Array.isArray(saved?.readIntro))study.readIntro=[...new Set(saved.readIntro.filter(n=>Number.isInteger(n)&&n>=0&&n<GAME_PROLOGUE_SENTENCES.length))];
++  if(!Array.isArray(saved?.passages))return;
++  const seen=new Set(), words=new Set(study.words);
++  for(const r of saved.passages){
++   if(!r||!validRange(r.line,r.start,r.end))continue;
++   const wordId=typeof r.wordId==='string'&&words.has(r.wordId)&&indices(data).ids.has(r.wordId)?r.wordId:null;
++   const card={line:r.line,start:r.start,end:r.end,wordId,recalled:r.recalled===true},id=key(card);
++   if(!seen.has(id)){seen.add(id);study.passages.push(card);}
++  }
++ }
++ function mask(card) {
++  const line=card.line, target=spelling(line.slice(card.start,card.end)),parts=tokens(line),count=tokens(target).length;
++  let pos=0,masked='';
++  for(let i=0;i+count<=parts.length;i++){
++   const start=parts[i].start,end=parts[i+count-1].end;
++   if(spelling(line.slice(start,end))!==target)continue;
++   masked+=line.slice(pos,start)+'▢';pos=end;i+=count-1;
++  }
++  return masked+line.slice(pos);
++ }
++ return {tokens,spelling,lookup,groups,validRange,key,findSaved,saveWord,restore,mask};
++})();
++
+@@ -1888 +1984 @@
+- const create=()=>({version:1,words:[],stats:{}});
++ const create=()=>({version:1,words:[],stats:{},passages:[],readIntro:[]});
+@@ -1907,2 +2003,2 @@
+- function toggle(s,id,data){if(!(data.lexicon||[]).some(x=>x.id===id&&!x.reviewPending&&x.quizEligible!==false))return false;const at=s.words.indexOf(id);if(at<0)s.words.push(id);else s.words.splice(at,1);return true;}
+- function restore(raw,data){const s=create();if(raw===undefined||raw===null)return s;if(!plain(raw)||raw.version!==1||!Array.isArray(raw.words)||!plain(raw.stats))throw Error('Некорректный личный набор слов.');const known=new Set([...(data.lexicon||[]).map(x=>x.id),...phrases(data).map(x=>x.id),...(PHRASE_REVIEW_GRAMMAR.contextualWords||[]).map(x=>x.id)]);const wordIds=new Set((data.lexicon||[]).map(x=>x.id));if(raw.words.length>wordIds.size||new Set(raw.words).size!==raw.words.length||raw.words.some(x=>!wordIds.has(x)))throw Error('Неизвестное слово в личном наборе.');s.words=raw.words.slice();if(Object.keys(raw.stats).length>30000)throw Error('Слишком много записей повторения.');for(const [key,v]of Object.entries(raw.stats)){const at=key.indexOf('|'),mode=key.slice(0,at),id=key.slice(at+1);if(!modes.includes(mode)||!known.has(id)||!plain(v)||!['tries','correct','selfReviewed'].every(n=>Number.isSafeInteger(v[n])&&v[n]>=0&&v[n]<=1000000)||v.correct+v.selfReviewed>v.tries||typeof v.lastOk!=='boolean')throw Error('Некорректная запись повторения.');s.stats[key]={tries:v.tries,correct:v.correct,selfReviewed:v.selfReviewed,lastOk:v.lastOk};}return s;}
++ function toggle(s,id,data){if(!(data.lexicon||[]).some(x=>x.id===id&&!x.reviewPending&&x.quizEligible!==false))return false;const at=s.words.indexOf(id);if(at<0)s.words.push(id);else {s.words.splice(at,1);s.passages=s.passages.filter(card=>card.wordId!==id);}return true;}
++ function restore(raw,data){const s=create();if(raw===undefined||raw===null)return s;if(!plain(raw)||raw.version!==1||!Array.isArray(raw.words)||!plain(raw.stats))throw Error('Некорректный личный набор слов.');const known=new Set([...(data.lexicon||[]).map(x=>x.id),...phrases(data).map(x=>x.id),...(PHRASE_REVIEW_GRAMMAR.contextualWords||[]).map(x=>x.id)]);const wordIds=new Set((data.lexicon||[]).map(x=>x.id));if(raw.words.length>wordIds.size||new Set(raw.words).size!==raw.words.length||raw.words.some(x=>!wordIds.has(x)))throw Error('Неизвестное слово в личном наборе.');s.words=raw.words.slice();if(Object.keys(raw.stats).length>30000)throw Error('Слишком много записей повторения.');for(const [key,v]of Object.entries(raw.stats)){const at=key.indexOf('|'),mode=key.slice(0,at),id=key.slice(at+1);if(!modes.includes(mode)||!known.has(id)||!plain(v)||!['tries','correct','selfReviewed'].every(n=>Number.isSafeInteger(v[n])&&v[n]>=0&&v[n]<=1000000)||v.correct+v.selfReviewed>v.tries||typeof v.lastOk!=='boolean')throw Error('Некорректная запись повторения.');s.stats[key]={tries:v.tries,correct:v.correct,selfReviewed:v.selfReviewed,lastOk:v.lastOk};}GameSentenceNotebook.restore(raw,s,data);return s;}
+@@ -3842,0 +3939,72 @@
++// The first fifty album entries retain their numbers and save identifiers.
++// Each story card is tied to an actual, checked task in the shipped curriculum.
++const journeys = [
++ ['alarm','d0-wake','Услышать будильник','Hear the alarm','Ответь, что разбудило Таши утром.','Answer what woke Tashi up.','first-answer'],
++ ['clockface','d0-clock','Семь утра','Seven in the morning','Прочитай время на часах в первое утро.','Read the clock on the first morning.','temporal-first'],
++ ['date','d0-calendar','Лист календаря','A calendar leaf','Определи дату первого игрового дня.','Identify the date of the first day.','temporal-all'],
++ ['tea','d0-breakfast-03','Чай к завтраку','Tea for breakfast','Выполни утреннее задание о приготовлении чая.','Complete the morning task about making tea.','dining-bill'],
++ ['wash','d0-05','У зеркала','At the mirror','В первый день укажи последовательность утреннего умывания.','Put the washing routine in order on the first day.','tidy-first'],
++ ['mailbox','d0-11','Входящие письма','Office mail','Выполни задание первого дня о рабочих письмах.','Complete the first-day task about work emails.','requests-twenty'],
++ ['parcel','life-mail-04','Посылка на почте','At the post office','Скажи на почте, что хочешь отправить коробку.','Say that you want to send a parcel.','prescription'],
++ ['receipt','life-supermarket-02','Чек с собой','Keep the receipt','Попроси чек в разговоре в супермаркете.','Ask for a receipt in the supermarket conversation.','dining-bill'],
++ ['schoolgate','life-schoolrun-06','У школьных ворот','At the school gate','Уточни, когда забрать младшего брата из школы.','Ask when to collect your younger brother from school.','resident-story'],
++ ['antique','life-museumvisit-03','Следы времени','Traces of time','В музейном задании опиши возраст предмета.','Describe the age of the object in the museum task.','museum-reading'],
++ ['camera','life-templevisit-01','Прежде чем снимать','Before taking a photo','Спроси в храме, можно ли фотографировать.','Ask whether photography is allowed at the temple.','teaching-reading'],
++ ['coffee','d5-13','Чашка кофе','A cup of coffee','Закажи чашку кофе в субботнем задании в кафе.','Order a cup of coffee in the Saturday café task.','dining-three'],
++ ['wedding','life-romance-08','Семейная новость','Wedding news','Сообщи о свадьбе в прошедшем времени.','Share the wedding news in the past tense.','feelings-ten'],
++ ['water','life-hiking-01','Вода в дорогу','Water for the trail','Скажи перед походом, что нужно взять воду.','Say that you need water for the hike.','walk-first'],
++ ['invitation','life-romance-00','Приглашение на чай','An invitation to tea','Пригласи собеседника выпить чаю.','Invite someone to have tea with you.','temporal-first'],
++ ['exchange','life-banking-00','У обменного окна','At the exchange counter','Объясни в банке, что хочешь обменять деньги.','Explain that you want to exchange money.','hotel-checkin'],
++ ['medicine','life-medicine-01','Спросить фармацевта','Ask the pharmacist','Уточни, как принимать лекарство, в аптечном диалоге.','Ask how to take the medicine in the pharmacy dialogue.','prescription'],
++ ['hotwater','life-hotel-02','Комната с горячей водой','Hot water in the room','Спроси в гостинице о горячей воде.','Ask about hot water at the hotel.','hotel-checkin'],
++ ['zoo','life-zoovisit-03','Правила зоопарка','Zoo rules','Разбери правило о кормлении животных в зоопарке.','Work out the rule about feeding animals at the zoo.','yak-first'],
++ ['flight','life-missflight-03','Следующий рейс','The next flight','В аэропорту выясни время следующего рейса.','Ask when the next flight leaves.','bus-arrival'],
++ ['fitting','life-shopping-02','Примерочная','The fitting room','Спроси разрешения примерить вещь.','Ask whether you may try on the garment.','weather-three'],
++ ['no-meat','life-restaurant-03','Без мяса','Without meat','Уточни в ресторане, есть ли блюдо без мяса.','Ask whether the restaurant has a meat-free dish.','dining-correct'],
++ ['teapot','life-teahouse-01','Чай на двоих','Tea for two','Закажи две чашки в чайной.','Order two cups in the teahouse.','dining-three'],
++ ['rain','life-hiking-02','А если дождь?','What if it rains?','Объясни, как дождь изменит планы на поход.','Explain how rain would change the hiking plans.','weather-five']
++];
++const milestones = [
++ ['intro-read','learn','До первого утра','Before the first morning','introRead',6,'Правильно разбери все шесть предложений вступления.','Understand all six sentences of the introduction.','meaning-ten'],
++ ['my-first-line','learn','На полях','In the margin','clips',1,'Сохрани слово из игровой реплики вместе с предложением.','Save a word with the sentence where you found it.','teaching-reading'],
++ ['my-five-lines','learn','Пять находок','Five finds','clips',5,'Сохрани пять разных слов из игровых предложений.','Save five different words from sentences in the game.','requests-twenty'],
++ ['my-twelve-lines','learn','Записная книжка','A pocket notebook','clips',12,'Собери 12 разных слов с примерами из игры.','Collect 12 different words with their in-game examples.','teaching-reading'],
++ ['my-thirty-lines','learn','Собрание примеров','Collected examples','clips',30,'Собери 30 разных слов с исходными предложениями.','Collect 30 different words with their original sentences.','museum-reading'],
++ ['my-first-recall','learn','Вспомнил по контексту','The sentence helped','clipRecall',1,'Восстанови сохранённое слово в его фразе с первой попытки без образца.','Fill a saved word into its sentence on the first try without revealing it.','first-answer'],
++ ['my-five-recalls','learn','Знакомые строки','Familiar lines','clipRecall',5,'Восстанови пять разных сохранённых слов с первой попытки без образца.','Recall five different saved words on the first try without revealing them.','ten-answers'],
++ ['my-fifteen-recalls','learn','Читаю между строк','Reading between the lines','clipRecall',15,'Самостоятельно восстанови 15 разных слов с первой попытки в их предложениях.','Recall 15 different words in their sentences on the first try without help.','fifty-answers'],
++ ['word-pouch','learn','Карманный словарь','Pocket dictionary','savedWords',10,'Добавь в личную подборку десять разных слов из словаря игры.','Select ten different game-dictionary entries for practice.','teaching-reading'],
++ ['word-shelf','learn','Своя картотека','My card index','savedWords',40,'Собери 40 разных словарных статей для тренировки.','Select 40 different dictionary entries for practice.','museum-reading'],
++ ['film-first','culture','Билет в кармане','A ticket in my pocket','films',1,'Получи у кассира билет на выбранный фильм.','Collect a ticket for the film you chose.','museum-reading'],
++ ['film-three','culture','Три афиши','Three film posters','films',3,'Получи билеты на три разных фильма.','Collect tickets for three different films.','coloring-five'],
++ ['yak-five','yak','Пастух на тропе','Herding on the trail','yak',5,'Поймай яблоки в пяти разных сценах без подсказки.','Catch apples in five different scenes without help.','yak-first'],
++ ['yak-fifty','yak','В яблоневой роще','In the apple grove','yak',50,'Пройди 50 разных сцен с яком без подсказки.','Clear 50 different yak scenes without help.','yak-twenty'],
++ ['yak-hundred','yak','Запасы на зиму','Winter stores','yak',100,'Пройди 100 разных сцен с яком без подсказки.','Clear 100 different yak scenes without help.','yak-all'],
++ ['yak-four-sides','yak','С разных сторон','From different sides','yakRelations',4,'Самостоятельно используй четыре пространственных отношения в игре с яком.','Use four spatial relations without help in the yak game.','yak-relations'],
++ ['drawer','home','Первый ящик','The first drawer','cleaningDistinct',5,'Самостоятельно выполни пять разных поручений на расположение вещей.','Complete five distinct placement requests without help.','tidy-first'],
++ ['tidy-room','home','Комната в порядке','A tidy room','cleaningDistinct',35,'Самостоятельно выполни 35 разных поручений на расположение вещей.','Complete 35 distinct placement requests without help.','tidy-four'],
++ ['housekeeper','home','Хранитель дома','Keeper of the house','cleaningDistinct',100,'Самостоятельно выполни 100 разных поручений на расположение вещей.','Complete 100 distinct placement requests without help.','tidy-two-hundred'],
++ ['four-forms','home','Четыре формы','Four forms','nomFamilies',4,'Выполни без подсказки хотя бы по одному поручению каждого из четырёх типов тетради.','Complete one request in each of the four notebook families without help.','requests-all'],
++ ['handbook','home','Полтетради','Half a notebook','nominalizers',100,'Выполни сто разных поручений из тетради без подсказки.','Complete 100 different notebook requests without help.','requests-twenty'],
++ ['bus-three','routes','Постоянный пассажир','A regular passenger','bus',3,'Трижды заверши автобусную поездку с выходом у нужного адреса.','Complete three bus journeys and get off at the requested addresses.','bus-arrival'],
++ ['transport-trio','routes','Городской транспорт','Around town','rideModes',3,'Доберись до цели на автобусе, байке и такси.','Reach a destination by bus, bike and taxi.','walk-three'],
++ ['weather-first','weather','Первый прогноз','My first forecast','weather',1,'Закончи наблюдение за погодой с выбором одежды.','Finish a weather observation and choose suitable clothing.','weather-three'],
++ ['gallery-pair','culture','Две работы рядом','Side by side','artPages',2,'Закончи две разные раскраски по номерам.','Finish two different color-by-number pages.','coloring-first'],
++ ['museum-trio','culture','Три экспоната','Three exhibits','museum',3,'Закончи чтение и сборку всех фрагментов трёх музейных карточек.','Finish reading and assembling every fragment of three exhibit cards.','museum-reading'],
++ ['reader-three','culture','Три прочитанных текста','Three texts read','teaching',3,'Заверши проверки чтения трёх разных текстов учений.','Complete the reading checks for three different teaching texts.','teaching-reading'],
++ ['medical-pair','clinic','На приёме','At a consultation','clinicKinds',2,'Самостоятельно сопоставь в обе стороны хотя бы одну часть тела и один симптом.','Match at least one body part and one symptom in both directions without help.','symptoms-six'],
++ ['clinic-ten','clinic','Анатомический атлас','An anatomy atlas','body',10,'Сопоставь десять частей тела в обе стороны без подсказки.','Match ten body parts in both directions without help.','body-all'],
++ ['noticeboard','police','У доски объявлений','At the noticeboard','policeWords',25,'Разбери перевод и контекст 25 слов в участке без подсказки.','Understand 25 police words in translation and context without help.','police-ten'],
++ ['time-four','conversation','Времена в разговоре','Time in conversation','temporal',4,'Закончи четыре разных разговора о времени, восстановив проверяемые реплики.','Finish four different time conversations and reconstruct their replies.','temporal-all'],
++ ['feelings-quarter','conversation','Оттенки настроения','Shades of feeling','feelings',25,'Разбери в контексте 25 разных слов и выражений о чувствах.','Understand 25 different feeling words and expressions in context.','feelings-fifty'],
++ ['two-lives','conversation','Две истории','Two life stories','residentStories',2,'Самостоятельно пройди три главы историй двух разных жителей.','Independently complete all three chapters for two different residents.','resident-story'],
++ ['solve-three','learn','По следам трёх слов','Tracking three words','guesses',3,'Разгадай три разных слова по ответам собеседника без подсказки.','Solve three different word mysteries from the clues without help.','guess-first']
++];
++for (const [id,task,title,en,description,descriptionEn] of journeys) {
++ rows.push(['scene-'+id,'journey',title,en,'task:'+task,1,description,descriptionEn]);
++}
++for (const [id,group,title,en,metric,target,description,descriptionEn] of milestones) {
++ rows.push([id,group,title,en,metric,target,description,descriptionEn]);
++}
++const artwork = new Map([...journeys.map(([id,,,,,,art])=>['scene-'+id,art]),...milestones.map(row=>[row[0],row[8]])]);
++
+@@ -3844 +4012 @@
+- if(catalog.length!==50||new Set(catalog.map(x=>x.id)).size!==50)throw Error('Achievement catalogue must contain 50 unique entries.');
++ if(catalog.length!==108||new Set(catalog.map(x=>x.id)).size!==108)throw Error('Achievement catalogue must contain 108 unique entries.');
+@@ -3909,0 +4078,14 @@
++  const done=new Set(s.done||[]),skipped=new Set(s.skipped||[]);
++  for(const [,task] of journeys){
++   const valid=[task,'explore-'+task].some(id=>done.has(id)&&!skipped.has(id)&&s.attempts?.[id]>0);
++   result['task:'+task]=Number(valid);
++  }
++  const notebook=s.studyPractice;
++  result.introRead=new Set(notebook?.readIntro||[]).size;
++  result.clips=notebook?.passages?.length||0;
++  result.clipRecall=(notebook?.passages||[]).filter(c=>c.recalled).length;
++  result.savedWords=new Set(notebook?.words||[]).size;
++  result.films=unique((s.culture?.cinemaTickets||[]).filter(t=>typeof GameCulture!=='undefined'&&GameCulture.works.get(t.work)?.scene==='cinema'&&GameCulture.works.get(t.work).time===t.time).map(t=>t.work));
++  result.nomFamilies=['mkhan','sa','yag','pa'].filter(type=>result['nom-'+type]>0).length;
++  result.rideModes=['bus','bike','taxi'].filter(mode=>result[mode]>0).length;
++  result.clinicKinds=['body','symptoms'].filter(kind=>result[kind]>0).length;
+@@ -3917 +4099 @@
+- return {catalog,byId,create,metrics,update,restore,markSeen,unread,list};
++ return {catalog,byId,artwork,create,metrics,update,restore,markSeen,unread,list};
+@@ -4391,0 +4574 @@
++  id=GameAchievements.artwork.get(id)||id;
+--- a/assets/js/game-29.js
++++ b/assets/js/game-29.js
+@@ -45 +45 @@
+-  return {step:raw.step,options:raw.options.slice(),choice,revealed,correct:revealed&&choice===raw.step};
++  return {step:raw.step,options:raw.options.slice(),choice,revealed,assisted:raw.assisted===true,correct:revealed&&choice===raw.step};
+@@ -132,0 +133 @@
++ var albumMeta;
+@@ -997 +998 @@
+-  $('#intro-check')?.addEventListener('click',()=>{if(!draft.options.includes(draft.choice)||draft.revealed)return;draft.correct=draft.choice===step;draft.revealed=true;save();showPrologue(step);});
++  $('#intro-check')?.addEventListener('click',()=>{if(!draft.options.includes(draft.choice)||draft.revealed)return;draft.correct=draft.choice===step;draft.revealed=true;if(draft.correct&&!state.studyPractice.readIntro.includes(step))state.studyPractice.readIntro.push(step);save();showPrologue(step);});
+@@ -1956 +1957 @@
+-  modal(e('Слова для обычной жизни'),`<div class=dictionary-study-menu><h3>${studyEsc(studyText('words'))} · <span id=dict-selected-count></span></h3><div class=challenge-actions><button data-dict-mode=pairs class=secondary>${studyEsc(studyText('pairs'))}</button><button data-dict-mode=typing class=secondary>${studyEsc(studyText('write'))}</button><button data-dict-mode=gap class=secondary>${studyEsc(studyText('word-gap'))} · <span id=dict-context-count></span></button></div><p id=dict-study-note class=modal-description></p><button id=dict-selected-only class=quiet aria-pressed="${dictStudyOnly}">${studyEsc(studyText('selected'))}</button></div><div class=modal-tools><input type=search id=lex-search placeholder="${studyEsc(GameLocale.language==='en'?'English or Tibetan':'Русский или тибетский')}" aria-label="${studyEsc(e('Поиск слов'))}"><select id=lex-category aria-label="${studyEsc(e('Тема словаря'))}"><option value="">${studyEsc(e('Все темы'))}</option>${categories.map((c,i)=>`<option value="${i}">${e(c)}</option>`).join('')}</select><select id=lex-direction aria-label="${studyEsc(e('Направление викторины'))}"><option value=bo-ru>${studyEsc(studyText('quiz-bo-ru'))}</option><option value=ru-bo>${studyEsc(studyText('quiz-ru-bo'))}</option></select><button id=lex-practice class=secondary>${e('Викторина · 20 слов')}</button></div><p id=lex-found class=modal-description></p><div id=lex-results class=lex-grid></div><div class=lex-pagination><button id=lex-prev class=quiet>${studyEsc(GameUIWords.label('previousPage',{locale:GameLocale.language,immersed:state.immersion==='immersed'}))}</button><span id=lex-page></span><button id=lex-more class=quiet>${studyEsc(GameUIWords.label('nextPage',{locale:GameLocale.language,immersed:state.immersion==='immersed'}))}</button></div>`);
++  modal(e('Слова для обычной жизни'),`<div class=dictionary-study-menu><button type=button class=secondary data-native-ui data-open-my-sentences>${GameLocale.language==="en"?"My words from sentences":"Мои слова из фраз"} · ${state.studyPractice.passages.length}</button><h3>${studyEsc(studyText('words'))} · <span id=dict-selected-count></span></h3><div class=challenge-actions><button data-dict-mode=pairs class=secondary>${studyEsc(studyText('pairs'))}</button><button data-dict-mode=typing class=secondary>${studyEsc(studyText('write'))}</button><button data-dict-mode=gap class=secondary>${studyEsc(studyText('word-gap'))} · <span id=dict-context-count></span></button></div><p id=dict-study-note class=modal-description></p><button id=dict-selected-only class=quiet aria-pressed="${dictStudyOnly}">${studyEsc(studyText('selected'))}</button></div><div class=modal-tools><input type=search id=lex-search placeholder="${studyEsc(GameLocale.language==='en'?'English or Tibetan':'Русский или тибетский')}" aria-label="${studyEsc(e('Поиск слов'))}"><select id=lex-category aria-label="${studyEsc(e('Тема словаря'))}"><option value="">${studyEsc(e('Все темы'))}</option>${categories.map((c,i)=>`<option value="${i}">${e(c)}</option>`).join('')}</select><select id=lex-direction aria-label="${studyEsc(e('Направление викторины'))}"><option value=bo-ru>${studyEsc(studyText('quiz-bo-ru'))}</option><option value=ru-bo>${studyEsc(studyText('quiz-ru-bo'))}</option></select><button id=lex-practice class=secondary>${e('Викторина · 20 слов')}</button></div><p id=lex-found class=modal-description></p><div id=lex-results class=lex-grid></div><div class=lex-pagination><button id=lex-prev class=quiet>${studyEsc(GameUIWords.label('previousPage',{locale:GameLocale.language,immersed:state.immersion==='immersed'}))}</button><span id=lex-page></span><button id=lex-more class=quiet>${studyEsc(GameUIWords.label('nextPage',{locale:GameLocale.language,immersed:state.immersion==='immersed'}))}</button></div>`);
+@@ -1961 +1962 @@
+-  $('#lex-search').oninput=()=>filter();$('#lex-category').onchange=()=>filter();$('#lex-prev').onclick=()=>{page--;draw();};$('#lex-more').onclick=()=>{page++;draw();};$('#dict-selected-only').onclick=()=>{dictStudyOnly=!dictStudyOnly;$('#dict-selected-only').setAttribute('aria-pressed',dictStudyOnly);filter();};
++  $('#modal-body [data-open-my-sentences]').addEventListener('study-words-changed',()=>filter(false));$('#lex-search').oninput=()=>filter();$('#lex-category').onchange=()=>filter();$('#lex-prev').onclick=()=>{page--;draw();};$('#lex-more').onclick=()=>{page++;draw();};$('#dict-selected-only').onclick=()=>{dictStudyOnly=!dictStudyOnly;$('#dict-selected-only').setAttribute('aria-pressed',dictStudyOnly);filter();};
+@@ -3461 +3462 @@
+-function achievementMeta(){return {taskTypes:Object.fromEntries([...allTasks].map(([id,t])=>[id,t.type]))};}
++function achievementMeta(){return albumMeta??={taskTypes:Object.fromEntries([...allTasks].map(([id,t])=>[id,t.type]))};}
+@@ -3467 +3468 @@
+- document.querySelectorAll('[data-achievement-count]').forEach(el=>el.textContent=count+' / 50');
++ document.querySelectorAll('[data-achievement-count]').forEach(el=>el.textContent=count+' / '+GameAchievements.catalog.length);
+@@ -3472 +3473 @@
+- return `<button id=menu-achievements class=secondary data-native-ui lang=${GameLocale.language==='en'?'en':'ru'}><span>${achievementText('Достижения','Achievements')}</span><span class=achievement-menu-count data-achievement-count>${count} / 50</span>${newCount?`<small class=achievement-new>${achievementText('Новые: ','New: ')}${newCount}</small>`:''}</button>`;
++ return `<button id=menu-achievements class=secondary data-native-ui lang=${GameLocale.language==='en'?'en':'ru'}><span>${achievementText('Достижения','Achievements')}</span><span class=achievement-menu-count data-achievement-count>${count} / ${GameAchievements.catalog.length}</span>${newCount?`<small class=achievement-new>${achievementText('Новые: ','New: ')}${newCount}</small>`:''}</button>`;
+@@ -3476 +3477 @@
+- return `<section class=achievement-album data-native-ui lang=${en?'en':'ru'}><header><p>${achievementText('Завершённые действия и проверенные ответы сохраняются в альбоме.','Completed actions and checked answers are saved in this album.')}</p><strong class=achievement-total>${count} / 50</strong></header><div class=achievement-filters><button class="secondary ${filter==='all'?'chosen':''}" data-achievement-filter=all aria-pressed="${filter==='all'}">${achievementText('Все 50','All 50')}</button><button class="secondary ${filter==='earned'?'chosen':''}" data-achievement-filter=earned aria-pressed="${filter==='earned'}">${achievementText('Полученные','Earned')}</button></div><div class=achievement-grid>${visible.map(c=>`<article class="achievement-card ${c.earned?'is-earned':''}" data-achievement-id="${abEscape(c.id)}"><div class=achievement-card-top><span class=achievement-number>${String(c.number).padStart(2,'0')}</span><span class=achievement-status>${c.earned?'✓ '+achievementText('Получено','Earned'):achievementText('В процессе','In progress')}</span></div><div class=achievement-picture><img data-achievement-art="${abEscape(c.id)}" alt="" width=224 height=168></div><h3>${abEscape(en?c.en:c.title)}</h3><p>${abEscape(en?c.descriptionEn:c.description)}</p><div class=achievement-progress><progress max="${c.target}" value="${c.current}" aria-label="${abEscape(en?c.en:c.title)}"></progress><span>${c.current} / ${c.target}</span></div>${c.earned?`<small>${achievementText('Игровой день ','Game day ')}${c.earned.day+1}</small>`:''}</article>`).join('')}</div>${!visible.length?`<p class=achievement-empty>${achievementText('Пока нет полученных достижений. У каждого пункта есть понятное условие.','No achievements earned yet. Each card explains its condition.')}</p>`:''}<button id=achievement-back class=quiet>${achievementText('В меню','Back to menu')}</button></section>`;
++ return `<section class=achievement-album data-native-ui lang=${en?'en':'ru'}><header><p>${achievementText('Завершённые действия и проверенные ответы сохраняются в альбоме.','Completed actions and checked answers are saved in this album.')}</p><strong class=achievement-total>${count} / ${GameAchievements.catalog.length}</strong></header><div class=achievement-filters><button class="secondary ${filter==='all'?'chosen':''}" data-achievement-filter=all aria-pressed="${filter==='all'}">${achievementText('Все','All')+' '+GameAchievements.catalog.length}</button><button class="secondary ${filter==='earned'?'chosen':''}" data-achievement-filter=earned aria-pressed="${filter==='earned'}">${achievementText('Полученные','Earned')}</button></div><div class=achievement-grid>${visible.map(c=>`<article class="achievement-card ${c.earned?'is-earned':''}" data-achievement-id="${abEscape(c.id)}"><div class=achievement-card-top><span class=achievement-number>${String(c.number).padStart(2,'0')}</span><span class=achievement-status>${c.earned?'✓ '+achievementText('Получено','Earned'):achievementText('В процессе','In progress')}</span></div><div class=achievement-picture><img data-achievement-art="${abEscape(c.id)}" alt="" width=224 height=168></div><h3>${abEscape(en?c.en:c.title)}</h3><p>${abEscape(en?c.descriptionEn:c.description)}</p><div class=achievement-progress><progress max="${c.target}" value="${c.current}" aria-label="${abEscape(en?c.en:c.title)}"></progress><span>${c.current} / ${c.target}</span></div>${c.earned?`<small>${achievementText('Игровой день ','Game day ')}${c.earned.day+1}</small>`:''}</article>`).join('')}</div>${!visible.length?`<p class=achievement-empty>${achievementText('Пока нет полученных достижений. У каждого пункта есть понятное условие.','No achievements earned yet. Each card explains its condition.')}</p>`:''}<button id=achievement-back class=quiet>${achievementText('В меню','Back to menu')}</button></section>`;
+@@ -3525,0 +3527,231 @@
++// Study tools keep the underlying question, selected answer and scroll position intact.
++function installSentenceTools() {
++ const notebook=GameSentenceNotebook, dialog=$('#sentence-study'), body=dialog.querySelector('[data-study-body]');
++ const title=dialog.querySelector('h2'), close=dialog.querySelector('[data-study-close]');
++ const mainRoot=$('#challenge'), modalRoot=$('#modal-body'), toolbar=$('#study-tools'), modalbar=$('#modal-study-tools');
++ const tr=(ru,en)=>GameLocale.language==='en'?en:ru;
++ const esc=abEscape, bo=t=>'<span class="bo" lang="bo">'+esc(t)+'</span>';
++ const button=(attr,label,kind='secondary')=>'<button type="button" class="'+kind+'" '+attr+'>'+esc(label)+'</button>';
++ const eligible=/[\u0f40-\u0f6c]/u;
++ const study=()=>state.studyPractice;
++ function visible(node){
++  if(!node||node.closest('script,style,select,textarea,input,[hidden],[aria-hidden="true"],.sr-only,.visually-hidden,[data-study-tools]'))return false;
++  for(let el=node.closest('details:not([open])');el;el=el.parentElement?.closest('details:not([open])')){
++   if(!el.querySelector(':scope > summary')?.contains(node))return false;
++  }
++  return node.getClientRects().length>0&&getComputedStyle(node).visibility==='visible';
++ }
++ function sentences(root) {
++  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT), lines=new Set();
++  for(let n=walker.nextNode();n;n=walker.nextNode()){
++   if(!eligible.test(n.data)||!visible(n.parentElement))continue;
++   for(const match of n.data.matchAll(/[\u0f00-\u0fff]+(?:[ \t]+[\u0f00-\u0fff]+)*/gu)){
++    for(const part of match[0].match(/[^།༎]+[།༎]*/gu)||[]){
++     const line=part.trim();if(eligible.test(line))lines.add(line);
++    }
++   }
++  }
++  return [...lines];
++ }
++ const prologueTips=[
++  ['Найди название места, а затем посмотри, что с ним происходит в конце фразы.','Look for the place first. What happens there at the end of the sentence?'],
++  ['Найди имя собственное. Какие слова стоят до него и какие описывают героя?','Find the proper name. Which words describe the place and which describe the character?'],
++  ['Начни с того, о ком говорят. Затем найди место и действие.','Start with the person. Then look for the place and the action.'],
++  ['Найди имена. Частица དང་ соединяет участников.','Look for the names. The particle དང་ links the participants.'],
++  ['Обрати внимание на слова о том, что видно за окном. Какое изменение описано?','Look for the words about the view outside. What change do they describe?'],
++  ['Посчитай упомянутых героев. Посмотри, относится ли к ним одно общее действие.','Count the characters mentioned. Do they share one action?']
++ ];
++ const tips={
++  gap:['Прочитай по одному слову до и после пропуска. Какая часть речи и какое окончание здесь подходят?','Read the words on either side of the gap. Which part of speech and ending fit?'],
++  assemble:['Найди, кто действует, затем что или кого касается действие. Проверь глагол в конце реплики.','Find who acts and what the action concerns. Check the verb at the end.'],
++  dialogue:['Сначала определи, о чём спрашивает собеседник. Нужны место, время, предмет или действие? Сравни варианты по этому признаку.','Identify what the speaker is asking about. Is it a place, a time, an object or an action? Compare the choices on that point.'],
++  clock:['Сначала определи час по короткой стрелке, затем минуты по длинной.','Read the hour from the short hand, then the minutes from the long hand.'],
++  calendar:['Раздели дату на день недели, месяц и число. Сверь их по очереди.','Separate the weekday, month and day number. Check them one at a time.'],
++  wardrobe:['Сравни погоду с назначением одежды, затем проверь указанные в задании цвета.','Compare the weather with the purpose of each garment, then check the requested colours.'],
++  route:['Найди пункт назначения. Затем сравни направление, время отправления и остановку.','Find the destination. Then compare the direction, departure time and stop.'],
++  buy:['Сверь название с ценником. Проверь количество и цену за одну вещь перед оплатой.','Match the item to its price label. Check the quantity and unit price before paying.'],
++  object:['Найди в реплике название предмета. Сопоставь его с обстановкой и подписью при наведении.','Find the object named in the sentence. Compare it with the scene and the object labels.'],
++  general:['Найди знакомое слово в вопросе. Сравни, кто действует, где это происходит и что меняется в каждом варианте.','Find a familiar word in the question. Compare who acts, where it happens and what changes in each choice.']
++ };
++ const hintControls='#ask-npc-hint,[data-rx-hint],[data-doctor-hint],[data-police-hint],[data-usha-ui="hint"],#resident-meaning-hint,[data-vehicle="hint"],[data-doctor-report-action="hint"],[data-hh-report-action="hint"],[data-study-hint],[data-hh-hint],[data-st-action="hint"],[data-cg-action="hint"]';
++ const testControls='.options,.option,.prologue-exercise,.task-instruction,.comprehension-panel,.study-token,.sentence-tiles,[data-study-check],[data-doctor-check],[data-hh-check],[data-police-check],input:not([type="search"]),[data-rx-check],.dining-conversation,[data-lex-choice],.practice-card';
++ function inAssessment(root){
++  if(root===mainRoot&&root.querySelector('.prologue-exercise'))return !state.prologueDraft?.correct;
++  if(root===mainRoot&&!worldPanel&&current)return !passed;
++  return !!root.querySelector(testControls);
++ }
++ function markHelp(root){
++  if(root===mainRoot){
++   if(root.querySelector('.prologue-exercise')){if(state.prologueDraft)state.prologueDraft.assisted=true;}
++   else if(!worldPanel&&current&&!passed){
++    current._hintUsed=true;
++    if(allTasks.has(current.id)&&!state.hinted.includes(current.id))state.hinted.push(current.id);
++    if(state.comprehension.active?.task===current.id)state.comprehension.active.guided=true;
++    if(Followups&&current.followup)Followups.hint(state.followups,FollowupData,current,{scene:state.travel?.place||current.scene,date:followupDate(),practice:practiceOnly||!!state.replayDays[state.day]});
++   }
++  }else if(phraseStudy?.trial&&root.querySelector('.study-token,[data-study-choice],#study-check'))phraseStudy.trial.assisted=true;
++  save();
++ }
++ function open(label,html){
++  title.textContent=label;close.textContent=tr('Закрыть','Close');body.innerHTML=html;
++  if(!dialog.open)dialog.showModal();else if(!dialog.contains(document.activeElement))close.focus({preventScroll:true});
++ }
++ close.onclick=()=>dialog.close();
++ function showHint(root){
++  if(!inAssessment(root))return;
++  const isIntro=root===mainRoot&&root.querySelector('.prologue-exercise'),t=root===mainRoot&&!worldPanel?current:null;
++  const existing=[...root.querySelectorAll(hintControls)].find(b=>!b.disabled&&visible(b));
++  if(existing&&existing.id!=='ask-npc-hint'){existing.click();return;}
++  const kind=t?.gap?'gap':t?.translationDirection?'dialogue':({cook:'assemble',routeboard:'route',destination:'route',transport:'route',budget:'buy',order:'buy',plan:'route',phonebook:'object'})[t?.type]||t?.type;
++  const tip=isIntro?prologueTips[state.prologueDraft.step]:(tips[kind]||tips.general);
++  markHelp(root);
++  let wordHelp='';
++  if(isIntro||t){
++   const speaker=root.querySelector(isIntro?'.prologue-exercise p[lang=bo]':'.hero-thought p[lang=bo],.immersion-prompt[lang=bo]');
++   const line=speaker&&visible(speaker)?speaker.textContent.trim():'',length=notebook.tokens(line).length;
++   if(length>=4){
++    const focus=notebook.groups(line,DATA).map(g=>({words:notebook.lookup(line,g.start,g.end,DATA),surface:line.slice(g.start,g.end)}))
++     .filter(g=>g.words.length===1&&notebook.tokens(g.surface).length>=2&&notebook.tokens(g.surface).length*2<=length)
++     .sort((a,b)=>b.surface.length-a.surface.length)[0];
++    if(focus){
++     const w=focus.words[0],meaning=GameLocale.language==='en'?(w.en||GameLocale.nativeText(w.ru)):w.ru;
++     wordHelp='<details class="sentence-hint-word"><summary>'+esc(tr('Разобрать опорное слово','Look at a key word'))+'</summary><p>'+bo(focus.surface)+' · '+esc(meaning)+'</p></details>';
++    }
++   }
++  }
++  open(tr('Подсказка','Hint'),'<p>'+esc(tr(...tip))+'</p>'+wordHelp+(existing?button('data-ask-person',tr('Спросить собеседника','Ask the speaker')):'')+button('data-back-question',tr('Вернуться к ответу','Back to my answer'),'primary'));
++  body.querySelector('[data-back-question]').onclick=()=>dialog.close();
++  if(existing)body.querySelector('[data-ask-person]').onclick=()=>{dialog.close();existing.click();};
++ }
++ function openWords(root,initial){
++  const lines=sentences(root);if(!lines.length)return;
++  let lineIndex=Math.max(0,lines.indexOf(initial)),range=null,manual=false;
++  const restricted=inAssessment(root);
++  function draw(focus){
++   const line=lines[lineIndex],parts=notebook.tokens(line),groups=notebook.groups(line,DATA);
++   let html=lines.length>1?'<label>'+esc(tr('Предложение','Sentence'))+'<select data-pick-line>'+lines.map((s,i)=>'<option value="'+i+'" '+(i===lineIndex?'selected':'')+'>'+esc(s)+'</option>').join('')+'</select></label>':'';
++   html+='<p class="sentence-source bo" lang="bo">'+esc(line)+'</p><div class="sentence-words">'+groups.map((g,i)=>'<button type="button" class="bo" lang="bo" data-pick-word="'+i+'" aria-pressed="'+(range?.start===g.start&&range?.end===g.end)+'">'+esc(line.slice(g.start,g.end))+'</button>').join('')+'</div>';
++   if(parts.length>1){
++    html+=button('data-range-toggle aria-expanded="'+manual+'"',tr('Выбрать несколько слогов','Select a syllable range'),'quiet');
++    if(manual){
++     const options=offset=>parts.map((p,i)=>'<option value="'+i+'" '+(offset===i?'selected':'')+'>'+(i+1)+' · '+esc(p.text)+'</option>').join('');
++     html+='<div class="sentence-range"><label>'+esc(tr('Первый слог','First syllable'))+'<select data-start>'+options(parts.findIndex(p=>p.start===range?.start))+'</select></label><label>'+esc(tr('Последний слог','Last syllable'))+'<select data-end>'+options(parts.findIndex(p=>p.end===range?.end))+'</select></label></div>';
++    }
++   }
++   if(range){
++    const surface=line.slice(range.start,range.end), candidates=notebook.lookup(line,range.start,range.end,DATA);
++    html+='<section class="sentence-selection">'+bo(surface);
++    if(!notebook.validRange(line,range.start,range.end))html+='<p>'+esc(tr('Выбери соседние слоги одного слова.','Select adjacent syllables of one word.'))+'</p>';
++    else{
++     const choices=restricted&&candidates.length>1?[]:candidates;
++     if(!choices.length||restricted)html+='<p>'+esc(restricted&&candidates.length?tr('Слово сохранится с этой фразой. Перевод можно посмотреть позже в словаре.','The word will be saved with this sentence. You can check the dictionary after answering.'):tr('У этой формы нет однозначного словарного перевода. Её можно тренировать по предложению.','This form has no single dictionary gloss. You can practise it in its sentence.'))+'</p>';
++     for(const w of choices.length?choices:[null]){
++      const id=w?.id||'';
++      const added=!!notebook.findSaved(study(),line,range.start,range.end,id);
++      if(w&&!restricted)html+='<p>'+bo(w.bo)+' · '+esc(GameLocale.language==='en'?(w.en||GameLocale.nativeText(w.ru)):w.ru)+'</p>';
++      html+=button('data-save-word="'+esc(id)+'"'+(added?' disabled':''),added?tr('В личном словаре ✓','In my dictionary ✓'):tr('Добавить в личный словарь','Add to my dictionary'),'primary');
++     }
++    }
++    html+='</section>';
++   }
++   html+='<p class="sentence-status" role="status"></p>';
++   open(tr('Слова из фразы','Words in this sentence'),html);
++   const find=s=>body.querySelector(s);
++   const select=find('[data-pick-line]');if(select)select.onchange=()=>{lineIndex=Number(select.value);range=null;manual=false;draw('[data-pick-line]');};
++   for(const b of body.querySelectorAll('[data-pick-word]'))b.onclick=()=>{range=groups[Number(b.dataset.pickWord)];manual=false;draw('[data-pick-word="'+b.dataset.pickWord+'"]');};
++   const toggle=find('[data-range-toggle]');if(toggle)toggle.onclick=()=>{manual=!manual;if(manual&&!range)range={start:parts[0].start,end:parts[0].end};draw(manual?'[data-start]':'[data-range-toggle]');};
++   for(const b of body.querySelectorAll('[data-start],[data-end]'))b.onchange=()=>{
++    let a=Number(find('[data-start]').value),z=Number(find('[data-end]').value);
++    if(a>z){if(b.hasAttribute('data-start'))z=a;else a=z;}
++    range={start:parts[a].start,end:parts[z].end};draw(b.hasAttribute('data-start')?'[data-start]':'[data-end]');
++   };
++   for(const b of body.querySelectorAll('[data-save-word]'))b.onclick=()=>{
++    const saved=notebook.saveWord(study(),line,range.start,range.end,b.dataset.saveWord,DATA);
++    if(!saved)return;save();draw();find('.sentence-status').textContent=tr('Сохранено вместе с предложением.','Saved with its sentence.');close.focus();
++   };
++   if(focus)find(focus)?.focus({preventScroll:true});
++  }
++  draw();
++ }
++ function cards(){
++  const items=study().passages;
++  let html=items.length?button('data-train-sentences',tr('Тренировать слова в контексте','Practise words in context'),'primary'):'<p>'+esc(tr('Открой «Слова из фразы» в задании и выбери слово для повторения.','Open “Words in this sentence” in an exercise and choose a word to practise.'))+'</p>';
++  html+='<div class="sentence-cards">'+items.map((c,i)=>{
++   const word=c.wordId&&DATA.lexicon.find(w=>w.id===c.wordId);
++   const senses=!word?notebook.lookup(c.line,c.start,c.end,DATA):[];
++   const resolve=senses.length?'<label>'+esc(tr('Выбрать словарное значение','Choose a dictionary meaning'))+'<select data-clip-sense="'+i+'"><option value="">'+esc(tr('Выбери значение','Choose a meaning'))+'</option>'+senses.map(w=>'<option value="'+esc(w.id)+'">'+esc(GameLocale.language==='en'?(w.en||GameLocale.nativeText(w.ru)):w.ru)+'</option>').join('')+'</select></label>':'';
++   return '<article>'+bo(c.line.slice(c.start,c.end))+resolve+(word?'<p>'+esc(GameLocale.language==='en'?(word.en||GameLocale.nativeText(word.ru)):word.ru)+'</p>':'')+'<p class="bo" lang="bo">'+esc(c.line)+'</p>'+button('data-remove-clip="'+i+'"',tr('Убрать из фраз','Remove from my sentences'),'quiet')+'</article>';
++  }).join('')+'</div>';
++  open(tr('Мои слова из фраз','My words from sentences'),html);
++  body.querySelector('[data-train-sentences]')?.addEventListener('click',()=>train(shuffle(items),0,0));
++  for(const select of body.querySelectorAll('[data-clip-sense]'))select.onchange=()=>{
++   const c=items[Number(select.dataset.clipSense)],id=select.value;
++   if(!id||!notebook.lookup(c.line,c.start,c.end,DATA).some(w=>w.id===id))return;
++   const existing=items.find(x=>x.wordId===id);
++   if(existing){existing.recalled||=c.recalled;items.splice(items.indexOf(c),1);}else c.wordId=id;
++   if(!study().words.includes(id))study().words.push(id);save();cards();modalRoot.querySelector('[data-open-my-sentences]')?.dispatchEvent(new Event('study-words-changed'));updateNotebookButton();
++  };
++  for(const b of body.querySelectorAll('[data-remove-clip]'))b.onclick=()=>{items.splice(Number(b.dataset.removeClip),1);save();cards();updateNotebookButton();};
++ }
++ function train(queue,i,score){
++  if(i>=queue.length){
++   open(tr('Тренировка завершена','Practice complete'),'<p>'+esc(tr('Самостоятельно с первой попытки','Recalled on the first try'))+' · '+score+' / '+queue.length+'</p>'+button('data-return-cards',tr('К моим словам','Back to my words')));
++   body.querySelector('[data-return-cards]').onclick=cards;return;
++  }
++  const c=queue[i], answer=c.line.slice(c.start,c.end),w=DATA.lexicon.find(w=>w.id===c.wordId);
++  let helped=false,answered=false, missed=false,earned=0;
++  open(tr('Слово в контексте','A word in context'),'<p>'+(i+1)+' / '+queue.length+'</p><p class="sentence-source bo" lang="bo">'+esc(notebook.mask(c))+'</p>'+(w&&notebook.mask(c).replace(/[▢་།༎\s]/gu,'')===''?'<p>'+esc(GameLocale.language==='en'?(w.en||GameLocale.nativeText(w.ru)):w.ru)+'</p>':'')+'<form data-recall-form><label>'+esc(tr('Впиши пропущенное слово','Type the missing word'))+'<input data-recall-input class="bo" lang="bo" autocomplete="off" spellcheck="false"></label><button class="primary" type="submit">'+esc(tr('Проверить','Check'))+'</button></form><p data-recall-feedback role="status"></p>'+button('data-recall-help',tr('Показать слово','Show the word'),'quiet')+button('data-recall-next hidden',tr('Дальше','Next')));
++  const input=body.querySelector('[data-recall-input]'),fb=body.querySelector('[data-recall-feedback]'),help=body.querySelector('[data-recall-help]'),next=body.querySelector('[data-recall-next]');
++  help.onclick=()=>{if(answered)return;helped=true;fb.textContent=answer;help.disabled=true;next.hidden=false;input.focus();};
++  body.querySelector('form').onsubmit=e=>{
++   e.preventDefault();if(answered||!input.value.trim())return;
++   if(tileMode?picked.map(j=>pieces[j]).join('་')!==units.join('་'):notebook.spelling(input.value)!==notebook.spelling(answer)){missed=true;fb.textContent=tr('Пока не совпало. Попробуй ещё раз.','Not a match yet. Try again.');return;}
++   answered=true;earned=Number(!helped&&!missed);if(earned){c.recalled=true;save();}
++   input.disabled=true;help.disabled=true;e.currentTarget.querySelector('[type=submit]').disabled=true;switchMode.disabled=true;drawTiles();fb.textContent=tr('Верно.','Correct.');next.hidden=false;next.focus();
++  };
++  const switchMode=document.createElement('button');switchMode.type='button';switchMode.className='quiet';
++  switchMode.textContent=tr('Собрать из слогов','Build from syllables');switchMode.setAttribute('aria-pressed','false');
++  const tiles=document.createElement('div');tiles.className='sentence-words';tiles.hidden=true;
++  const form=input.form;form.insertBefore(switchMode,form.querySelector('button'));form.insertBefore(tiles,switchMode.nextSibling);
++  let tileMode=false;const picked=[];
++  const units=notebook.tokens(answer).map(x=>x.text);
++  const alternatives=[...new Set([...notebook.tokens(c.line).map(x=>x.text),...notebook.tokens(GAME_PROLOGUE_SENTENCES[1].bo).map(x=>x.text)])].filter(x=>!units.includes(x));
++  const pieces=shuffle([...units,...shuffle(alternatives).slice(0,3)]);
++  function drawTiles(){
++   tiles.replaceChildren();
++   pieces.forEach((text,i)=>{
++    const b=document.createElement('button');b.className='bo';b.lang='bo';b.type='button';b.textContent=text;b.disabled=picked.includes(i)||answered;
++    b.onclick=()=>{if(answered)return;picked.push(i);input.value=picked.map(j=>pieces[j]).join('་');drawTiles();};tiles.append(b);
++   });
++   if(picked.length){const undo=document.createElement('button');undo.type='button';undo.className='quiet';undo.textContent=tr('Убрать последний слог','Undo last syllable');undo.disabled=answered;undo.onclick=()=>{if(answered)return;picked.pop();input.value=picked.map(j=>pieces[j]).join('་');drawTiles();};tiles.append(undo);}
++  }
++  switchMode.onclick=()=>{if(answered)return;tileMode=!tileMode;switchMode.setAttribute('aria-pressed',tileMode);switchMode.textContent=tileMode?tr('Ввести с клавиатуры','Use the keyboard'):tr('Собрать из слогов','Build from syllables');input.readOnly=tileMode;tiles.hidden=!tileMode;
++   if(tileMode){picked.length=0;input.value='';drawTiles();}else input.focus();};
++  next.onclick=()=>train(queue,i+1,score+earned);
++ }
++ function updateNotebookButton(){
++  const b=modalRoot.querySelector('[data-open-my-sentences]');
++  if(b){const label=tr('Мои слова из фраз','My words from sentences')+' · '+study().passages.length;if(b.textContent!==label)b.textContent=label;b.onclick=cards;}
++ }
++ function updateBar(root,bar){
++  const excluded=root===modalRoot&&root.querySelector('.dictionary-study-menu,.achievement-album,.tashi-game-menu');
++  const canHint=!excluded&&inAssessment(root), mayHaveWords=!excluded&&eligible.test(root.textContent);
++  const wordButton=bar.querySelector('[data-line-words]'), hintButton=bar.querySelector('[data-line-help]');
++  // Only expose text that was actually rendered, including respecting closed translation disclosures.
++  const hasWords=mayHaveWords&&sentences(root).length>0;
++  bar.hidden=!hasWords&&!canHint;wordButton.hidden=!hasWords;hintButton.hidden=!canHint;
++  wordButton.textContent=tr('Слова из фразы','Words in this sentence');hintButton.textContent=tr('Нужна подсказка','I need a hint');
++  wordButton.onclick=()=>openWords(root);hintButton.onclick=()=>showHint(root);
++ }
++ function connect(root,bar){
++  let pending=false;
++  function sync(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;updateBar(root,bar);if(root===modalRoot)updateNotebookButton();});}
++  const observer=new MutationObserver(sync);
++  observer.observe(root,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden','open']});
++  root.addEventListener('toggle',sync,true);sync();
++ }
++ connect(mainRoot,toolbar);connect(modalRoot,modalbar);
++ $('#modal').addEventListener('close',()=>{if(dialog.open)dialog.close();});
++}
++
++ installSentenceTools();
+--- a/characters-preview.html
++++ b/characters-preview.html
+@@ -7,4 +7,4 @@
+-<link rel="stylesheet" href="assets/regional-gallery.css?v=1.0.7.28">
+-<script src="assets/game-assets.js?v=1.0.7.28" defer></script>
+-<script src="assets/regional-gallery-data.js?v=1.0.7.28" defer></script>
+-<script src="assets/regional-gallery.js?v=1.0.7.28" defer></script>
++<link rel="stylesheet" href="assets/regional-gallery.css?v=1.0.8.0">
++<script src="assets/game-assets.js?v=1.0.8.0" defer></script>
++<script src="assets/regional-gallery-data.js?v=1.0.8.0" defer></script>
++<script src="assets/regional-gallery.js?v=1.0.8.0" defer></script>
+--- a/index.html
++++ b/index.html
+@@ -4,5 +4,5 @@
+-<link rel="stylesheet" href="assets/styles.css?v=1.0.7.28">
+-<link rel="stylesheet" href="assets/book-style.css?v=1.0.7.28">
+-<link rel="stylesheet" href="assets/country-layout.css?v=1.0.7.28">
+-<link rel="stylesheet" href="assets/journey-layout.css?v=1.0.7.28">
+-<script src="assets/game-assets.js?v=1.0.7.28"></script>
++<link rel="stylesheet" href="assets/styles.css?v=1.0.8.0">
++<link rel="stylesheet" href="assets/book-style.css?v=1.0.8.0">
++<link rel="stylesheet" href="assets/country-layout.css?v=1.0.8.0">
++<link rel="stylesheet" href="assets/journey-layout.css?v=1.0.8.0">
++<script src="assets/game-assets.js?v=1.0.8.0"></script>
+@@ -36 +36 @@
+-   <svg id="dialogue-tail" aria-hidden="true" hidden><path></path></svg><section class="dialogue-dock" id="dialogue-dock" aria-label="Реплики и действия"><div class="dialogue-bar"><span class="dialogue-context" id="dialogue-context">Таши</span><span id="panel-objective" hidden></span></div><div id="dialogue-scroll" class="dialogue-scroll" tabindex="-1"><details id="scene-story" class="scene-story" hidden open><summary>Что происходит</summary><p id="scene-story-text"></p></details><section id="challenge" class="challenge" aria-label="Текущее задание"></section></div><div id="dialogue-actions" class="dialogue-actions" hidden></div></section>
++   <svg id="dialogue-tail" aria-hidden="true" hidden><path></path></svg><section class="dialogue-dock" id="dialogue-dock" aria-label="Реплики и действия"><div class="dialogue-bar"><span class="dialogue-context" id="dialogue-context">Таши</span><span id="panel-objective" hidden></span></div><div id="dialogue-scroll" class="dialogue-scroll" tabindex="-1"><details id="scene-story" class="scene-story" hidden open><summary>Что происходит</summary><p id="scene-story-text"></p></details><div hidden class="sentence-tools" data-native-ui data-study-tools id="study-tools"><button type="button" class="quiet" data-line-help></button><button type="button" class="quiet" data-line-words></button></div><section id="challenge" class="challenge" aria-label="Текущее задание"></section></div><div id="dialogue-actions" class="dialogue-actions" hidden></div></section>
+@@ -41,6 +41,6 @@
+-<dialog id="modal"><div class="modal-head"><h2 id="modal-title"></h2><button id="modal-close" class="iconbutton" aria-label="Закрыть">×</button></div><div id="modal-body"></div></dialog><input id="import-file" type="file" accept="application/json,.json" hidden>
+-<script src="assets/js/game-00.js?v=1.0.7.28"></script><script src="assets/js/game-01.js?v=1.0.7.28"></script><script src="assets/js/game-02.js?v=1.0.7.28"></script><script src="assets/js/game-03.js?v=1.0.7.28"></script><script src="assets/js/game-04.js?v=1.0.7.28"></script><script src="assets/js/game-05.js?v=1.0.7.28"></script>
+-<script src="assets/js/game-06.js?v=1.0.7.28"></script><script src="assets/js/game-07.js?v=1.0.7.28"></script>
+-<script src="assets/js/game-08.js?v=1.0.7.28"></script>
+-<script src="assets/js/game-09.js?v=1.0.7.28"></script><script src="assets/js/game-10.js?v=1.0.7.28"></script><script src="assets/js/game-11.js?v=1.0.7.28"></script><script src="assets/js/game-12.js?v=1.0.7.28"></script><script src="assets/js/game-13.js?v=1.0.7.28"></script><script src="assets/js/game-14.js?v=1.0.7.28"></script><script src="assets/js/game-15.js?v=1.0.7.28"></script><script src="assets/js/game-16.js?v=1.0.7.28"></script><script src="assets/js/game-17.js?v=1.0.7.28"></script><script src="assets/js/game-18.js?v=1.0.7.28"></script><script src="assets/js/game-19.js?v=1.0.7.28"></script><script src="assets/js/game-20.js?v=1.0.7.28"></script><script src="assets/js/game-21.js?v=1.0.7.28"></script><script src="assets/js/game-22.js?v=1.0.7.28"></script><script src="assets/js/game-23.js?v=1.0.7.28"></script><script src="assets/js/game-24.js?v=1.0.7.28"></script><script src="assets/js/game-25.js?v=1.0.7.28"></script><script src="assets/js/game-26.js?v=1.0.7.28"></script><script src="assets/js/game-27.js?v=1.0.7.28"></script><script src="assets/js/game-28.js?v=1.0.7.28"></script>
+-<script src="assets/js/game-29.js?v=1.0.7.28"></script>
++<dialog id="modal"><div class="modal-head"><h2 id="modal-title"></h2><button id="modal-close" class="iconbutton" aria-label="Закрыть">×</button></div><div hidden class="sentence-tools" data-native-ui data-study-tools id="modal-study-tools"><button type="button" class="quiet" data-line-help></button><button type="button" class="quiet" data-line-words></button></div><div id="modal-body"></div></dialog><dialog id="sentence-study" data-native-ui aria-labelledby="sentence-study-title"><div class="sentence-head"><h2 id="sentence-study-title"></h2><button type="button" class="quiet" data-study-close>Закрыть</button></div><div data-study-body></div></dialog><input id="import-file" type="file" accept="application/json,.json" hidden>
++<script src="assets/js/game-00.js?v=1.0.8.0"></script><script src="assets/js/game-01.js?v=1.0.8.0"></script><script src="assets/js/game-02.js?v=1.0.8.0"></script><script src="assets/js/game-03.js?v=1.0.8.0"></script><script src="assets/js/game-04.js?v=1.0.8.0"></script><script src="assets/js/game-05.js?v=1.0.8.0"></script>
++<script src="assets/js/game-06.js?v=1.0.8.0"></script><script src="assets/js/game-07.js?v=1.0.8.0"></script>
++<script src="assets/js/game-08.js?v=1.0.8.0"></script>
++<script src="assets/js/game-09.js?v=1.0.8.0"></script><script src="assets/js/game-10.js?v=1.0.8.0"></script><script src="assets/js/game-11.js?v=1.0.8.0"></script><script src="assets/js/game-12.js?v=1.0.8.0"></script><script src="assets/js/game-13.js?v=1.0.8.0"></script><script src="assets/js/game-14.js?v=1.0.8.0"></script><script src="assets/js/game-15.js?v=1.0.8.0"></script><script src="assets/js/game-16.js?v=1.0.8.0"></script><script src="assets/js/game-17.js?v=1.0.8.0"></script><script src="assets/js/game-18.js?v=1.0.8.0"></script><script src="assets/js/game-19.js?v=1.0.8.0"></script><script src="assets/js/game-20.js?v=1.0.8.0"></script><script src="assets/js/game-21.js?v=1.0.8.0"></script><script src="assets/js/game-22.js?v=1.0.8.0"></script><script src="assets/js/game-23.js?v=1.0.8.0"></script><script src="assets/js/game-24.js?v=1.0.8.0"></script><script src="assets/js/game-25.js?v=1.0.8.0"></script><script src="assets/js/game-26.js?v=1.0.8.0"></script><script src="assets/js/game-27.js?v=1.0.8.0"></script><script src="assets/js/game-28.js?v=1.0.8.0"></script>
++<script src="assets/js/game-29.js?v=1.0.8.0"></script>
