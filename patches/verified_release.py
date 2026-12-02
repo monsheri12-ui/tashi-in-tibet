@@ -66,13 +66,19 @@ if __name__ == "__main__":
     parser.add_argument("--from-pages", action="store_true")
     parser.add_argument("directory", type=Path)
     parser.add_argument("--shop-practice", action="store_true")
+    parser.add_argument("--scene-captions", action="store_true")
     args = parser.parse_args()
     info = json.loads(META.read_bytes())
     patch = PATCH
-    if args.shop_practice:
-        update = json.loads((FILES / "shop-practice.json").read_bytes())
+    stages = []
+    if args.shop_practice or args.scene_captions:
+        stages.append("shop-practice")
+    if args.scene_captions:
+        stages.append("scene-captions")
+    for stage in stages:
+        update = json.loads((FILES / (stage + ".json")).read_bytes())
         info = {"pages": info["pages"], "before": {**info["before"], **info["changes"]}, **update}
-        patch = FILES / "shop-practice.patch"
+        patch = FILES / (stage + ".patch")
     if args.from_pages:
         read_previous_site(args.directory, info)
     apply_release(args.directory, info, patch)
