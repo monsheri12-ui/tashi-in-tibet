@@ -71,22 +71,25 @@ if __name__ == "__main__":
     parser.add_argument("--startup", action="store_true")
     parser.add_argument("--viewport", action="store_true")
     parser.add_argument("--panorama", action="store_true")
+    parser.add_argument("--playfield", action="store_true")
     args = parser.parse_args()
     info = json.loads(META.read_bytes())
     patch = PATCH
     stages = []
-    if args.shop_practice or args.scene_captions or args.learning_album or args.startup or args.viewport or args.panorama:
+    if args.shop_practice or args.scene_captions or args.learning_album or args.startup or args.viewport or args.panorama or args.playfield:
         stages.append("shop-practice")
-    if args.scene_captions or args.learning_album or args.startup or args.viewport or args.panorama:
+    if args.scene_captions or args.learning_album or args.startup or args.viewport or args.panorama or args.playfield:
         stages.append("scene-captions")
-    if args.learning_album or args.startup or args.viewport or args.panorama:
+    if args.learning_album or args.startup or args.viewport or args.panorama or args.playfield:
         stages.append("learning-album")
-    if args.startup or args.viewport or args.panorama:
+    if args.startup or args.viewport or args.panorama or args.playfield:
         stages.append("startup")
-    if args.viewport or args.panorama:
+    if args.viewport or args.panorama or args.playfield:
         stages.append("viewport")
-    if args.panorama:
+    if args.panorama or args.playfield:
         stages.append("panorama")
+    if args.playfield:
+        stages.append("playfield")
     for stage in stages:
         update = json.loads((FILES / (stage + ".json")).read_bytes())
         info = {"pages": info["pages"], "before": {**info["before"], **info["changes"]}, **update}

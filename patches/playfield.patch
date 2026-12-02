@@ -1,0 +1,556 @@
+--- a/assets/journey-layout.css
++++ b/assets/journey-layout.css
+@@ -478,3 +478,3 @@
+- #game-app:has([data-reading-task]) .game-hud{padding-block:4px}
+- #game-app:has([data-reading-task]) #week .calendar-weekday .weekday-bo,#game-app:has([data-reading-task]) #hud-season [lang=bo]{font-size:23px;line-height:1.65}
+- #game-app:has([data-reading-task]) #hud-season .hud-date-native,#game-app:has([data-reading-task]) #week .calendar-weekday strong{font-size:13px}
++ #game-app:has(#game-shell) .game-hud{padding-block:4px}
++ #game-app:has(#game-shell) #week .calendar-weekday .weekday-bo,#game-app:has(#game-shell) #hud-season [lang=bo]{font-size:23px;line-height:1.65}
++ #game-app:has(#game-shell) #hud-season .hud-date-native,#game-app:has(#game-shell) #week .calendar-weekday strong{font-size:13px}
+@@ -484,3 +484,3 @@
+- #game-app:has([data-reading-task]) .game-hud{padding-block:2px;min-height:52px}
+- #game-app:has([data-reading-task]) #week .calendar-weekday.active,#game-app:has([data-reading-task]) #hud-season :is(.hud-season,.hud-date){flex-direction:row;gap:6px;align-items:center}
+- #game-app:has([data-reading-task]) #hud-season{padding-block:0}
++ #game-app:has(#game-shell) .game-hud{padding-block:2px;min-height:52px}
++ #game-app:has(#game-shell) #week .calendar-weekday.active,#game-app:has(#game-shell) #hud-season :is(.hud-season,.hud-date){flex-direction:row;gap:6px;align-items:center}
++ #game-app:has(#game-shell) #hud-season{padding-block:0}
+@@ -489,3 +489,3 @@
+- #game-app:has([data-reading-task]) .game-hud .brand strong{display:none}
+- #game-app:has([data-reading-task]) .game-hud{gap:5px}
+- #game-app:has([data-reading-task]) #hud-season{column-gap:7px;padding-inline:5px}
++ #game-app:has(#game-shell) .game-hud .brand strong{display:none}
++ #game-app:has(#game-shell) .game-hud{gap:5px}
++ #game-app:has(#game-shell) #hud-season{column-gap:7px;padding-inline:5px}
+@@ -509,0 +510,88 @@
++/* A permanent exercise area below the illustration, for lessons and free play. */
++#game-app #game-shell {
++ --dock-paper:#fbefd9; --dock-heading:#eddbba; --dock-ink:#443427; --dock-edge:#bd9b70;
++}
++#game-app #game-shell #scene-stage {width:100%;min-width:0;min-height:0}
++#game-app #game-shell #dialogue-dock {position:relative;inset:auto;width:100%;padding:0;display:flex;flex-direction:column;min-height:0;border:0;border-top:3px double #a47b53;color:var(--dock-ink);background:var(--dock-paper)}
++#game-app #game-shell #dialogue-scroll {position:relative;width:100%;min-width:0;min-height:0;max-height:none;margin:0;padding:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:auto;background:var(--dock-paper);color:var(--dock-ink)}
++#game-app #game-shell .dialogue-bar{display:flex;align-items:center;flex-wrap:wrap;gap:2px 10px;min-width:0;min-height:44px;padding:2px 12px;background:var(--dock-heading);color:var(--dock-ink)}
++#game-app #game-shell .dialogue-bar #scene-top{position:static;inset:auto;padding:0;max-width:100%;background:none;border:0;box-shadow:none;border-radius:0;color:var(--dock-ink);overflow-wrap:anywhere}
++#game-app #game-shell .dialogue-bar #scene-top[hidden],#game-app #game-shell #reading-dial:empty,
++#game-app #game-shell #reading-support[hidden],#game-app #game-shell #dialogue-actions[hidden]{display:none}
++#game-app #game-shell .dialogue-bar .scene-tools{position:static;inset:auto;display:flex;align-items:center;flex:none;margin-inline-start:auto;gap:3px}
++#game-app #game-shell .dialogue-bar :is(#scene-zoom,#reading-help-toggle){position:static;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;height:auto;max-width:100%;width:auto;padding:3px 7px;margin:0;border:0;border-radius:4px;background:transparent;box-shadow:none;color:#61432e;font:600 14px/1.25 system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
++#game-app #game-shell .dialogue-bar #scene-pocket-phone:not([hidden]){position:static;display:inline-grid;place-items:center;min-width:44px;width:44px;min-height:44px;height:44px;margin:0;padding:4px}
++#game-app #game-shell #reading-help-toggle[aria-expanded=true]{background:#dfc5a1}
++#game-app #game-shell #reading-support{padding:6px 14px 12px;border-top:1px solid #d5b68d;background:#f8ead1;color:#503a2b}
++#game-app #reading-support :is(.scene-bottom,.scene-story,#study-tools,#scene-price-list,.day-guidance){position:static;inset:auto;max-width:100%;width:auto;min-height:0;height:auto;margin:0;padding:4px 0;background:none;color:inherit;border:0;text-align:start}
++#game-app #reading-support :is(#world-guide,.scene-story summary,.day-guidance p){color:var(--dock-ink)}
++#game-app #reading-support .scene-bottom:has(#world-guide:empty){display:none}
++#game-app #reading-support #day-guidance:not([hidden]){display:flex!important;flex-wrap:wrap;gap:4px 12px;align-items:center}
++#game-app #reading-support #day-guidance:not(:has(#return-current-task)) .day-guidance-current{display:none}
++#game-app #reading-support #scene-price-list:not([hidden]){display:block}
++#game-app #game-shell #dialogue-actions:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-start;width:100%;max-width:none;max-height:none;overflow:visible;margin:0;padding:3px clamp(10px,1.5vw,20px) 8px;color:var(--dock-ink);background:var(--dock-paper)}
++#game-app #game-shell #dialogue-actions button{min-height:44px;color:#593a27}
++#game-app #game-shell #dialogue-actions .primary{color:#fff7e6}
++#game-app #game-shell #scene-toast{position:static;inset:auto!important;width:auto!important;max-width:none!important;transform:none;padding:4px 12px;border-radius:0;background:#f5dfb6;color:#483320;text-align:start;line-height:1.5}
++#game-app #game-shell #scene-toast:not(.show){display:none}
++#game-app #game-shell:not([data-reading-task]) #challenge{box-sizing:border-box;width:100%;max-width:none;margin:0;padding:8px clamp(10px,1.5vw,20px);color:var(--dock-ink)}
++#game-app #game-shell:not([data-reading-task]) #challenge > :is(.hero-thought,.npc-line,.narrator-copy){margin:0 0 6px;padding:0;border:0;background:none;box-shadow:none;color:var(--dock-ink)}
++#game-app #game-shell:not([data-reading-task]) #challenge > :is(.hero-thought,.npc-line,.narrator-copy) p:not(.bo):not([lang=bo]){margin:0 0 3px;color:var(--dock-ink);font:clamp(16px,1.3vw,20px)/1.4 var(--book-serif)}
++#game-app #game-shell:not([data-reading-task]) #challenge > :is(.options,.challenge-actions,.intent-options){margin-block:4px}
++#game-app #game-shell:not([data-reading-task]) #challenge .options{min-width:0;gap:5px}
++#game-app #game-shell:not([data-reading-task]) #challenge :is(.option,.story-intent,.tile){white-space:normal;overflow-wrap:anywhere;min-height:44px;height:auto}
++#game-app #game-shell #challenge :is(.option,.story-intent):not(.chosen):not(:disabled):not(:hover){color:#483524;background:#fff6e2;border:1px solid var(--dock-edge)}
++#game-app #game-shell #challenge .option[lang=bo]{line-height:1.75!important}
++#game-app #game-shell #dialogue-dock :is(.quiet,.text-button){color:#63432e}
++#game-app #game-shell #dialogue-dock .primary{background:#82482f;color:#fff7e8}
++#game-app #game-shell #dialogue-dock .primary:enabled:hover{background:#693821}
++#game-app #game-shell #dialogue-dock :is(button,summary,input,select,textarea):focus-visible{outline:2px solid #714723;outline-offset:1px}
++#game-app #game-shell:not([data-reading-task]) #dialogue-context:not(:empty){font-size:14px}
++@container (min-width:680px){
++ #game-app #game-shell{--strip-beside:1}
++ #game-app #game-shell:not([data-reading-task]) #dialogue-dock{display:grid;grid-template-columns:clamp(165px,19cqw,245px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:start;background:var(--dock-heading)}
++ #game-app #game-shell:not([data-reading-task]) .dialogue-bar{grid-area:1/1;display:flex;justify-content:flex-start;align-content:start;align-self:start;height:auto;max-height:100%;overflow:auto;gap:0 6px;padding:6px clamp(6px,1.2cqw,16px)}
++ #game-app #game-shell:not([data-reading-task]) .dialogue-bar :is(#scene-top,#panel-objective){flex:1 1 100%}
++ #game-app #game-shell:not([data-reading-task]) .dialogue-bar .scene-tools{margin-inline-start:0}
++ #game-app #game-shell:not([data-reading-task]) #dialogue-scroll{grid-area:1/2;height:100%;border-inline-start:1px solid #bea17d}
++ #game-app #game-shell #dialogue-dock:has(#scene-toast.show){grid-template-rows:auto minmax(0,1fr)}
++ #game-app #game-shell #dialogue-dock:has(#scene-toast.show) #scene-toast{grid-area:1/1/2/-1}
++ #game-app #game-shell #dialogue-dock:has(#scene-toast.show) :is(.dialogue-bar,#dialogue-scroll){grid-row:2}
++}
++@container (max-width:679px){
++ #game-app #game-shell:not([data-reading-task]) .dialogue-bar{gap:0 5px;padding:1px 6px}
++ #game-app #game-shell:not([data-reading-task]) .dialogue-bar #dialogue-context{display:none}
++ #game-app #game-shell:not([data-reading-task]) .dialogue-bar #panel-objective{flex:1 1 65px}
++ #game-app #game-shell .dialogue-bar #scene-top:not([hidden]){flex:1 1 65px}
++ #game-app #game-shell:not([data-reading-task]) #scene-top:not([hidden]) ~ #panel-objective:not([hidden]){flex-basis:100%}
++}
++#game-app #game-shell[data-reading-task] #dialogue-dock{background:#ecd7b5}
++@container (min-width:680px){
++ #game-app #game-shell[data-reading-task] #dialogue-dock{display:grid}
++}
++
++/* The first-person renderer and its door buttons use the same picture bounds.
++   Route notes and movement controls have their own scroll area below it. */
++#game-app :is(.street-walk-view,.restroom-view):has(>.walk-picture){display:grid;grid-template: minmax(0,1fr) minmax(96px,max-content) / minmax(0,1fr);background:#f9ecd3}
++#game-app .walk-picture{position:relative;min-height:0;min-width:0;overflow:hidden}
++#game-app .walk-picture > canvas{width:100%;height:100%;display:block}
++#game-app .walk-controls{display:flex;align-items:center;align-content:start;flex-wrap:wrap;gap:5px 12px;min-width:0;max-height:40dvh;overflow:auto;overscroll-behavior:contain;padding:6px 12px;background:#f9ecd3;color:#483524;border-top:2px solid #ad885f}
++#game-app .walk-controls > :is(.street-goal,.street-map-object,.street-notebook-object,.street-phone-object,.street-movement,.street-look,.street-paper,.restroom-heading,.restroom-note-object,.restroom-note,.restroom-movement,.restroom-look,.restroom-status,.restroom-arrival){position:static;inset:auto;transform:none;margin:0;max-width:100%;max-height:none;color:inherit}
++#game-app .walk-controls > :is(.street-goal,.restroom-heading,.restroom-arrival,.restroom-status){padding:2px 5px;background:none;border:0;box-shadow:none}
++#game-app .walk-controls > :is(.street-movement,.street-look,.restroom-movement,.restroom-look){display:flex;align-items:center;flex-wrap:wrap;gap:3px}
++#game-app .walk-controls :is(.street-movement,.street-look,.restroom-movement,.restroom-look) button{min-width:44px;min-height:44px}
++#game-app .walk-controls > :is(.street-paper,.restroom-note):not([hidden]){flex:1 1 100%;order:-1;width:100%;overflow:visible;padding:6px 10px;background:#fff5df}
++#game-app .walk-controls :is(.street-paper,.restroom-note)[hidden]{display:none}
++#game-app .walk-controls .restroom-note-close{position:static;float:right}
++#game-app .vehicle-header > .vehicle-phone{position:static;flex:0 0 44px;width:44px;height:44px;transform:none}
++#game-app .vehicle-header > .vehicle-map-gesture{position:static;transform:none;flex:1 1 10em;min-width:0;white-space:normal;background:none;color:#493b29}
++#game-app .vehicle-ride-view:not(.country-commerce-view) > .vehicle-header{padding-inline-end:8px}
++#game-app #game-shell #challenge .story-intents{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:6px;margin:4px 0}
++#game-app #game-shell #challenge .story-intents > .story-intent{display:block;position:relative;padding:5px 10px 6px 17px;min-height:44px;line-height:1.4}
++#game-app #game-shell #challenge .story-intents > .story-intent::before{position:absolute;top:50%;left:5px;transform:translateY(-50%)}
++#game-app #game-shell #challenge .story-intent .bo{font-size:clamp(22px,1.7vw,27px)!important;line-height:1.75!important}
++#game-app #game-shell #challenge .story-intents+.intent-tools{display:flex;flex-wrap:wrap;gap:3px 7px;margin:0}
++#game-app #game-shell #challenge .intent-tools button{min-height:44px;padding:4px 8px}
++#game-app .country-controls .country-navigation{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-block-end:5px}
++#game-app .country-controls .country-navigation:empty{display:none}
++#game-app .country-controls .country-navigation .country-room-control{position:static;inset:auto;min-height:44px!important;max-width:100%;white-space:normal;transform:none;color:#503a29}
+--- a/assets/js/game-09.js
++++ b/assets/js/game-09.js
+@@ -10,0 +11 @@
++ let sideTarget,backdropPending=null;
+@@ -1133,0 +1135,90 @@
++ // Extend only scenery. All people, doors and clickable objects stay on the
++ // original canvas, with exactly the same coordinates as their painted shapes.
++ const edgePalette=document.createElement('canvas');edgePalette.width=1;edgePalette.height=32;
++ const grain=document.createElement('canvas');grain.width=64;grain.height=64;
++ {
++  const brush=grain.getContext('2d'),pixels=brush.createImageData(64,64);
++  let seed=1907;
++  for(let at=0;at<pixels.data.length;at+=4){
++   seed=(Math.imul(seed,1664525)+1013904223)>>>0;
++   const v=seed&256?255:28;
++   pixels.data[at]=pixels.data[at+1]=pixels.data[at+2]=v;
++   pixels.data[at+3]=3+(seed>>>26)%12;
++  }
++  brush.putImageData(pixels,0,0);
++ }
++ function paintSideTones(source,canvas,{worldWidth,offsetX,dpr}){
++  const ctx=canvas.getContext('2d'),sample=edgePalette.getContext('2d',{willReadFrequently:true});
++  const width=canvas.width/dpr,height=canvas.height/dpr,place=physicalScene();
++  const hall=!!roomDesign[place]||['museum','cinema','theatre','concert','bathroom','library','bookstore','hospital','clinic','exp-hotel-room'].includes(place);
++  const horizon=height*(place==='museum'?.74:place==='cinema'?.56:hall?.64:.60);
++  const unit=Math.max(1,height/200),grainFill=ctx.createPattern(grain,'repeat');
++  ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=true;
++  for(const right of [false,true]){
++   const band=Math.max(1,Math.round(source.width*.017));
++   sample.drawImage(source,right?source.width-band:0,0,band,source.height,0,0,1,32);
++   const colors=sample.getImageData(0,0,1,32).data;
++   const tone=(level,factor=1)=>{
++    const at=Math.min(29,Math.max(1,Math.round(level*31)))*4;
++    const rgb=[0,1,2].map(c=>Math.min(255,Math.round((colors[at+c-4]+colors[at+c]*2+colors[at+c+4])*.25*factor)));
++    return 'rgb('+rgb.join(',')+')';
++   };
++   const edge=right?offsetX+worldWidth:offsetX,span=right?width-edge:edge;
++   if(span<.5)continue;
++   ctx.save();ctx.translate(edge,0);ctx.scale(right?1:-1,1);
++   ctx.beginPath();ctx.rect(0,0,span+.5,height);ctx.clip();
++   const wash=ctx.createLinearGradient(0,0,0,height);
++   if(hall){
++    const h=horizon/height;
++    for(const [stop,level,light] of [[0,.035,.82],[.07,.07,.98],[.13,.25,1.02],[h-.04,.40,1],[h,.59,.75],[h+.02,.77,.94],[1,.94,1.02]])wash.addColorStop(stop,tone(level,light));
++   }else{
++    for(const u of [0,.16,.34,.5,.62,.77,1])wash.addColorStop(u,tone(u));
++   }
++   ctx.fillStyle=wash;ctx.fillRect(0,0,span+1,height);
++   const line=(x,y,X,Y,color,weight=1)=>{
++    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.strokeStyle=color;ctx.lineWidth=weight*unit;ctx.stroke();
++   };
++   if(hall){
++    const wood='rgba(59,34,24,.34)',light='rgba(255,229,178,.27)';
++    const frieze=height*.10,beam=height*.15,step=height*.53;
++    for(const y of [frieze,beam,horizon-height*.025,horizon]){line(0,y,span,y,wood,1.5);line(0,y+1.5*unit,span,y+1.5*unit,light,.8)}
++    for(let x=0;x<span+8*unit;x+=8*unit){
++     const y=(frieze+beam)/2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+3.4*unit,y-2.4*unit);ctx.lineTo(x+6.8*unit,y);ctx.lineTo(x+3.4*unit,y+2.4*unit);ctx.closePath();ctx.strokeStyle=light;ctx.lineWidth=.7*unit;ctx.stroke();
++    }
++    for(let x=step*.74;x<span+1;x+=step){
++     const shadow=ctx.createLinearGradient(x-4*unit,0,x+4*unit,0);
++     shadow.addColorStop(0,'rgba(53,35,23,0)');shadow.addColorStop(.38,wood);shadow.addColorStop(.60,light);shadow.addColorStop(1,'rgba(78,51,28,0)');
++     ctx.fillStyle=shadow;ctx.fillRect(x-4*unit,beam,8*unit,horizon-beam);
++    }
++    const stone=['tiles','stone','brick','linoleum'].includes(roomDesign[place]?.[2])||['cinema','museum','bathroom'].includes(place);
++    if(roomDesign[place]?.[2]!=='carpet'){
++     const period=height*.22,center=worldWidth/2;
++     for(let x=-center;x<span+period;x+=period)line(x,horizon,x+(x+center)*.42,height,'rgba(64,43,32,.21)',.65);
++     for(let i=1;i<=3;i++){
++      const y=horizon+(height-horizon)*i*i/11;
++      if(stone)line(0,y,span,y,'rgba(67,44,31,.16)',.55);
++      else for(let x=(i%2)*period;x<span;x+=period*2)line(x,y,x+period,y,'rgba(67,44,31,.15)',.55);
++     }
++    }
++   }else if(!['citymap','bus','plane','train','exp-car'].includes(place)){
++    for(let k=0;k<2;k++){
++     const ridge=horizon-height*(.16-k*.11);
++     ctx.beginPath();ctx.moveTo(0,ridge);
++     for(let x=0;x<=span+10*unit;x+=8*unit){
++      const t=x/height;ctx.lineTo(x,ridge+height*(.034*Math.sin(t*7+k)+.021*Math.sin(t*16+.8*k)));
++     }
++     ctx.lineTo(span+8*unit,horizon+height*.17);ctx.lineTo(0,horizon+height*.17);ctx.closePath();
++     ctx.globalAlpha=.21;ctx.fillStyle=tone(.49+k*.12,.83);ctx.fill();ctx.globalAlpha=1;
++    }
++   }
++   ctx.fillStyle=grainFill;ctx.fillRect(0,0,span+1,height);
++   // Feather the join to the real edge without reflecting signs or people.
++   const seam=Math.min(span,height*.12),bands=12;
++   for(let j=0;j<bands;j++){
++    const start=seam*j/bands,end=seam*(j+1)/bands;
++    ctx.globalAlpha=(1-j/bands)**1.8;ctx.drawImage(edgePalette,start,0,end-start+.6,height);
++   }
++   ctx.restore();
++  }
++  ctx.restore();
++ }
+@@ -1135,0 +1227 @@
++  backdropPending={canvas,options:{worldWidth,worldHeight,offsetX,offsetY,dpr}};
+@@ -2013 +2105,7 @@
+-  ctx.imageSmoothingEnabled=!!artwork;ctx.clearRect(0,0,c.width,c.height);ctx.drawImage(low,0,0,c.width,c.height);if(c)updateHotspotBounds();
++  ctx.imageSmoothingEnabled=!!artwork;ctx.clearRect(0,0,c.width,c.height);ctx.drawImage(low,0,0,c.width,c.height);
++  if(backdropPending&&GameArtworkGate.ready(scene,task)){
++   const {canvas,options}=backdropPending;
++   if(physicalScene()==='home')drawBackdrop(canvas,options);else paintSideTones(c,canvas,options);
++   backdropPending=null;
++  }
++  if(c)updateHotspotBounds();
+@@ -2016 +2114,8 @@
+- function paintHotspotFocus(){const focused=document.activeElement?.dataset?.object,active=task.type!=='object'?physicalTarget(task.target):null;for(const h of hotspots){if(!isAvailable(h.id,scene)||![hoveredHotspot,focused,active].includes(h.id))continue;sceneLayer('fixed',()=>{g.save();g.strokeStyle=h.id===active?'#ead399':'#fff2c6';g.lineWidth=.55;g.setLineDash([1.8,1.2]);g.beginPath();g.roundRect(h.x-h.w/2,h.y-h.h/2,h.w,h.h,1.5);g.stroke();g.setLineDash([]);if(h.id===active){g.fillStyle='#fff2c6';g.beginPath();g.moveTo(h.x,h.y-h.h/2-4);g.lineTo(h.x+1.6,h.y-h.h/2-2.4);g.lineTo(h.x,h.y-h.h/2-.8);g.lineTo(h.x-1.6,h.y-h.h/2-2.4);g.closePath();g.fill();}g.restore();});}}
++ function displayedTarget(){return sideTarget===undefined?(task.type==='object'?null:physicalTarget(task.target)):sideTarget}
++ function setSideTarget(id){
++  if(id===sideTarget)return;
++  sideTarget=id;
++  const active=displayedTarget();
++  for(const btn of document.querySelectorAll('#hotspots [data-object]'))btn.classList.toggle('active-target',btn.dataset.object===active);
++ }
++ function paintHotspotFocus(){const focused=document.activeElement?.dataset?.object,active=displayedTarget();for(const h of hotspots){if(!isAvailable(h.id,scene)||![hoveredHotspot,focused,active].includes(h.id))continue;sceneLayer('fixed',()=>{g.save();g.strokeStyle=h.id===active?'#ead399':'#fff2c6';g.lineWidth=.55;g.setLineDash([1.8,1.2]);g.beginPath();g.roundRect(h.x-h.w/2,h.y-h.h/2,h.w,h.h,1.5);g.stroke();g.setLineDash([]);if(h.id===active){g.fillStyle='#fff2c6';g.beginPath();g.moveTo(h.x,h.y-h.h/2-4);g.lineTo(h.x+1.6,h.y-h.h/2-2.4);g.lineTo(h.x,h.y-h.h/2-.8);g.lineTo(h.x-1.6,h.y-h.h/2-2.4);g.closePath();g.fill();}g.restore();});}}
+@@ -2019 +2124 @@
+- function syncHotspots(){syncPhoneControl();const size=sceneSize(),el=document.getElementById('hotspots');el.innerHTML='';for(const h of hotspots){if(!isAvailable(h.id,scene))continue;const btn=document.createElement('button');btn.className='hotspot'+(h.id.startsWith('place-')?' map-place':'')+((task.type!=='object'&&physicalTarget(task.target)===h.id)?' active-target':'');btn.style.cssText=`left:${h.x/size.width*100}%;top:${h.y/size.height*100}%;width:${h.w/size.width*100}%;height:${h.h/size.height*100}%;`;if(h.y-h.h/2<size.height*.3)btn.classList.add('tooltip-below');if(h.x<size.width*.25)btn.classList.add('tooltip-left');if(h.x>size.width*.75)btn.classList.add('tooltip-right');btn.setAttribute('aria-label',h.name);btn.dataset.object=h.id;btn.dataset.objectInstance=hotspots.slice(0,hotspots.indexOf(h)).filter(other=>other.id===h.id).length;btn.style.zIndex=['ring','earrings','bracelet','necklace'].includes(h.id)?'3':h.id.startsWith('dish-')?'5':h.id==='weather-thermometer'?'6':h.id.startsWith('usha')?'5':h.id==='cat'?'2':h.id==='rug'?'1':h.id==='planner'?'4':(h.id.startsWith('fridge-')||['pantry-veg','cutlery','baking','mixer'].includes(h.id))?'3':h.id.startsWith('compare-')?'3':['alarm','computer','keyboard','chair','coat','shirt','glasses','candy','bread','milk','eggs','apple','rice','salt','sugar','banana','potato','veg','meat','fish','parcel','washer','detergent','car','bike','yak','tiger','soap','paste','brush','medicine','oil','veg','knife','fork','spoon','pillow','blanket','rug','catbed','water','envelope','stamp','paper','passport','money','shoes','hat','scarf','comb','snacks'].includes(h.id)||typeof GameZooQuests!=='undefined'&&GameZooQuests.animals.some(a=>a.id===h.id)||h.id.startsWith('picture-')?'3':'1';const label=document.createElement('span');const bo=h.bo||DATA.contextObjectBo?.[scene]?.[h.id]||(h.id.startsWith('place-')?DATA.sceneBo[h.id.slice(6)]:h.id.startsWith('fridge-')?DATA.objectBo[h.id.slice(7)]:h.id==='meeting'?DATA.objectBo.table:DATA.objectBo[h.id]);const searching=task.type==='object'&&!task.visualDone&&task.targetContainer!=='inventory';
++ function syncHotspots(){syncPhoneControl();const size=sceneSize(),el=document.getElementById('hotspots');el.innerHTML='';for(const h of hotspots){if(!isAvailable(h.id,scene))continue;const btn=document.createElement('button');btn.className='hotspot'+(h.id.startsWith('place-')?' map-place':'')+((displayedTarget()===h.id)?' active-target':'');btn.style.cssText=`left:${h.x/size.width*100}%;top:${h.y/size.height*100}%;width:${h.w/size.width*100}%;height:${h.h/size.height*100}%;`;if(h.y-h.h/2<size.height*.3)btn.classList.add('tooltip-below');if(h.x<size.width*.25)btn.classList.add('tooltip-left');if(h.x>size.width*.75)btn.classList.add('tooltip-right');btn.setAttribute('aria-label',h.name);btn.dataset.object=h.id;btn.dataset.objectInstance=hotspots.slice(0,hotspots.indexOf(h)).filter(other=>other.id===h.id).length;btn.style.zIndex=['ring','earrings','bracelet','necklace'].includes(h.id)?'3':h.id.startsWith('dish-')?'5':h.id==='weather-thermometer'?'6':h.id.startsWith('usha')?'5':h.id==='cat'?'2':h.id==='rug'?'1':h.id==='planner'?'4':(h.id.startsWith('fridge-')||['pantry-veg','cutlery','baking','mixer'].includes(h.id))?'3':h.id.startsWith('compare-')?'3':['alarm','computer','keyboard','chair','coat','shirt','glasses','candy','bread','milk','eggs','apple','rice','salt','sugar','banana','potato','veg','meat','fish','parcel','washer','detergent','car','bike','yak','tiger','soap','paste','brush','medicine','oil','veg','knife','fork','spoon','pillow','blanket','rug','catbed','water','envelope','stamp','paper','passport','money','shoes','hat','scarf','comb','snacks'].includes(h.id)||typeof GameZooQuests!=='undefined'&&GameZooQuests.animals.some(a=>a.id===h.id)||h.id.startsWith('picture-')?'3':'1';const label=document.createElement('span');const bo=h.bo||DATA.contextObjectBo?.[scene]?.[h.id]||(h.id.startsWith('place-')?DATA.sceneBo[h.id.slice(6)]:h.id.startsWith('fridge-')?DATA.objectBo[h.id.slice(7)]:h.id==='meeting'?DATA.objectBo.table:DATA.objectBo[h.id]);const searching=task.type==='object'&&!task.visualDone&&task.targetContainer!=='inventory';
+@@ -2085 +2190 @@
+- return {fixedProfileFor,ready:portraitsReady,interlocutor,portrait,approach,stopApproach(){fox.tx=fox.x;fox.ty=fox.y;walkRoute=[];},drawBackdrop,newspaperArt,isPerson,frame:worldFrame,daylight,interfaceMode(level,tibetanLabels){task.immersion=level;task.objectLabelsTibetan=tibetanLabels;syncHotspots()},objectLabel(id){return hotspots.find(h=>h.id===id)?.name},objectTibetanLabel(id,name){const h=(name&&hotspots.find(h=>h.id===id&&h.name===name))||hotspots.find(h=>h.id===id);return h?.bo},init(canvas,cb,available,priceReader){readDisplayPrice=priceReader;isAvailable=available||(()=>true);c=canvas;ctx=c.getContext('2d');low=document.createElement('canvas');low.width=320*renderScale;low.height=200*renderScale;g=low.getContext('2d');g.scale(renderScale,renderScale);onPick=cb;asset.onload=makeSprites;asset.src=FOX_EVERYDAY_ASSET;traditionalAsset.src=FOX_ASSET;if(typeof CAT_ASSET!=='undefined')petCat.src=CAT_ASSET;atlas.onload=loadAtlas;atlas.src=artwork?.atlasSource||PIXEL_ATLAS;if(artwork){document.documentElement?.classList?.add('illustrated-world');Promise.all([artwork.ready,GameArtV2.ready,GameSceneRestyle.ready,GameUshaArt.ready,GameTravelArt.ready,GameResidentArt.ready,GamePaintedWeather.ready]).then(()=>{last=0;paint(performance.now()+100);syncHotspots();if(artBackdrop)drawBackdrop(artBackdrop.canvas,artBackdrop.options)})}requestAnimationFrame(loop)},set(t,e){const previous=physicalScene(),previousPosition=[fox.x,fox.y];if(t.scene==='home'&&!['home','kitchen','bathroom'].includes(previous)){homeVisits++;homeReturnFrame=frame;homeReturnSound=false;}if(t.scene==='bank'&&previous!=='bank'){bankVisits++;bankQueue=(bankVisits+2+(t.week||0))%4;}task=t;effects=e||{};scene=t.scene;syncCashier(t);GameCatAudio.setScene(physicalScene());GameDogAudio.setScene(physicalScene());if(!t.visualDone)hygieneKey=null;syncCatReaction(false);syncUshaCare(false);const size=sceneSize();c.width=low.width=size.width*renderScale;c.height=low.height=size.height*renderScale;document.getElementById('world').style.aspectRatio=size.width+' / '+size.height;g.setTransform(renderScale,0,0,renderScale,0,0);document.getElementById('world').classList.toggle('city-map-world',scene==='citymap');const [startX,startY]=t.keepHeroPosition&&physicalScene(t,t.scene)===previous?previousPosition:startingPoint(t);fox.x=fox.tx=startX;fox.y=fox.ty=scenicTerrace()?Math.max(179,startY):startY;walkRoute=[];hoveredHotspot=null;GameHotspotCaptions.hide();last=0;paint(performance.now()+100);syncHotspots()},setCityMeal(meal){if(JSON.stringify(task.cityMeal)!==JSON.stringify(meal))this.refresh({...task,cityMeal:meal},effects);},refresh(t=task,e=effects){if(!c)return;if(t.scene&&t.scene!==scene){this.set(t,e);return;}task=t;effects=e||{};syncCashier(t);GameCatAudio.setScene(physicalScene());GameDogAudio.setScene(physicalScene());syncCatReaction(true);syncUshaCare(true);last=0;paint(performance.now()+100);syncHotspots()},clockIcon(time){return clockSvg(time)},foodIcon(k){const cv2=document.createElement('canvas');cv2.width=224;cv2.height=176;const cg=cv2.getContext('2d');cg.scale(8,8);cg.translate(4,1);if(GameArtV2.item(cg,k))return cv2.toDataURL();const prev=g,cv=document.createElement('canvas');const factor=artwork?4:1;cv.width=56*factor;cv.height=44*factor;g=cv.getContext('2d');g.scale(factor,factor);g.imageSmoothingEnabled=!!artwork;g.translate(28,7);plated(0,5,k);if(k==='meat'){R(-10,7,20,8,'#916746');line(-8,8,15,'#d1a26a');for(const xx of [-8,-1,6])R(xx,9,3,5,'#bc8353')}if(k==='fish'){R(-10,7,20,8,'#c3a473');R(-8,7,14,2,'#e4c892');R(-8,10,2,2,'#705e40');for(const xx of [-2,3])R(xx,10,1,4,'#9d7e4e')}if(k==='veg'){R(-10,3,20,13,'#fff0d1');for(const[xx,yy]of [[-7,5],[0,9],[5,5],[-3,12]]){R(xx,yy,5,3,'#729a5d');R(xx+2,yy-2,3,3,'#9eb77b')}R(-7,10,3,3,'#ddaa69');R(4,11,4,2,'#ddaa69')}g=prev;return cv.toDataURL()},icon(k,col,place){let cv=document.createElement('canvas');const factor=artwork?4:1;cv.width=cv.height=24*factor;const prev=g;g=cv.getContext('2d');g.scale(factor,factor);item(place==='hiking'&&(k==='bag'||k==='water')?'hiking-'+k:k,2,2,1,col);g=prev;return cv.toDataURL()},thumbnail(place){const prev={g,scene,task,effects,hotspots,visiblePeople,worldDrawing};const cv=document.createElement('canvas'),size=sceneSize(place,{});cv.width=size.width*renderScale;cv.height=size.height*renderScale;g=cv.getContext('2d');g.scale(renderScale,renderScale);scene=place;task={scene:place,alarmTime:'07:00'};effects={};hotspots=[];visiblePeople=[];worldDrawing=scene!=='citymap';drawScene();const url=cv.toDataURL();g=prev.g;scene=prev.scene;task=prev.task;effects=prev.effects;hotspots=prev.hotspots;visiblePeople=prev.visiblePeople;worldDrawing=prev.worldDrawing;return url},objects(){return hotspots.filter(h=>['coat','shirt','glasses','candy','bread','milk','eggs','apple','rice','salt','sugar','banana','potato','veg','meat','fish','parcel','washer','detergent','car','bike','yak','tiger','soap','paste','brush','medicine','oil','veg','knife','fork','spoon','pillow','blanket','rug','catbed','water','envelope','stamp','paper','passport','money','shoes','hat','scarf'].includes(h.id))}};
++ return {setSideTarget,fixedProfileFor,ready:portraitsReady,interlocutor,portrait,approach,stopApproach(){fox.tx=fox.x;fox.ty=fox.y;walkRoute=[];},drawBackdrop,newspaperArt,isPerson,frame:worldFrame,daylight,interfaceMode(level,tibetanLabels){task.immersion=level;task.objectLabelsTibetan=tibetanLabels;syncHotspots()},objectLabel(id){return hotspots.find(h=>h.id===id)?.name},objectTibetanLabel(id,name){const h=(name&&hotspots.find(h=>h.id===id&&h.name===name))||hotspots.find(h=>h.id===id);return h?.bo},init(canvas,cb,available,priceReader){readDisplayPrice=priceReader;isAvailable=available||(()=>true);c=canvas;ctx=c.getContext('2d');low=document.createElement('canvas');low.width=320*renderScale;low.height=200*renderScale;g=low.getContext('2d');g.scale(renderScale,renderScale);onPick=cb;asset.onload=makeSprites;asset.src=FOX_EVERYDAY_ASSET;traditionalAsset.src=FOX_ASSET;if(typeof CAT_ASSET!=='undefined')petCat.src=CAT_ASSET;atlas.onload=loadAtlas;atlas.src=artwork?.atlasSource||PIXEL_ATLAS;if(artwork){document.documentElement?.classList?.add('illustrated-world');Promise.all([artwork.ready,GameArtV2.ready,GameSceneRestyle.ready,GameUshaArt.ready,GameTravelArt.ready,GameResidentArt.ready,GamePaintedWeather.ready]).then(()=>{last=0;paint(performance.now()+100);syncHotspots();if(artBackdrop)drawBackdrop(artBackdrop.canvas,artBackdrop.options)})}requestAnimationFrame(loop)},set(t,e){const previous=physicalScene(),previousPosition=[fox.x,fox.y];if(t.scene==='home'&&!['home','kitchen','bathroom'].includes(previous)){homeVisits++;homeReturnFrame=frame;homeReturnSound=false;}if(t.scene==='bank'&&previous!=='bank'){bankVisits++;bankQueue=(bankVisits+2+(t.week||0))%4;}task=t;effects=e||{};scene=t.scene;syncCashier(t);GameCatAudio.setScene(physicalScene());GameDogAudio.setScene(physicalScene());if(!t.visualDone)hygieneKey=null;syncCatReaction(false);syncUshaCare(false);const size=sceneSize();c.width=low.width=size.width*renderScale;c.height=low.height=size.height*renderScale;document.getElementById('world').style.aspectRatio=size.width+' / '+size.height;g.setTransform(renderScale,0,0,renderScale,0,0);document.getElementById('world').classList.toggle('city-map-world',scene==='citymap');const [startX,startY]=t.keepHeroPosition&&physicalScene(t,t.scene)===previous?previousPosition:startingPoint(t);fox.x=fox.tx=startX;fox.y=fox.ty=scenicTerrace()?Math.max(179,startY):startY;walkRoute=[];hoveredHotspot=null;GameHotspotCaptions.hide();last=0;paint(performance.now()+100);syncHotspots()},setCityMeal(meal){if(JSON.stringify(task.cityMeal)!==JSON.stringify(meal))this.refresh({...task,cityMeal:meal},effects);},refresh(t=task,e=effects){if(!c)return;if(t.scene&&t.scene!==scene){this.set(t,e);return;}task=t;effects=e||{};syncCashier(t);GameCatAudio.setScene(physicalScene());GameDogAudio.setScene(physicalScene());syncCatReaction(true);syncUshaCare(true);last=0;paint(performance.now()+100);syncHotspots()},clockIcon(time){return clockSvg(time)},foodIcon(k){const cv2=document.createElement('canvas');cv2.width=224;cv2.height=176;const cg=cv2.getContext('2d');cg.scale(8,8);cg.translate(4,1);if(GameArtV2.item(cg,k))return cv2.toDataURL();const prev=g,cv=document.createElement('canvas');const factor=artwork?4:1;cv.width=56*factor;cv.height=44*factor;g=cv.getContext('2d');g.scale(factor,factor);g.imageSmoothingEnabled=!!artwork;g.translate(28,7);plated(0,5,k);if(k==='meat'){R(-10,7,20,8,'#916746');line(-8,8,15,'#d1a26a');for(const xx of [-8,-1,6])R(xx,9,3,5,'#bc8353')}if(k==='fish'){R(-10,7,20,8,'#c3a473');R(-8,7,14,2,'#e4c892');R(-8,10,2,2,'#705e40');for(const xx of [-2,3])R(xx,10,1,4,'#9d7e4e')}if(k==='veg'){R(-10,3,20,13,'#fff0d1');for(const[xx,yy]of [[-7,5],[0,9],[5,5],[-3,12]]){R(xx,yy,5,3,'#729a5d');R(xx+2,yy-2,3,3,'#9eb77b')}R(-7,10,3,3,'#ddaa69');R(4,11,4,2,'#ddaa69')}g=prev;return cv.toDataURL()},icon(k,col,place){let cv=document.createElement('canvas');const factor=artwork?4:1;cv.width=cv.height=24*factor;const prev=g;g=cv.getContext('2d');g.scale(factor,factor);item(place==='hiking'&&(k==='bag'||k==='water')?'hiking-'+k:k,2,2,1,col);g=prev;return cv.toDataURL()},thumbnail(place){const prev={g,scene,task,effects,hotspots,visiblePeople,worldDrawing};const cv=document.createElement('canvas'),size=sceneSize(place,{});cv.width=size.width*renderScale;cv.height=size.height*renderScale;g=cv.getContext('2d');g.scale(renderScale,renderScale);scene=place;task={scene:place,alarmTime:'07:00'};effects={};hotspots=[];visiblePeople=[];worldDrawing=scene!=='citymap';drawScene();const url=cv.toDataURL();g=prev.g;scene=prev.scene;task=prev.task;effects=prev.effects;hotspots=prev.hotspots;visiblePeople=prev.visiblePeople;worldDrawing=prev.worldDrawing;return url},objects(){return hotspots.filter(h=>['coat','shirt','glasses','candy','bread','milk','eggs','apple','rice','salt','sugar','banana','potato','veg','meat','fish','parcel','washer','detergent','car','bike','yak','tiger','soap','paste','brush','medicine','oil','veg','knife','fork','spoon','pillow','blanket','rug','catbed','water','envelope','stamp','paper','passport','money','shoes','hat','scarf'].includes(h.id))}};
+--- a/assets/js/game-16.js
++++ b/assets/js/game-16.js
+@@ -11 +11 @@
+- const toolAnchor=document.createComment('scene controls');sceneTools.before(toolAnchor);
++ const location=$('scene-top'),priceList=$('scene-price-list'),notice=$('scene-toast');
+@@ -24 +24 @@
+-    const first=scroll.querySelector('.clock-guide')||scroll.querySelector('#retry')||extraPanel;
++    const first=shell.hasAttribute('data-reading-task')?(scroll.querySelector('.clock-guide')||scroll.querySelector('#retry')||extraPanel):extraPanel;
+@@ -29,0 +30,4 @@
++ // The same controls stay mounted when a task, person or object changes.
++ toolbar.prepend(instrument);toolbar.append(sceneTools,help);
++ scroll.append(actions,extraPanel);extraPanel.append(studyTools,story,guideRow,priceList);
++ toolbar.prepend(location);dock.prepend(notice);
+@@ -31,15 +35,5 @@
+-  if(mode){
+-   if(shell.dataset.readingTask!==mode)manualCamera=false;
+-   shell.dataset.readingTask=mode;
+-   if(extraPanel.parentElement!==scroll){
+-    scroll.append(extraPanel);extraPanel.append(studyTools,story,guideRow);
+-    toolbar.prepend(instrument);toolbar.append(sceneTools,help);
+-   }
+-   if(changed)setReadingHelp(false);
+-   const en=GameLocale.language==='en';
+-   help.textContent=en?'Help':'Подсказки';help.setAttribute('aria-label',en?'Hints and actions':'Подсказки и действия');
+-  }else if(shell.hasAttribute('data-reading-task')){
+-   delete shell.dataset.readingTask;setReadingHelp(false);
+-   stage.after(guideRow);toolAnchor.after(sceneTools);$('challenge').before(story,studyTools);
+-   instrument.replaceChildren();instrument.remove();extraPanel.remove();help.remove();clockOwner=null;clockFace=null;
+-  }
++  if(mode)shell.dataset.readingTask=mode;else delete shell.dataset.readingTask;
++  if(changed)setReadingHelp(false);
++  const en=GameLocale.language==='en';
++  help.textContent=en?'Help':'Подсказки';
++  help.setAttribute('aria-label',en?'Hints and actions':'Подсказки и действия');
+@@ -56,2 +50,2 @@
+- let diningHeroView=false,exerciseKey=null;let previous={},overview=!mobileQuery.matches,frame=0,scrollTop=0,focused=null,pending=false,reframe=true,followUntil=0,tracking=0,followCamera=false;
+- stage.after(guideRow);
++ let diningHeroView=false,exerciseKey=null;let previous={},overview=true,frame=0,scrollTop=0,focused=null,pending=false,reframe=true,followUntil=0,tracking=0,followCamera=false;
++
+@@ -83,6 +77,7 @@
+-  const exercise=previous.type==='intro'||shell.classList.contains('has-answer-controls')||isProp();
+-  // A study panel on a phone needs room for several lines of Tibetan and its answer controls.
+-  const desiredPanel=exercise&&mobileQuery.matches
+-   ?clamp(available*.53,214,360)
+-   :clamp(available*(exercise ? .38 : .30),145,exercise?320:256);
+-  let reserve=Math.min(available*.55,desiredPanel);
++  const beside=layout.getPropertyValue('--strip-beside').trim()==='1';
++  const taskHeight=$('challenge').offsetHeight+(actions.hidden?0:actions.offsetHeight);
++  const heading=toolbar.offsetHeight;
++  const needed=4+notice.offsetHeight+(beside?Math.max(heading,taskHeight):heading+taskHeight);
++  const naturalHeight=viewport.clientWidth/ratio;
++  const sceneMinimum=Math.min(naturalHeight,available*(app.clientWidth<680?.32:.46));
++  let reserve=Math.min(needed,Math.max(1,available-sceneMinimum));
+@@ -98 +93 @@
+-   const needed=3+(beside?Math.max(toolbar.offsetHeight,formHeight):toolbar.offsetHeight+formHeight);
++   const needed=3+notice.offsetHeight+(beside?Math.max(toolbar.offsetHeight,formHeight):toolbar.offsetHeight+formHeight);
+@@ -101 +96 @@
+-   const key=[previous.key,available,app.clientWidth,layout.getPropertyValue('--dial-in-bar')].join('/');
++   const key=[previous.key,available,app.clientWidth,layout.getPropertyValue('--dial-in-bar'),notice.offsetHeight].join('/');
+@@ -112 +107 @@
+-  const paint=!zoomed&&shell.hasAttribute('data-reading-task')&&width<vw-1;
++  const paint=!zoomed&&width<vw-1;
+@@ -129,4 +124 @@
+-  if(!manualCamera){
+-   const fitted=shell.hasAttribute('data-reading-task')||app.clientWidth>600;
+-   if(overview!==fitted){overview=fitted;reframe=true;refreshControls()}
+-  }
++  if(!manualCamera&&!overview){overview=true;reframe=true;refreshControls()}
+@@ -146 +138 @@
+-  if(zoomed&&subject.height>0&&shell.hasAttribute('data-reading-task')){
++  if(zoomed&&subject.height>0){
+@@ -166 +158 @@
+-   if(resized&&!focusChanged&&(manualCamera||!shell.hasAttribute('data-reading-task'))){
++   if(resized&&!focusChanged&&manualCamera){
+@@ -184,2 +176,2 @@
+-  dock.classList.toggle('prop-closeup',prop);dock.classList.toggle('map-dialogue',map);dock.classList.toggle('cinematic-dialogue',cinematic);
+-  const guidance=$('day-guidance');if(guidance&&guidance.parentElement===stage)stage.before(guidance);
++  dock.classList.toggle('prop-closeup',prop);dock.classList.toggle('map-dialogue',map);
++  const guidance=$('day-guidance');if(guidance&&guidance.parentElement!==extraPanel)extraPanel.append(guidance);
+@@ -202,8 +194 @@
+-  if(next.resumeObjective&&!$('panel-back')){
+-   const resume=document.createElement('button');
+-   resume.type='button';resume.className='quiet';resume.textContent=goal;
+-   resume.title=next.resumeObjective;
+-   resume.setAttribute('aria-label',next.resumeObjective+' · '+goal);
+-   resume.addEventListener('click',()=>$('return-current-task')?.click());
+-   objective.append(resume);
+-  }else objective.textContent=goal;
++  objective.textContent=goal;
+@@ -232 +217 @@
+-  if(next.scene!==previous.scene)manualCamera=false;
++  if(changed||next.scene!==previous.scene)manualCamera=false;
+@@ -266 +251 @@
+-  if(reading)scheduleFit();
++  scheduleFit();
+@@ -303 +288,2 @@
+- new ResizeObserver(()=>{place();scheduleFit()}).observe(dock);
++ const sizeObserver=new ResizeObserver(scheduleFit);
++ for(const region of [dock,toolbar,$('challenge'),actions,notice])sizeObserver.observe(region);
+@@ -311 +297 @@
+- mobileQuery.addEventListener('change',()=>{manualCamera=false;overview=!mobileQuery.matches;reframe=true;refreshControls();scheduleFit();});
++ mobileQuery.addEventListener('change',()=>{manualCamera=false;overview=true;reframe=true;refreshControls();scheduleFit();});
+--- a/assets/js/game-29.js
++++ b/assets/js/game-29.js
+@@ -102,0 +103,6 @@
++ const guides=new WeakMap();
++ function setWorldGuide(value){
++  const owner=worldPanel||current;
++  if(owner)guides.set(owner,value||'');
++  $('#world-guide').textContent=GameLocale.text(value||'');
++ }
+@@ -106,2 +112,9 @@
+-  const resume=$('#return-current-task');
+-  if(!task&&!(worldPanel&&resume))return '';
++  if(!task){
++   const p=worldPanel;
++   if(!p)return '';
++   if(p.objectId&&p.name){
++    const bo=GameWorld.objectTibetanLabel(p.objectId,p.name);
++    return state.immersion==='immersed'&&bo?bo:GameLocale.nativeText(p.name);
++   }
++   return '';
++  }
+@@ -110 +123 @@
+-  const goal=currentNeed(task||GameDaytime.nextMain(state,DATA));
++  const goal=currentNeed(task);
+@@ -119,2 +132,8 @@
+-  const resumeObjective=objective&&worldPanel?$('#return-current-task span')?.textContent:'';
+-  GameShell.sync({...context,objective,resumeObjective,wake:!!current?.wakeKind && context.key===current.id});
++  const owner=worldPanel||current;
++  const guide=context.passed&&!worldPanel?'':GameLocale.text(owner&&guides.get(owner)||'');
++  if($('#world-guide').textContent!==guide)$('#world-guide').textContent=guide;
++  // Panels with their own scene keep its navigation targets. An object menu
++  // over an existing lesson must stop highlighting the previous lesson's prop.
++  const overlays=['intent','object','fixed-person','phone','planner'];
++  GameWorld.setSideTarget(worldPanel&&overlays.includes(worldPanel.kind)?worldPanel.objectId||null:undefined);
++  GameShell.sync({...context,objective,wake:!!current?.wakeKind && context.key===current.id});
+@@ -136 +155,5 @@
+- function toast(message){const notice=$('#scene-toast'),world=$('#world')?.getBoundingClientRect?.(),viewport=$('#scene-viewport')?.getBoundingClientRect?.();notice.textContent=typeof GameLocale!=='undefined'?GameLocale.text(message):message;if(world&&viewport){const left=Math.max(world.left,viewport.left),right=Math.min(world.right,viewport.right);notice.style.left=((left+right)/2-world.left)+'px';notice.style.maxWidth=Math.max(120,right-left-24)+'px'}notice.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>notice.classList.remove('show'),2400)}
++ function toast(message){
++  const notice=$('#scene-toast');
++  notice.textContent=GameLocale.text(message);notice.classList.add('show');
++  clearTimeout(toastTimer);toastTimer=setTimeout(()=>notice.classList.remove('show'),2400);
++ }
+@@ -165 +188 @@
+-  $('#world-guide').textContent=current.wakeKind?'':current.type==='object'?(current.targetContainer==='inventory'?'Открыть сумку':'Ищи предмет по тибетскому названию'):current.type==='computer'?'Нажми на компьютер и открой нужное окно':current.type==='cook'?'Переведи мысль Таши на тибетский — следующий шаг откроется после ответа':current.type==='clock'?'Посмотри на стрелки будильника':'Нажми на предмет или подойди к собеседнику';
++  setWorldGuide(current.wakeKind?'':current.type==='object'?(current.targetContainer==='inventory'?'Открыть сумку':'Ищи предмет по тибетскому названию'):current.type==='computer'?'Нажми на компьютер и открой нужное окно':current.type==='cook'?'Переведи мысль Таши на тибетский — следующий шаг откроется после ответа':current.type==='clock'?'Посмотри на стрелки будильника':'Нажми на предмет или подойди к собеседнику');
+@@ -171 +194 @@
+- function renderStory(){const inBed=current?.wakeKind&&!passed,t=current;const rawText=t?(t.story?(passed?t.storyAfter:t.story):(passed?t.sceneDescriptionAfter||t.sceneDescription:t.sceneDescription)||(t.type==='assemble'?({home:'Таши дома. Вокруг — привычные вещи и незаконченные домашние дела.',kitchen:'Таши на кухне. На столе и полках лежат продукты, посуда и кухонные принадлежности.',bathroom:'Таши в ванной комнате. Здесь можно умыться и позаботиться о себе.'})[t.scene]||t.prompt:t.prompt)):'';const text=translationAnswerHidden(t,rawText)?'':rawText;$('#scene-story').hidden=!text||t?.type==='dialogue'&&text===t.prompt||!t?.story&&immersionLevel()>=4;$('#scene-story-text').textContent=text;if(t?.wakeKind)$('#world-guide').textContent='';if(t?.interactFirst)$('#world-guide').textContent=''}
++ function renderStory(){const inBed=current?.wakeKind&&!passed,t=current;const rawText=t?(t.story?(passed?t.storyAfter:t.story):(passed?t.sceneDescriptionAfter||t.sceneDescription:t.sceneDescription)||(t.type==='assemble'?({home:'Таши дома. Вокруг — привычные вещи и незаконченные домашние дела.',kitchen:'Таши на кухне. На столе и полках лежат продукты, посуда и кухонные принадлежности.',bathroom:'Таши в ванной комнате. Здесь можно умыться и позаботиться о себе.'})[t.scene]||t.prompt:t.prompt)):'';const text=translationAnswerHidden(t,rawText)?'':rawText;$('#scene-story').hidden=!text||t?.type==='dialogue'&&text===t.prompt||!t?.story&&immersionLevel()>=4;$('#scene-story-text').textContent=text;if(t?.wakeKind)setWorldGuide('');if(t?.interactFirst)setWorldGuide('')}
+@@ -507 +530 @@
+- function openRadio(){if(Travel&&state.travel.place!=='home'){startTravel('home',{kind:'radio'});return}if(!state.radio.on){openRadioTask();return}worldPanel={kind:'radio',scene:'home',worldTask:{...gameContext(),scene:'home',type:'radio',target:'radio',radioOn:state.radio.on,radioPlaying:!!radioAudio&&!radioAudio.paused&&!radioAudio.ended}};GameWorld.refresh(worldPanel.worldTask,effectMap());GameWorld.approach('radio');$('#scene-story').hidden=false;$('#scene-story-text').textContent='Таши подошёл к радиоприёмнику. Скажи, что хочешь сделать.';$('#world-guide').textContent='Нажми на предмет, чтобы подойти к нему';renderWorldPanel();focusGameShell('task')}
++ function openRadio(){if(Travel&&state.travel.place!=='home'){startTravel('home',{kind:'radio'});return}if(!state.radio.on){openRadioTask();return}worldPanel={kind:'radio',scene:'home',worldTask:{...gameContext(),scene:'home',type:'radio',target:'radio',radioOn:state.radio.on,radioPlaying:!!radioAudio&&!radioAudio.paused&&!radioAudio.ended}};GameWorld.refresh(worldPanel.worldTask,effectMap());GameWorld.approach('radio');$('#scene-story').hidden=false;$('#scene-story-text').textContent='Таши подошёл к радиоприёмнику. Скажи, что хочешь сделать.';setWorldGuide('Нажми на предмет, чтобы подойти к нему');renderWorldPanel();focusGameShell('task')}
+@@ -557 +580 @@
+-  $('#scene-top').hidden=false;showSceneName(place);$('#scene-story').hidden=true;$('#world-guide').textContent='';
++  $('#scene-top').hidden=false;showSceneName(place);$('#scene-story').hidden=true;setWorldGuide('');
+@@ -839 +862 @@
+-  $('#scene-top').hidden=false;$('#scene-name').textContent='День завершён';syncGameClock();$('#scene-story').hidden=false;$('#scene-story-text').textContent='Таши закончил день. Пора посмотреть, что получилось и что хочется повторить.';$('#world-guide').textContent='Итоги игрового дня';
++  $('#scene-top').hidden=false;$('#scene-name').textContent='День завершён';syncGameClock();$('#scene-story').hidden=false;$('#scene-story-text').textContent='Таши закончил день. Пора посмотреть, что получилось и что хочется повторить.';setWorldGuide('Итоги игрового дня');
+@@ -1102,3 +1125,3 @@
+-  GameWorld.set({...gameContext(),scene:'citymap',type:'map',mapPlaces:places,mapBack:!overview,mapNext:!!group&&group.places.length>(page+1)*6},effectMap());$('#scene-top').hidden=false;showSceneName('citymap');$('#scene-story').hidden=true;$('#scene-story-text').textContent='';$('#world-guide').textContent='';$('#scene-board').hidden=true;$('#scene-hours').hidden=true;$('#scene-labels').innerHTML='';$('#scene-price-list').hidden=true;renderWorldPanel();focusGameShell('scene');
+- }
+- function openLocation(scene){if(scene==='wedding'&&!['ceremony','married'].includes(Access?.entry('romance',state,DATA)?.stage))scene='park';if(Travel&&scene!==state.travel.place&&Travel.sites(DATA).concat(['kitchen','bathroom']).includes(scene)){startTravel(scene,{kind:'location'});return}if(scene==='wedding'&&!['ceremony','married'].includes(Access?.entry('romance',state,DATA)?.stage)){scene='park'}syncRadioScene(scene);worldPanel={kind:'location',scene};GameWorld.set({...gameContext(),scene,type:'location',closedFreeVisit:!GameTaskAccess.openAt(DATA,scene,GameDaytime.minute(state,DATA)),target:null,visual:null,conversationLabel:scene==='park'?(Access?.entry('romance',state,DATA)?.stage==='hello'?'Девушка у пруда':state.relationship==='friend'?'Подруга':'Знакомая у пруда'):undefined},effectMap());$('#scene-top').hidden=scene==='home';showSceneName(scene);$('#scene-story').hidden=true;$('#scene-story-text').textContent='';$('#world-guide').textContent='Нажми на предмет или подойди к собеседнику';renderSceneSigns({scene});renderWorldPanel();focusGameShell('scene')}
++  GameWorld.set({...gameContext(),scene:'citymap',type:'map',mapPlaces:places,mapBack:!overview,mapNext:!!group&&group.places.length>(page+1)*6},effectMap());$('#scene-top').hidden=false;showSceneName('citymap');$('#scene-story').hidden=true;$('#scene-story-text').textContent='';setWorldGuide('');$('#scene-board').hidden=true;$('#scene-hours').hidden=true;$('#scene-labels').innerHTML='';$('#scene-price-list').hidden=true;renderWorldPanel();focusGameShell('scene');
++ }
++ function openLocation(scene){if(scene==='wedding'&&!['ceremony','married'].includes(Access?.entry('romance',state,DATA)?.stage))scene='park';if(Travel&&scene!==state.travel.place&&Travel.sites(DATA).concat(['kitchen','bathroom']).includes(scene)){startTravel(scene,{kind:'location'});return}if(scene==='wedding'&&!['ceremony','married'].includes(Access?.entry('romance',state,DATA)?.stage)){scene='park'}syncRadioScene(scene);worldPanel={kind:'location',scene};GameWorld.set({...gameContext(),scene,type:'location',closedFreeVisit:!GameTaskAccess.openAt(DATA,scene,GameDaytime.minute(state,DATA)),target:null,visual:null,conversationLabel:scene==='park'?(Access?.entry('romance',state,DATA)?.stage==='hello'?'Девушка у пруда':state.relationship==='friend'?'Подруга':'Знакомая у пруда'):undefined},effectMap());$('#scene-top').hidden=scene==='home';showSceneName(scene);$('#scene-story').hidden=true;$('#scene-story-text').textContent='';setWorldGuide('Нажми на предмет или подойди к собеседнику');renderSceneSigns({scene});renderWorldPanel();focusGameShell('scene')}
+@@ -1117 +1140 @@
+- function openLifestyle(id){if(!Lifestyle)return;if(current?.wakeKind&&!passed&&!worldPanel){toast('Сначала проснусь.');return}const lifeView=Lifestyle.open(state,DATA,id);if(!lifeView)return;const ev=Lifestyle.event(state,DATA,id);if(Travel&&ev.scene!==state.travel.place){startTravel(ev.scene,{kind:'lifestyle',id});return}worldPanel={kind:'lifestyle',scene:ev.scene,lifeView};GameWorld.set({...gameContext(),scene:ev.scene,type:'lifestyle',lifestyleEvent:id,target:null},effectMap());$('#scene-top').hidden=ev.scene==='home';showSceneName(ev.scene);$('#scene-story').hidden=true;$('#scene-story-text').textContent='';$('#world-guide').textContent='';renderSceneSigns({scene:ev.scene,type:'lifestyle'});renderWorldPanel();focusGameShell('task')}
++ function openLifestyle(id){if(!Lifestyle)return;if(current?.wakeKind&&!passed&&!worldPanel){toast('Сначала проснусь.');return}const lifeView=Lifestyle.open(state,DATA,id);if(!lifeView)return;const ev=Lifestyle.event(state,DATA,id);if(Travel&&ev.scene!==state.travel.place){startTravel(ev.scene,{kind:'lifestyle',id});return}worldPanel={kind:'lifestyle',scene:ev.scene,lifeView};GameWorld.set({...gameContext(),scene:ev.scene,type:'lifestyle',lifestyleEvent:id,target:null},effectMap());$('#scene-top').hidden=ev.scene==='home';showSceneName(ev.scene);$('#scene-story').hidden=true;$('#scene-story-text').textContent='';setWorldGuide('');renderSceneSigns({scene:ev.scene,type:'lifestyle'});renderWorldPanel();focusGameShell('task')}
+@@ -1234 +1257 @@
+- function openPhone(tab='home'){vehicleRideHide();streetWalkHide();if(tab==='plans'){for(const r of Object.values(state.dailyLife.reminders))r.read=true;save();}if(current?.wakeKind&&!passed&&!worldPanel){toast('Сначала проснусь, а потом возьму телефон.');return}const wasMap=worldPanel?.kind==='map',scene=(wasMap?[state.travel?.place,current?.physicalScene,current?.scene]:[worldPanel?.scene,current?.physicalScene,state.travel?.place,current?.scene]).find(x=>x&&x!=='phone'&&x!=='citymap')||'home';worldPanel={kind:'phone',tab,scene};if(wasMap){GameWorld.set({...gameContext(),scene,type:'location',houseState:{...state.household}},effectMap());showSceneName(scene);renderSceneSigns({scene});$('#scene-story').hidden=true;$('#world-guide').textContent=''}renderWorldPanel();focusGameShell('task')}
++ function openPhone(tab='home'){vehicleRideHide();streetWalkHide();if(tab==='plans'){for(const r of Object.values(state.dailyLife.reminders))r.read=true;save();}if(current?.wakeKind&&!passed&&!worldPanel){toast('Сначала проснусь, а потом возьму телефон.');return}const wasMap=worldPanel?.kind==='map',scene=(wasMap?[state.travel?.place,current?.physicalScene,current?.scene]:[worldPanel?.scene,current?.physicalScene,state.travel?.place,current?.scene]).find(x=>x&&x!=='phone'&&x!=='citymap')||'home';worldPanel={kind:'phone',tab,scene};if(wasMap){GameWorld.set({...gameContext(),scene,type:'location',houseState:{...state.household}},effectMap());showSceneName(scene);renderSceneSigns({scene});$('#scene-story').hidden=true;setWorldGuide('')}renderWorldPanel();focusGameShell('task')}
+@@ -1289 +1312 @@
+-  GameWorld.set({...gameContext(),scene,type:'travel',target:scene==='busstop'?'routeboard':null,travel:state.travel.trip},effectMap());$('#hotspots').inert=false;$('#scene-top').hidden=false;showSceneName(scene);$('#scene-story').hidden=true;$('#world-guide').textContent='';$('#scene-board').hidden=true;$('#scene-hours').hidden=true;$('#scene-labels').innerHTML='';$('#scene-price-list').hidden=true;renderWorldPanel();focusGameShell('task');
++  GameWorld.set({...gameContext(),scene,type:'travel',target:scene==='busstop'?'routeboard':null,travel:state.travel.trip},effectMap());$('#hotspots').inert=false;$('#scene-top').hidden=false;showSceneName(scene);$('#scene-story').hidden=true;setWorldGuide('');$('#scene-board').hidden=true;$('#scene-hours').hidden=true;$('#scene-labels').innerHTML='';$('#scene-price-list').hidden=true;renderWorldPanel();focusGameShell('task');
+@@ -1311 +1334 @@
+-  $('#scene-top').hidden=false;showSceneName(scene);$('#scene-story').hidden=true;$('#world-guide').textContent='';renderSceneSigns({scene});renderWorldPanel();focusGameShell('task');
++  $('#scene-top').hidden=false;showSceneName(scene);$('#scene-story').hidden=true;setWorldGuide('');renderSceneSigns({scene});renderWorldPanel();focusGameShell('task');
+@@ -1345 +1368 @@
+-  $('#scene-top').hidden=false;showSceneName(place);$('#scene-story').hidden=true;$('#world-guide').textContent='';renderSceneSigns({scene:place});renderWorldPanel();focusGameShell('task');
++  $('#scene-top').hidden=false;showSceneName(place);$('#scene-story').hidden=true;setWorldGuide('');renderSceneSigns({scene:place});renderWorldPanel();focusGameShell('task');
+@@ -1379 +1402 @@
+-  $('#scene-top').hidden=false;showSceneName('kitchen');$('#scene-story').hidden=true;$('#world-guide').textContent='';renderSceneSigns({scene:'kitchen'});
++  $('#scene-top').hidden=false;showSceneName('kitchen');$('#scene-story').hidden=true;setWorldGuide('');renderSceneSigns({scene:'kitchen'});
+@@ -1400 +1423 @@
+-   $('#scene-story').hidden=!v.story;$('#scene-story-text').textContent=v.story;$('#world-guide').textContent=v.guide;
++   $('#scene-story').hidden=!v.story;$('#scene-story-text').textContent=v.story;setWorldGuide(v.guide);
+@@ -1479 +1502 @@
+-  $('#scene-story').hidden=true;$('#world-guide').textContent='';renderWorldPanel();focusGameShell('task');
++  $('#scene-story').hidden=true;setWorldGuide('');renderWorldPanel();focusGameShell('task');
+@@ -1748 +1771 @@
+-  $('#hotspots').inert=false;GameWorld.refresh(weatherWorld(worldPanel),effectMap());showSceneName(scene);if(!rainbow)GameWorld.approach(stage==='temperature'?'weather-thermometer':'window');$('#scene-story').hidden=true;$('#world-guide').textContent='';renderWorldPanel();focusGameShell('task');
++  $('#hotspots').inert=false;GameWorld.refresh(weatherWorld(worldPanel),effectMap());showSceneName(scene);if(!rainbow)GameWorld.approach(stage==='temperature'?'weather-thermometer':'window');$('#scene-story').hidden=true;setWorldGuide('');renderWorldPanel();focusGameShell('task');
+@@ -2435 +2458,9 @@
+- function streetWalkShow(){streetWalkHide();const l=streetWalkVisualLeg();if(!l)return;const p=streetWalkVisualPlan(),view=document.createElement('section');view.className='street-walk-view';view.setAttribute('aria-label',gmNative('Пешая дорога по улицам','Walk through the streets'));view.innerHTML=`<canvas class=street-first-person tabindex=0 aria-label="${gmNative('Улица. W A S D — шаги, стрелки и Q E — повороты, Page Up и Page Down — взгляд.','Street. W A S D take steps, arrows and Q E turn, Page Up and Page Down look.')}" role=application></canvas><div class=street-landmark-labels></div><div class=street-goal><span class=bo>${abEscape(GameRouteLanguage.goal(state.travel.trip.originZone||state.travel.trip.origin,p.target,DATA))}</span><time>${gameSnapshot().display}</time></div><button class=street-map-object data-object-label="${abEscape(GameObjectLabels.get('citymap'))}" aria-label="${gmNative('Развернуть схему дороги','Unfold the route map')}"><img src="${GameWorld.icon('map')}" alt=""></button><button class=street-notebook-object data-object-label="${abEscape(DATA.objectBo.book)}" aria-label="${gmNative('Взять блокнот и описать дорогу','Take my notebook and describe the route')}"><img src="${GameArtV2.cropCanvas('room-details',1)?.toDataURL('image/png')}" alt=""></button><aside class=street-paper hidden data-native-ui></aside><button class=street-phone-object data-object-label="${abEscape(DATA.objectBo.pocketphone||DATA.objectBo.phone)}" aria-label="${gmNative('Взять телефон','Open my phone')}"><img src="${GameArtV2.cropCanvas('details',2)?.toDataURL('image/png')||GameWorld.icon('phone')}" alt=""></button><div class=street-movement>${[['strafe-left','←','Шаг влево','Step left'],['left','↶','Повернуть налево','Turn left'],['forward','↑','Шаг вперёд','Step forward'],['back','↓','Шаг назад','Step back'],['strafe-right','→','Шаг вправо','Step right'],['right','↷','Повернуть направо','Turn right']].map(([id,arrow,ru,en])=>`<button data-street-move=${id} aria-label="${gmNative(ru,en)}">${arrow}</button>`).join('')}</div><div class=street-look><button data-street-move=look-up aria-label="${gmNative('Посмотреть вверх','Look up')}">⌃</button><button data-street-move=look-down aria-label="${gmNative('Посмотреть вниз','Look down')}">⌄</button></div><button class=street-walk-door hidden data-object-label="${abEscape(DATA.sceneBo[p.target])}" aria-label="${gmNative('Подойти к входу','Approach the entrance')}"></button>`;document.getElementById('game-shell').append(view);streetWalkView=view;streetWalkCamera={x:l.x+.5,y:l.y+.5,a:l.heading*Math.PI/2-Math.PI/2,pitch:l.pitch||0};document.body.classList.add('walking-route');view.querySelectorAll('[data-street-move]').forEach(b=>b.onclick=()=>streetWalkMove(b.dataset.streetMove));view.querySelector('.street-first-person').onkeydown=e=>{const action=({ArrowUp:'forward',w:'forward',W:'forward',ArrowDown:'back',s:'back',S:'back',ArrowLeft:'left',a:'strafe-left',A:'strafe-left',ArrowRight:'right',d:'strafe-right',D:'strafe-right',PageUp:'look-up',PageDown:'look-down',q:'left',Q:'left',e:'right',E:'right'})[e.key];if(action){e.preventDefault();streetWalkMove(action);}};view.querySelector('.street-map-object').onclick=()=>streetWalkPaper('scheme');view.querySelector('.street-notebook-object').onclick=()=>streetWalkPaper('describe');view.querySelector('.street-walk-door').onclick=()=>streetWalkFinish();view.querySelector('.street-phone-object').onclick=()=>{streetWalkHide();lifePhonePick();};GameHotspotCaptions.hide();streetWalkResolution();Promise.all([GameArtV2.ready,new Promise(resolve=>{if(routeAtlas.complete&&routeAtlas.naturalWidth)resolve();else routeAtlas.addEventListener('load',resolve,{once:true});}),new Promise(resolve=>{if(routeSprites.complete&&routeSprites.naturalWidth)resolve();else routeSprites.addEventListener('load',resolve,{once:true});})]).then(()=>{if(streetWalkView===view){streetWalkPrepareTextures();streetWalkPaint();}});view.querySelector('.street-first-person').focus();save();}
++ // Street and corridor paintings have their own cameras. Put their painted
++ // door targets in the same coordinate space as the canvas after every resize.
++ function splitWalkView(view,sceneSelectors){
++  const picture=document.createElement('div'),controls=document.createElement('div');
++  picture.className='walk-picture';controls.className='walk-controls';
++  for(const node of [...view.children])(node.matches(sceneSelectors)?picture:controls).append(node);
++  view.append(picture,controls);
++ }
++ function streetWalkShow(){streetWalkHide();const l=streetWalkVisualLeg();if(!l)return;const p=streetWalkVisualPlan(),view=document.createElement('section');view.className='street-walk-view';view.setAttribute('aria-label',gmNative('Пешая дорога по улицам','Walk through the streets'));view.innerHTML=`<canvas class=street-first-person tabindex=0 aria-label="${gmNative('Улица. W A S D — шаги, стрелки и Q E — повороты, Page Up и Page Down — взгляд.','Street. W A S D take steps, arrows and Q E turn, Page Up and Page Down look.')}" role=application></canvas><div class=street-landmark-labels></div><div class=street-goal><span class=bo>${abEscape(GameRouteLanguage.goal(state.travel.trip.originZone||state.travel.trip.origin,p.target,DATA))}</span><time>${gameSnapshot().display}</time></div><button class=street-map-object data-object-label="${abEscape(GameObjectLabels.get('citymap'))}" aria-label="${gmNative('Развернуть схему дороги','Unfold the route map')}"><img src="${GameWorld.icon('map')}" alt=""></button><button class=street-notebook-object data-object-label="${abEscape(DATA.objectBo.book)}" aria-label="${gmNative('Взять блокнот и описать дорогу','Take my notebook and describe the route')}"><img src="${GameArtV2.cropCanvas('room-details',1)?.toDataURL('image/png')}" alt=""></button><aside class=street-paper hidden data-native-ui></aside><button class=street-phone-object data-object-label="${abEscape(DATA.objectBo.pocketphone||DATA.objectBo.phone)}" aria-label="${gmNative('Взять телефон','Open my phone')}"><img src="${GameArtV2.cropCanvas('details',2)?.toDataURL('image/png')||GameWorld.icon('phone')}" alt=""></button><div class=street-movement>${[['strafe-left','←','Шаг влево','Step left'],['left','↶','Повернуть налево','Turn left'],['forward','↑','Шаг вперёд','Step forward'],['back','↓','Шаг назад','Step back'],['strafe-right','→','Шаг вправо','Step right'],['right','↷','Повернуть направо','Turn right']].map(([id,arrow,ru,en])=>`<button data-street-move=${id} aria-label="${gmNative(ru,en)}">${arrow}</button>`).join('')}</div><div class=street-look><button data-street-move=look-up aria-label="${gmNative('Посмотреть вверх','Look up')}">⌃</button><button data-street-move=look-down aria-label="${gmNative('Посмотреть вниз','Look down')}">⌄</button></div><button class=street-walk-door hidden data-object-label="${abEscape(DATA.sceneBo[p.target])}" aria-label="${gmNative('Подойти к входу','Approach the entrance')}"></button>`;splitWalkView(view,'.street-first-person,.street-landmark-labels,.street-walk-door');document.getElementById('game-shell').append(view);streetWalkView=view;streetWalkCamera={x:l.x+.5,y:l.y+.5,a:l.heading*Math.PI/2-Math.PI/2,pitch:l.pitch||0};document.body.classList.add('walking-route');view.querySelectorAll('[data-street-move]').forEach(b=>b.onclick=()=>streetWalkMove(b.dataset.streetMove));view.querySelector('.street-first-person').onkeydown=e=>{const action=({ArrowUp:'forward',w:'forward',W:'forward',ArrowDown:'back',s:'back',S:'back',ArrowLeft:'left',a:'strafe-left',A:'strafe-left',ArrowRight:'right',d:'strafe-right',D:'strafe-right',PageUp:'look-up',PageDown:'look-down',q:'left',Q:'left',e:'right',E:'right'})[e.key];if(action){e.preventDefault();streetWalkMove(action);}};view.querySelector('.street-map-object').onclick=()=>streetWalkPaper('scheme');view.querySelector('.street-notebook-object').onclick=()=>streetWalkPaper('describe');view.querySelector('.street-walk-door').onclick=()=>streetWalkFinish();view.querySelector('.street-phone-object').onclick=()=>{streetWalkHide();lifePhonePick();};GameHotspotCaptions.hide();streetWalkResolution();Promise.all([GameArtV2.ready,new Promise(resolve=>{if(routeAtlas.complete&&routeAtlas.naturalWidth)resolve();else routeAtlas.addEventListener('load',resolve,{once:true});}),new Promise(resolve=>{if(routeSprites.complete&&routeSprites.naturalWidth)resolve();else routeSprites.addEventListener('load',resolve,{once:true});})]).then(()=>{if(streetWalkView===view){streetWalkPrepareTextures();streetWalkPaint();}});view.querySelector('.street-first-person').focus();save();}
+@@ -2484 +2515,3 @@
+- function vehicleRideShow(){vehicleRideHide();streetWalkHide();vehicleRideFeedback='';vehicleMapCamera={zoom:1,panX:0,panY:0,follow:true};const r=vehicleRideActive();if(!r)return;worldPanel={kind:'travel',scene:r.mode==='bus'?'bus':'street'};syncGameClock();const view=document.createElement('section');view.className='vehicle-ride-view';view.setAttribute('aria-label',gmNative(({bus:'Поездка на автобусе',taxi:'Поездка на такси',bike:'Поездка на байке'})[r.mode],({bus:'Bus journey',taxi:'Taxi journey',bike:'Bike journey'})[r.mode]));view.innerHTML=`<div class=vehicle-header><span class=bo>${abEscape(GameRouteLanguage.goal(r.origin,r.destination,DATA))}</span><small>${gmNative('В кошельке: ','Wallet: ')}${state.travel.wallet}</small><button type=button class=vehicle-map-frame data-native-ui></button></div><div class=vehicle-map><canvas tabindex=0 role=application aria-label="${gmNative('Улицы с видом сверху и транспорт на дороге','Top-down streets and the vehicle on the road')}"></canvas><div class=vehicle-map-objects></div><small class=vehicle-map-gesture data-native-ui>${gmNative('Колесо или жест — масштаб. Перетащите схему. Двойное нажатие — переключить масштаб.','Wheel or pinch to zoom. Drag the plan. Double click to switch scale.')}</small></div><div class=vehicle-controls data-native-ui></div><button class=vehicle-phone data-object-label="${abEscape(DATA.objectBo.pocketphone||DATA.objectBo.phone)}" aria-label="${gmNative('Взять телефон','Open my phone')}"><img src="${GameArtV2.cropCanvas('details',2)?.toDataURL('image/png')||GameWorld.icon('phone')}" alt=""></button>`;$('#game-shell').append(view);vehicleRideView=view;document.body.classList.add('vehicle-route');vehicleMapGestures(view.querySelector('.vehicle-map'));view.querySelector('.vehicle-map-frame').onclick=vehicleMapToggle;vehicleResizeObserver=new ResizeObserver(()=>vehicleRidePaint());vehicleResizeObserver.observe(view.querySelector('.vehicle-map'));view.querySelector('.vehicle-phone').onclick=()=>{vehicleRideHide();lifePhonePick();};view.querySelector('canvas').onkeydown=e=>{const a=({ArrowUp:'straight',w:'straight',ArrowDown:'back',s:'back',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'})[e.key];if(a&&r.mode!=='bus'){e.preventDefault();vehicleRideMove(a);}};vehicleRideStatus();vehicleRidePaint();GameArtV2.ready.then(()=>{if(vehicleRideView===view){view.querySelector('.vehicle-phone img').src=GameArtV2.cropCanvas('details',2)?.toDataURL('image/png')||GameWorld.icon('phone');vehicleRidePaint();}});vehicleRideSchedule();}
++ function vehicleRideShow(){vehicleRideHide();streetWalkHide();vehicleRideFeedback='';vehicleMapCamera={zoom:1,panX:0,panY:0,follow:true};const r=vehicleRideActive();if(!r)return;worldPanel={kind:'travel',scene:r.mode==='bus'?'bus':'street'};syncGameClock();const view=document.createElement('section');view.className='vehicle-ride-view';view.setAttribute('aria-label',gmNative(({bus:'Поездка на автобусе',taxi:'Поездка на такси',bike:'Поездка на байке'})[r.mode],({bus:'Bus journey',taxi:'Taxi journey',bike:'Bike journey'})[r.mode]));view.innerHTML=`<div class=vehicle-header><span class=bo>${abEscape(GameRouteLanguage.goal(r.origin,r.destination,DATA))}</span><small>${gmNative('В кошельке: ','Wallet: ')}${state.travel.wallet}</small><button type=button class=vehicle-map-frame data-native-ui></button></div><div class=vehicle-map><canvas tabindex=0 role=application aria-label="${gmNative('Улицы с видом сверху и транспорт на дороге','Top-down streets and the vehicle on the road')}"></canvas><div class=vehicle-map-objects></div><small class=vehicle-map-gesture data-native-ui>${gmNative('Колесо или жест — масштаб. Перетащите схему. Двойное нажатие — переключить масштаб.','Wheel or pinch to zoom. Drag the plan. Double click to switch scale.')}</small></div><div class=vehicle-controls data-native-ui></div><button class=vehicle-phone data-object-label="${abEscape(DATA.objectBo.pocketphone||DATA.objectBo.phone)}" aria-label="${gmNative('Взять телефон','Open my phone')}"><img src="${GameArtV2.cropCanvas('details',2)?.toDataURL('image/png')||GameWorld.icon('phone')}" alt=""></button>`;const rideHead=view.querySelector('.vehicle-header'),rideHelp=view.querySelector('.vehicle-map-gesture');
++ rideHead.append(view.querySelector('.vehicle-phone'));if(rideHelp)rideHead.append(rideHelp);
++ $('#game-shell').append(view);vehicleRideView=view;document.body.classList.add('vehicle-route');vehicleMapGestures(view.querySelector('.vehicle-map'));view.querySelector('.vehicle-map-frame').onclick=vehicleMapToggle;vehicleResizeObserver=new ResizeObserver(()=>vehicleRidePaint());vehicleResizeObserver.observe(view.querySelector('.vehicle-map'));view.querySelector('.vehicle-phone').onclick=()=>{vehicleRideHide();lifePhonePick();};view.querySelector('canvas').onkeydown=e=>{const a=({ArrowUp:'straight',w:'straight',ArrowDown:'back',s:'back',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'})[e.key];if(a&&r.mode!=='bus'){e.preventDefault();vehicleRideMove(a);}};vehicleRideStatus();vehicleRidePaint();GameArtV2.ready.then(()=>{if(vehicleRideView===view){view.querySelector('.vehicle-phone img').src=GameArtV2.cropCanvas('details',2)?.toDataURL('image/png')||GameWorld.icon('phone');vehicleRidePaint();}});vehicleRideSchedule();}
+@@ -2497 +2530 @@
+-  $('#challenge').innerHTML=`<section class=comprehension-task data-native-ui>${body}</section>`;$('#scene-story').hidden=true;$('#world-guide').textContent='';focusGameShell('task');
++  $('#challenge').innerHTML=`<section class=comprehension-task data-native-ui>${body}</section>`;$('#scene-story').hidden=true;setWorldGuide('');focusGameShell('task');
+@@ -2597 +2630 @@
+-}view.setAttribute('aria-label',gmNative(title.ru,title.en));view.innerHTML=`<div class=vehicle-header><span class=bo lang=bo>${abEscape(title.bo)}</span><span>${abEscape(GamePlaceLabels.stop(t.destination,0))}</span><time>${countryCommerceTime(t)}</time><small>${gmNative('В кошельке: ','Wallet: ')}${state.story.balance}</small></div><div class="country-scene vehicle-map"><canvas role=application tabindex=0 aria-label="${gmNative('Предметы и маршрут местной поездки','Local journey, objects and route')}"></canvas><div class=country-objects></div></div><div class="country-controls vehicle-controls" data-native-ui></div>`;$('#game-shell').append(view);countryCommerceView=view;countryCommerceControls(view,t,o);GameWeatherOverlay.mount(view.querySelector('.country-scene'),()=>{const outing=GameCountryCommerce.active(countryCommerceTrip());return {...GameWeather.context(state,DATA),scene:outing?.stage==='inside'?outing.kind:'street'};},{sky:true,painted:true});document.body.classList.add('country-outing');$('#challenge').innerHTML='';$('#dialogue-dock').classList.add('compact-dialogue');countryCommerceObserver=new ResizeObserver(()=>countryCommercePaint());countryCommerceObserver.observe(view.querySelector('.country-scene'));const box=view.querySelector('.country-scene');let drag=null,dragged=false;box.onwheel=ev=>{if(o.stage!=='ride')return;ev.preventDefault();countryCommerceCamera.zoom=Math.max(1,Math.min(4,countryCommerceCamera.zoom*(ev.deltaY<0?1.12:.89)));countryCommercePaint();};box.onpointerdown=ev=>{if(o.stage==='ride'&&ev.target.tagName==='CANVAS'){drag={x:ev.clientX,y:ev.clientY,px:countryCommerceCamera.panX,py:countryCommerceCamera.panY};dragged=false;box.setPointerCapture(ev.pointerId);}};box.onpointermove=ev=>{if(!drag)return;const dpr=Math.min(devicePixelRatio||1,1.6);if(Math.hypot(ev.clientX-drag.x,ev.clientY-drag.y)>4)dragged=true;countryCommerceCamera.panX=drag.px+(ev.clientX-drag.x)*dpr;countryCommerceCamera.panY=drag.py+(ev.clientY-drag.y)*dpr;countryCommercePaint();};box.onpointerup=()=>{drag=null;};box.ondblclick=()=>{if(o.stage==='ride'){countryCommerceCamera={zoom:countryCommerceCamera.zoom>2?1:2.4,panX:0,panY:0};countryCommercePaint();}};countryCommercePanel();countryCommercePaint();GameArtV2.ready.then(()=>{if(countryCommerceView===view)countryCommercePaint();});countryCommerceSchedule();}
++}view.setAttribute('aria-label',gmNative(title.ru,title.en));view.innerHTML=`<div class=vehicle-header><span class=bo lang=bo>${abEscape(title.bo)}</span><span>${abEscape(GamePlaceLabels.stop(t.destination,0))}</span><time>${countryCommerceTime(t)}</time><small>${gmNative('В кошельке: ','Wallet: ')}${state.story.balance}</small></div><div class="country-scene vehicle-map"><canvas role=application tabindex=0 aria-label="${gmNative('Предметы и маршрут местной поездки','Local journey, objects and route')}"></canvas><div class=country-objects></div></div><div class="country-controls vehicle-controls" data-native-ui><div class="country-navigation"></div><div class="country-actions-body"></div></div>`;$('#game-shell').append(view);countryCommerceView=view;countryCommerceControls(view,t,o);GameWeatherOverlay.mount(view.querySelector('.country-scene'),()=>{const outing=GameCountryCommerce.active(countryCommerceTrip());return {...GameWeather.context(state,DATA),scene:outing?.stage==='inside'?outing.kind:'street'};},{sky:true,painted:true});document.body.classList.add('country-outing');$('#challenge').innerHTML='';$('#dialogue-dock').classList.add('compact-dialogue');countryCommerceObserver=new ResizeObserver(()=>countryCommercePaint());countryCommerceObserver.observe(view.querySelector('.country-scene'));const box=view.querySelector('.country-scene');let drag=null,dragged=false;box.onwheel=ev=>{if(o.stage!=='ride')return;ev.preventDefault();countryCommerceCamera.zoom=Math.max(1,Math.min(4,countryCommerceCamera.zoom*(ev.deltaY<0?1.12:.89)));countryCommercePaint();};box.onpointerdown=ev=>{if(o.stage==='ride'&&ev.target.tagName==='CANVAS'){drag={x:ev.clientX,y:ev.clientY,px:countryCommerceCamera.panX,py:countryCommerceCamera.panY};dragged=false;box.setPointerCapture(ev.pointerId);}};box.onpointermove=ev=>{if(!drag)return;const dpr=Math.min(devicePixelRatio||1,1.6);if(Math.hypot(ev.clientX-drag.x,ev.clientY-drag.y)>4)dragged=true;countryCommerceCamera.panX=drag.px+(ev.clientX-drag.x)*dpr;countryCommerceCamera.panY=drag.py+(ev.clientY-drag.y)*dpr;countryCommercePaint();};box.onpointerup=()=>{drag=null;};box.ondblclick=()=>{if(o.stage==='ride'){countryCommerceCamera={zoom:countryCommerceCamera.zoom>2?1:2.4,panX:0,panY:0};countryCommercePaint();}};countryCommercePanel();countryCommercePaint();GameArtV2.ready.then(()=>{if(countryCommerceView===view)countryCommercePaint();});countryCommerceSchedule();}
+@@ -2640 +2673 @@
+- const scene=view.querySelector('.country-scene');
++ const navigation=view.querySelector('.country-navigation');
+@@ -2657 +2690 @@
+-   const button=control(id,text,bo,scene,()=>countryCommerceMove(action));
++   const button=control(id,text,bo,navigation,()=>countryCommerceMove(action));
+@@ -2677 +2710 @@
+- control('door',gmNative('На улицу','Go outside'),GameDoorLabels.outside.bo,scene,()=>countryCommerceMove('leave'));
++ control('door',gmNative('На улицу','Go outside'),GameDoorLabels.outside.bo,navigation,()=>countryCommerceMove('leave'));
+@@ -2680 +2713 @@
+- control('basket',gmNative('Корзина','Basket'),'ཉོ་ཆའི་སླེ་པོ།',scene,()=>focus('basket'));
++ control('basket',gmNative('Корзина','Basket'),'ཉོ་ཆའི་སླེ་པོ།',navigation,()=>focus('basket'));
+@@ -2811 +2844 @@
+-function countryCommercePanel(){const t=countryCommerceTrip(),o=GameCountryCommerce.active(t),view=countryCommerceView;if(!o||!view)return;const panel=view.querySelector('.country-controls'),p=GameCountryCommerce.entry(t);let body='';const say=(ru,en)=>`<p>${gmNative(ru,en)}</p>`,button=(action,text,value='')=>`<button data-country-action="${action}" data-country-value="${abEscape(value)}">${text}</button>`,bo=text=>`<span class=bo lang=bo>${abEscape(text)}</span>`;
++function countryCommercePanel(){const t=countryCommerceTrip(),o=GameCountryCommerce.active(t),view=countryCommerceView;if(!o||!view)return;const panel=view.querySelector('.country-actions-body'),p=GameCountryCommerce.entry(t);let body='';const say=(ru,en)=>`<p>${gmNative(ru,en)}</p>`,button=(action,text,value='')=>`<button data-country-action="${action}" data-country-value="${abEscape(value)}">${text}</button>`,bo=text=>`<span class=bo lang=bo>${abEscape(text)}</span>`;
+@@ -3033 +3066 @@
+-   GameRestroomCopy.localize(view);const cv=view.querySelector('canvas');cv.width=1000;cv.height=660;GameArtV2.background(cv.getContext('2d'),'bathroom-background',1000,660);view.querySelector('.restroom-return-object').onclick=()=>restroomUseDoor('corridor');return;
++   splitWalkView(view,'.restroom-inside-art,.restroom-return-object');GameRestroomCopy.localize(view);const cv=view.querySelector('canvas');cv.width=1000;cv.height=660;GameArtV2.background(cv.getContext('2d'),'bathroom-background',1000,660);view.querySelector('.restroom-return-object').onclick=()=>restroomUseDoor('corridor');return;
+@@ -3036,0 +3070 @@
++  splitWalkView(view,'.restroom-first-person,.restroom-door-objects');
+@@ -3280 +3314 @@
+-function openDiningCity(o){worldPanel={kind:'dining',scene:o.context.place};GameWorld.set({...gameContext(),scene:o.context.place,type:'location',target:null},effectMap());$('#scene-top').hidden=false;showSceneName(o.context.place);$('#scene-story').hidden=true;$('#world-guide').textContent='Меню лежит на столе. Официант рядом.';renderFrame();renderDiningCity();}
++function openDiningCity(o){worldPanel={kind:'dining',scene:o.context.place};GameWorld.set({...gameContext(),scene:o.context.place,type:'location',target:null},effectMap());$('#scene-top').hidden=false;showSceneName(o.context.place);$('#scene-story').hidden=true;setWorldGuide('Меню лежит на столе. Официант рядом.');renderFrame();renderDiningCity();}
+--- a/characters-preview.html
++++ b/characters-preview.html
+@@ -7,4 +7,4 @@
+-<link rel="stylesheet" href="assets/regional-gallery.css?v=1.0.8.3">
+-<script src="assets/game-assets.js?v=1.0.8.3" defer></script>
+-<script src="assets/regional-gallery-data.js?v=1.0.8.3" defer></script>
+-<script src="assets/regional-gallery.js?v=1.0.8.3" defer></script>
++<link rel="stylesheet" href="assets/regional-gallery.css?v=1.0.8.4">
++<script src="assets/game-assets.js?v=1.0.8.4" defer></script>
++<script src="assets/regional-gallery-data.js?v=1.0.8.4" defer></script>
++<script src="assets/regional-gallery.js?v=1.0.8.4" defer></script>
+--- a/index.html
++++ b/index.html
+@@ -87,35 +87,35 @@
+-<link rel="stylesheet" href="assets/styles.css?v=1.0.8.3">
+-<link rel="stylesheet" href="assets/book-style.css?v=1.0.8.3">
+-<link rel="stylesheet" href="assets/country-layout.css?v=1.0.8.3">
+-<link rel="stylesheet" href="assets/journey-layout.css?v=1.0.8.3">
+-<script src="assets/game-assets.js?v=1.0.8.3"></script>
+-<script src="assets/js/game-00.js?v=1.0.8.3"></script>
+-<script src="assets/js/game-01.js?v=1.0.8.3"></script>
+-<script src="assets/js/game-02.js?v=1.0.8.3"></script>
+-<script src="assets/js/game-03.js?v=1.0.8.3"></script>
+-<script src="assets/js/game-04.js?v=1.0.8.3"></script>
+-<script src="assets/js/game-05.js?v=1.0.8.3"></script>
+-<script src="assets/js/game-06.js?v=1.0.8.3"></script>
+-<script src="assets/js/game-07.js?v=1.0.8.3"></script>
+-<script src="assets/js/game-08.js?v=1.0.8.3"></script>
+-<script src="assets/js/game-09.js?v=1.0.8.3"></script>
+-<script src="assets/js/game-10.js?v=1.0.8.3"></script>
+-<script src="assets/js/game-11.js?v=1.0.8.3"></script>
+-<script src="assets/js/game-12.js?v=1.0.8.3"></script>
+-<script src="assets/js/game-13.js?v=1.0.8.3"></script>
+-<script src="assets/js/game-14.js?v=1.0.8.3"></script>
+-<script src="assets/js/game-15.js?v=1.0.8.3"></script>
+-<script src="assets/js/game-16.js?v=1.0.8.3"></script>
+-<script src="assets/js/game-17.js?v=1.0.8.3"></script>
+-<script src="assets/js/game-18.js?v=1.0.8.3"></script>
+-<script src="assets/js/game-19.js?v=1.0.8.3"></script>
+-<script src="assets/js/game-20.js?v=1.0.8.3"></script>
+-<script src="assets/js/game-21.js?v=1.0.8.3"></script>
+-<script src="assets/js/game-22.js?v=1.0.8.3"></script>
+-<script src="assets/js/game-23.js?v=1.0.8.3"></script>
+-<script src="assets/js/game-24.js?v=1.0.8.3"></script>
+-<script src="assets/js/game-25.js?v=1.0.8.3"></script>
+-<script src="assets/js/game-26.js?v=1.0.8.3"></script>
+-<script src="assets/js/game-27.js?v=1.0.8.3"></script>
+-<script src="assets/js/game-28.js?v=1.0.8.3"></script>
+-<script src="assets/js/game-29.js?v=1.0.8.3"></script>
++<link rel="stylesheet" href="assets/styles.css?v=1.0.8.4">
++<link rel="stylesheet" href="assets/book-style.css?v=1.0.8.4">
++<link rel="stylesheet" href="assets/country-layout.css?v=1.0.8.4">
++<link rel="stylesheet" href="assets/journey-layout.css?v=1.0.8.4">
++<script src="assets/game-assets.js?v=1.0.8.4"></script>
++<script src="assets/js/game-00.js?v=1.0.8.4"></script>
++<script src="assets/js/game-01.js?v=1.0.8.4"></script>
++<script src="assets/js/game-02.js?v=1.0.8.4"></script>
++<script src="assets/js/game-03.js?v=1.0.8.4"></script>
++<script src="assets/js/game-04.js?v=1.0.8.4"></script>
++<script src="assets/js/game-05.js?v=1.0.8.4"></script>
++<script src="assets/js/game-06.js?v=1.0.8.4"></script>
++<script src="assets/js/game-07.js?v=1.0.8.4"></script>
++<script src="assets/js/game-08.js?v=1.0.8.4"></script>
++<script src="assets/js/game-09.js?v=1.0.8.4"></script>
++<script src="assets/js/game-10.js?v=1.0.8.4"></script>
++<script src="assets/js/game-11.js?v=1.0.8.4"></script>
++<script src="assets/js/game-12.js?v=1.0.8.4"></script>
++<script src="assets/js/game-13.js?v=1.0.8.4"></script>
++<script src="assets/js/game-14.js?v=1.0.8.4"></script>
++<script src="assets/js/game-15.js?v=1.0.8.4"></script>
++<script src="assets/js/game-16.js?v=1.0.8.4"></script>
++<script src="assets/js/game-17.js?v=1.0.8.4"></script>
++<script src="assets/js/game-18.js?v=1.0.8.4"></script>
++<script src="assets/js/game-19.js?v=1.0.8.4"></script>
++<script src="assets/js/game-20.js?v=1.0.8.4"></script>
++<script src="assets/js/game-21.js?v=1.0.8.4"></script>
++<script src="assets/js/game-22.js?v=1.0.8.4"></script>
++<script src="assets/js/game-23.js?v=1.0.8.4"></script>
++<script src="assets/js/game-24.js?v=1.0.8.4"></script>
++<script src="assets/js/game-25.js?v=1.0.8.4"></script>
++<script src="assets/js/game-26.js?v=1.0.8.4"></script>
++<script src="assets/js/game-27.js?v=1.0.8.4"></script>
++<script src="assets/js/game-28.js?v=1.0.8.4"></script>
++<script src="assets/js/game-29.js?v=1.0.8.4"></script>
