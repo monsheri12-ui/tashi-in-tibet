@@ -1,0 +1,9 @@
+{
+  "previous_commit": "253fbf40fe6e9cb82e98950cc7c2ac38d6bfec81",
+  "changes": {
+    "index.html": "06f5404203c9632b4adabc8e6ea4c7187208c29a30f034bb631bb37ac147feca",
+    "characters-preview.html": "b634af4c7d3745e2a2f75762913453f7d0a241084e7041a4e6af182028f9f112",
+    "assets/manifest.json": "5dbb0718f416f6b62c1c9d5c339cd4e8e0d2506629d03d4cca063d139e6ab3e7",
+    "assets/js/game-29.js": "3232eb6ce7e4d29111442281d84a63a3e08609688327c332f20ad23bb96008e3"
+  }
+}
