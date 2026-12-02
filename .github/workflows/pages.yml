@@ -3,7 +3,7 @@ name: Publish Tashi to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: [.github/workflows/pages.yml, patches/school-dialogue.patch, patches/cinema-cashier.patch, patches/location-labels.patch, patches/object-labels.patch, patches/purchases.patch, patches/dining-room.patch, patches/venues.patch, patches/release-integrity.patch, patches/release-integrity.json, patches/verified_release.py, patches/shop-practice.patch, patches/shop-practice.json, patches/scene-captions.json, patches/scene-captions.patch, patches/learning-album.patch, patches/learning-album.json, patches/deploy-uploaded-pages.cjs, patches/startup.patch, patches/startup.json, patches/viewport.patch, patches/viewport.json]
+    paths: [.github/workflows/pages.yml, patches/school-dialogue.patch, patches/cinema-cashier.patch, patches/location-labels.patch, patches/object-labels.patch, patches/purchases.patch, patches/dining-room.patch, patches/venues.patch, patches/release-integrity.patch, patches/release-integrity.json, patches/verified_release.py, patches/shop-practice.patch, patches/shop-practice.json, patches/scene-captions.json, patches/scene-captions.patch, patches/learning-album.patch, patches/learning-album.json, patches/deploy-uploaded-pages.cjs, patches/startup.patch, patches/startup.json, patches/viewport.patch, patches/viewport.json, patches/panorama.patch, patches/panorama.json]
   workflow_dispatch:
 
 permissions:
@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.event_name != 'push' || github.event.before != 'a937a7f017a6b3d717dedd9ef3551a487ca1407a'
+    if: github.event_name != 'push' || github.event.before != '0371800ee2330d13046ff219023ab515270982dc'
     runs-on: macos-15
     environment:
       name: github-pages
@@ -745,6 +745,9 @@ jobs:
       - name: Verify the responsive menu and game scene
         run: python3 school-update/patches/verified_release.py --viewport dist
 
+      - name: Verify the full room and answer strip
+        run: python3 school-update/patches/verified_release.py --panorama dist
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
@@ -766,7 +769,7 @@ jobs:
             await publish({ github, context, core });
 
   publish-verified-release:
-    if: github.event_name == 'push' && github.event.before == 'a937a7f017a6b3d717dedd9ef3551a487ca1407a'
+    if: github.event_name == 'push' && github.event.before == '0371800ee2330d13046ff219023ab515270982dc'
     runs-on: ubuntu-24.04
     environment:
       name: github-pages
@@ -778,7 +781,7 @@ jobs:
           persist-credentials: false
           path: release-source
       - name: Apply the update to the verified previous public release
-        run: python3 release-source/patches/verified_release.py --viewport --from-pages dist
+        run: python3 release-source/patches/verified_release.py --panorama --from-pages dist
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         id: upload

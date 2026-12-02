@@ -1,0 +1,447 @@
+--- a/assets/journey-layout.css
++++ b/assets/journey-layout.css
+@@ -324,18 +324 @@
+-@media(orientation:landscape){
+-@container (min-width:735px){
+- #game-app #game-shell[data-reading-task]{--reading-spread:1;display:grid;grid-template-columns:minmax(0,1fr) clamp(325px,34cqw,600px);grid-template-rows:auto minmax(0,1fr) auto;align-items:stretch}
+- #game-app #game-shell[data-reading-task] #day-guidance{grid-column:1;grid-row:1}
+- #game-app #game-shell[data-reading-task] #scene-stage{grid-column:1;grid-row:2;min-width:0;min-height:0;height:auto;aspect-ratio:auto!important}
+- #game-app #game-shell[data-reading-task] .scene-bottom{grid-column:1;grid-row:3}
+- #game-app #game-shell[data-reading-task] #dialogue-dock{grid-column:2;grid-row:1/4;min-width:0;border-top:0;border-inline-start:3px double #b08a5e}
+- #game-app #game-shell[data-reading-task] #challenge{padding:10px clamp(12px,1.2vw,22px)}
+- #game-app #game-shell[data-reading-task] #study-tools{padding:0 clamp(12px,1.2vw,22px)}
+- #game-app #game-shell[data-reading-task] #challenge .options{grid-template-columns:minmax(0,1fr);gap:5px}
+- #game-app #game-shell[data-reading-task] #dialogue-dock .clock-workspace{grid-template-columns:clamp(110px,9vw,150px) minmax(0,1fr);grid-template-areas:"dial copy" "answers answers";align-items:center;gap:8px}
+- #game-app #game-shell[data-reading-task] #dialogue-dock .clock-question{padding:4px}
+- #game-app #game-shell[data-reading-task] #challenge .option[lang=bo]{font-size:clamp(22px,1.7vw,27px)!important;line-height:1.82!important;min-height:46px;padding-block:3px}
+- #game-app #game-shell[data-reading-task] #challenge .inline-task-actions{display:flex;flex-wrap:wrap;gap:4px 8px}
+- #game-app #game-shell[data-reading-task] #challenge .inline-task-actions .primary{order:-1}
+- #game-app #game-shell[data-reading-task] #dialogue-dock .dialogue-bar{padding:7px 12px}
+-}
+-}
++
+@@ -343 +326 @@
+-#hud-calendar-toggle,#scene-clock-inset{display:none}
++#hud-calendar-toggle{display:none}
+@@ -355,16 +338 @@
+-@media(max-width:450px) and (max-height:720px) and (orientation:portrait){
+- #game-app #game-shell[data-reading-task=clock]{display:grid;grid-template-columns:minmax(0,1fr) 106px;grid-template-rows:auto clamp(102px,21dvh,146px) auto minmax(0,1fr)}
+- #game-app #game-shell[data-reading-task=clock] #day-guidance{grid-area:1/1/2/3}
+- #game-app #game-shell[data-reading-task=clock] #scene-stage{grid-area:2/1/3/2;width:100%;height:auto;aspect-ratio:auto!important;min-height:0}
+- #game-app #game-shell[data-reading-task=clock] #scene-clock-inset{grid-area:2/2/3/3;display:grid;place-items:center;background:#eadbc1;border-inline-start:1px solid #ab8659}
+- #game-app #scene-clock-inset .clock-question{display:block;width:100%;padding:2px;margin:0;border:0;background:transparent}
+- #game-app #scene-clock-inset .alarm-detail{display:block;width:100%;max-width:103px;height:auto;aspect-ratio:1}
+- #game-app #game-shell[data-reading-task=clock] .scene-bottom{grid-area:3/1/4/3}
+- #game-app #game-shell[data-reading-task=clock] #dialogue-dock{grid-area:4/1/5/3}
+- #game-app #game-shell[data-reading-task=clock] #dialogue-dock .clock-workspace{display:flex;flex-direction:column;align-items:stretch;gap:3px;margin-top:0}
+- #game-app #game-shell[data-reading-task=clock] #dialogue-dock .clock-copy{order:2}
+- #game-app #game-shell[data-reading-task=clock] #dialogue-dock .clock-options{margin-top:2px}
+- #game-app #game-shell[data-reading-task] #challenge .option[lang=bo]{font-size:22px!important;line-height:1.74!important;padding-block:3px;min-height:44px}
+- #game-app #game-shell[data-reading-task] #challenge .hero-thought p:not(.bo){font-size:16px!important;margin:0}
+- #game-app #game-shell[data-reading-task] .scene-bottom{padding:4px 9px;font-size:15px}
+-}
++
+@@ -396,20 +364,2 @@
+-@media(max-width:450px) and (max-height:720px) and (orientation:portrait){
+- #game-app #game-shell[data-reading-task=clock]{--inset-clock:1}
+-}
+-@media(orientation:landscape) and (max-height:480px){
+- @container (min-width:735px){
+-  #game-app #game-shell[data-reading-task]{grid-template-columns:minmax(0,1fr) minmax(372px,54%)}
+-  #game-app #game-shell[data-reading-task=clock]{--inset-clock:1;grid-template-columns:108px minmax(0,1fr) minmax(372px,54%)}
+-  #game-app #game-shell[data-reading-task=clock] #day-guidance{grid-column:1/3;grid-row:1}
+-  #game-app #game-shell[data-reading-task=clock] #scene-stage{grid-column:1/3;grid-row:2}
+-  #game-app #game-shell[data-reading-task=clock] .scene-bottom{grid-column:2;grid-row:3;align-content:center;height:100%}
+-  #game-app #game-shell[data-reading-task=clock] #scene-clock-inset{display:grid;grid-column:1;grid-row:3;place-items:center;background:#eadbc1}
+-  #game-app #game-shell[data-reading-task=clock] #scene-clock-inset .clock-question{padding:2px;margin:0;background:transparent}
+-  #game-app #game-shell[data-reading-task=clock] #scene-clock-inset .alarm-detail{display:block;width:100px;height:100px}
+-  #game-app #game-shell[data-reading-task=clock] #dialogue-dock{grid-column:3}
+-  #game-app #game-shell[data-reading-task=clock] #dialogue-dock .clock-workspace{display:flex;flex-direction:column;align-items:stretch;margin:0;gap:3px}
+-  #game-app #game-shell[data-reading-task=clock] .clock-copy{order:2}
+-  #game-app #game-shell[data-reading-task] #challenge .option[lang=bo]{font-size:22px!important;line-height:1.75!important;min-height:44px;padding-block:2px}
+-  #game-app #game-shell[data-reading-task] #challenge .inline-task-actions{margin-top:4px}
+- }
+-}
++
++
+@@ -442,0 +393,117 @@
++/* A full-width room above a permanently available answer strip. */
++html:has(body.in-game),body.in-game{overscroll-behavior:contain}
++#game-app #game-shell[data-reading-task]{display:flex;flex-direction:column}
++#game-app #game-shell[data-reading-task] #scene-stage{width:100%;min-width:0;min-height:0}
++#game-app #scene-viewport:not(.is-zoomed) #world-mat[data-extended-room] #world-backdrop{opacity:1}
++#game-app #game-shell[data-reading-task] #dialogue-dock{width:100%;padding:0;border:0;border-top:3px double #a47b53}
++#game-app #game-shell[data-reading-task] .dialogue-bar{display:flex;align-items:center;flex-wrap:nowrap;gap:6px 12px;min-width:0;min-height:44px;padding:1px clamp(10px,2vw,28px);background:#ecd7b5}
++#game-app #game-shell[data-reading-task] #panel-objective:not([hidden]){flex:1 1 0;min-width:0}
++#game-app #game-shell[data-reading-task] .dialogue-bar .scene-tools{position:static;inset:auto;display:flex;align-items:center;flex:none;margin-inline-start:auto;gap:4px}
++#game-app #game-shell[data-reading-task] .dialogue-bar :is(#scene-zoom,#reading-help-toggle){display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;height:auto;max-width:none;width:auto;padding:3px 8px;border:0;border-radius:4px;background:transparent;box-shadow:none;color:#61432e;font:600 14px/1.25 system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
++#game-app #game-shell[data-reading-task] #reading-help-toggle[aria-expanded=true]{background:#dcc49e}
++#game-app #game-shell[data-reading-task] #reading-dial:empty{display:none}
++#game-app #game-shell[data-reading-task] #dialogue-scroll{overscroll-behavior:contain}
++#game-app #game-shell[data-reading-task] #challenge{min-width:0;width:100%;max-width:none;padding:7px clamp(10px,1.4vw,24px)}
++#game-app #game-shell[data-reading-task] #challenge .inline-task-actions{display:flex;align-items:center;gap:6px;margin:0}
++#game-app #game-shell[data-reading-task] #challenge .inline-task-actions>div{display:contents}
++#game-app #game-shell[data-reading-task] #challenge .inline-task-actions :is(#check,#next){order:-2;min-width:0;min-height:44px;max-width:100%;margin:0;padding:6px 14px;font-size:17px}
++#game-app #game-shell[data-reading-task]:not([data-reading-help]) #challenge :is(#skip-task,#retry,.clock-guide){display:none}
++#game-app #game-shell[data-reading-task] #reading-support[hidden]{display:none}
++#game-app #game-shell[data-reading-task] #reading-support{padding:5px clamp(10px,1.4vw,24px) 12px;border-top:1px solid #d8bd96;background:#f6e7cc;color:#473524}
++#game-app #game-shell[data-reading-task] #reading-support #study-tools{margin:0;padding:0}
++#game-app #game-shell[data-reading-task] #reading-support .scene-bottom{min-height:0;height:auto;padding:4px 0;color:#523b2b;background:transparent;border:0}
++#game-app #game-shell[data-reading-task] #reading-support .scene-story{padding-inline:0}
++#game-app #game-shell[data-reading-task] #challenge .options>.option{min-height:44px;height:auto;margin:0;border:1px solid #b99b70;white-space:normal}
++#game-app #game-shell[data-reading-task] #challenge .option[lang=bo]{font-size:clamp(22px,1.7vw,27px)!important;line-height:1.72!important;padding-block:4px}
++#game-app #game-shell[data-reading-task] #challenge .clock-question{align-self:center;position:static;min-width:0;max-width:100%;width:100%;margin:0;padding:2px;border:0;background:transparent}
++#game-app #game-shell[data-reading-task] #challenge .clock-question .alarm-detail{width:100%;max-height:108px;max-width:108px}
++#game-app #game-shell[data-reading-task] #challenge .clock-copy{min-width:0}
++#game-app #game-shell[data-reading-task] #challenge .clock-copy .hero-thought{margin:0;padding:0}
++#game-app #game-shell[data-reading-task] #challenge .clock-copy .hero-thought p:not(.bo){font:17px/1.35 var(--book-serif)!important;margin:0}
++#game-app #game-shell[data-reading-task=clock]{--dial-in-bar:1}
++#game-app #game-shell[data-reading-task] #reading-dial .clock-question{display:block;width:100%;max-width:100%;min-width:0;padding:0;margin:0;border:0;background:transparent}
++#game-app #game-shell[data-reading-task] #reading-dial .alarm-detail{display:block;width:100%;height:auto;aspect-ratio:1}
++@container (min-width:680px){
++ #game-app #game-shell[data-reading-task]{--strip-beside:1}
++ #game-app #game-shell[data-reading-task] #dialogue-dock{display:grid;grid-template-columns:clamp(180px,23cqw,330px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:start;background:#ecd7b5}
++ #game-app #game-shell[data-reading-task] .dialogue-bar{grid-area:1/1;align-self:center;display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;gap:1px 4px;padding:4px 6px;border:0;height:max-content;max-width:100%}
++ #game-app #game-shell[data-reading-task] #dialogue-context{display:none}
++ #game-app #game-shell[data-reading-task] #panel-objective{grid-column:1/-1;justify-self:center;font:600 17px/1.38 var(--book-serif)}
++ #game-app #game-shell[data-reading-task=clock] .dialogue-bar{grid-template-columns:clamp(50px,5.8cqw,84px) auto auto}
++ #game-app #game-shell[data-reading-task=clock] #reading-dial{grid-column:1;grid-row:1/3;align-self:center}
++ #game-app #game-shell[data-reading-task=clock] #panel-objective{grid-area:1/2/2/4;align-self:end}
++ #game-app #game-shell[data-reading-task] .dialogue-bar .scene-tools{margin:0;justify-self:end}
++ #game-app #game-shell[data-reading-task] #reading-help-toggle{justify-self:start}
++ #game-app #game-shell[data-reading-task] #dialogue-scroll{grid-area:1/2;width:100%;height:100%;min-height:0;border-inline-start:1px solid #c6a77b}
++ #game-app #game-shell[data-reading-task] #dialogue-actions:empty{display:none}
++ #game-app #game-shell[data-reading-task] #challenge{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:5px clamp(6px,1cqw,15px)}
++ #game-app #game-shell[data-reading-task] #challenge>:not(.inline-task-actions,.clock-workspace,.options,.task-instruction){grid-column:1/-1}
++ #game-app #game-shell[data-reading-task] #challenge .clock-workspace{grid-column:1;display:flex;flex-direction:column;align-items:stretch;gap:3px;margin:0}
++ #game-app #game-shell[data-reading-task]:not([data-reading-help]) #challenge .clock-copy{display:none}
++ #game-app #game-shell[data-reading-task] #challenge .clock-copy{order:2}
++ #game-app #game-shell[data-reading-task] #challenge .clock-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 7px;margin:0}
++ #game-app #game-shell[data-reading-task] #challenge .inline-task-actions{grid-column:2;justify-content:center;flex-direction:column}
++ #game-app #game-shell[data-reading-task=wake] #challenge>.options{grid-column:1;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0}
++ #game-app #game-shell[data-reading-task=wake] #challenge>.hero-thought{margin:0;padding:0}
++ #game-app #game-shell[data-reading-task=wake] #challenge>.hero-thought p{margin:0}
++ #game-app #game-shell[data-reading-task] #challenge #feedback{grid-column:1/-1}
++}
++@container (min-width:680px) and (max-width:950px){
++ #game-app #game-shell[data-reading-task] #dialogue-dock{grid-template-columns:171px minmax(0,1fr)}
++ #game-app #game-shell[data-reading-task=clock] .dialogue-bar{grid-template-columns:52px minmax(0,1fr);gap:0}
++ #game-app #game-shell[data-reading-task=clock] #reading-dial{grid-area:1/1}
++ #game-app #game-shell[data-reading-task=clock] #panel-objective{grid-area:1/2;align-self:center}
++ #game-app #game-shell[data-reading-task] .dialogue-bar :is(#scene-zoom,#reading-help-toggle){padding-inline:3px}
++ #game-app #game-shell[data-reading-task] #challenge .inline-task-actions :is(#check,#next){padding-inline:7px;font-size:15px}
++}
++@container (max-width:679px){
++ #game-app #game-shell[data-reading-task=clock]{--dial-in-bar:1}
++ #game-app #game-shell[data-reading-task] .dialogue-bar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:0 5px;padding:3px 8px}
++ #game-app #game-shell[data-reading-task] #dialogue-context{display:none}
++ #game-app #game-shell[data-reading-task] #panel-objective{grid-column:1;grid-row:1}
++ #game-app #game-shell[data-reading-task=clock] .dialogue-bar{grid-template-columns:clamp(82px,24cqw,105px) minmax(0,1fr) auto;grid-template-rows:auto auto}
++ #game-app #game-shell[data-reading-task=clock] #reading-dial{grid-area:1/1/3/2}
++ #game-app #game-shell[data-reading-task=clock] #panel-objective{grid-area:1/2/2/4;align-self:end;font:600 17px/1.45 var(--book-serif)}
++ #game-app #game-shell[data-reading-task=clock] .scene-tools{grid-area:2/2/3/3;justify-self:start;margin:0}
++ #game-app #game-shell[data-reading-task=clock] #reading-help-toggle{grid-area:2/3/3/4}
++ #game-app #game-shell[data-reading-task] #reading-dial .clock-question{display:block;width:100%;min-width:0;padding:0;margin:0;border:0;background:transparent}
++ #game-app #game-shell[data-reading-task] #reading-dial .alarm-detail{display:block;width:100%;height:auto;aspect-ratio:1}
++ #game-app #game-shell[data-reading-task] #challenge .clock-workspace{display:flex;flex-direction:column;align-items:stretch;margin:0;gap:3px}
++ #game-app #game-shell[data-reading-task] #challenge .clock-copy{order:2}
++ #game-app #game-shell[data-reading-task]:not([data-reading-help]) #challenge .clock-copy{display:none}
++ #game-app #game-shell[data-reading-task] #challenge .options{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin:0}
++ #game-app #game-shell[data-reading-task] #challenge .inline-task-actions{margin:5px 0 0;flex-direction:row;flex-wrap:wrap}
++}
++@media(min-width:680px){
++ #game-app:has([data-reading-task]) .game-hud{padding-block:4px}
++ #game-app:has([data-reading-task]) #week .calendar-weekday .weekday-bo,#game-app:has([data-reading-task]) #hud-season [lang=bo]{font-size:23px;line-height:1.65}
++ #game-app:has([data-reading-task]) #hud-season .hud-date-native,#game-app:has([data-reading-task]) #week .calendar-weekday strong{font-size:13px}
++}
++
++@media(min-width:680px) and (orientation:landscape){
++ #game-app:has([data-reading-task]) .game-hud{padding-block:2px;min-height:52px}
++ #game-app:has([data-reading-task]) #week .calendar-weekday.active,#game-app:has([data-reading-task]) #hud-season :is(.hud-season,.hud-date){flex-direction:row;gap:6px;align-items:center}
++ #game-app:has([data-reading-task]) #hud-season{padding-block:0}
++}
++@media(min-width:680px) and (max-width:950px) and (orientation:landscape){
++ #game-app:has([data-reading-task]) .game-hud .brand strong{display:none}
++ #game-app:has([data-reading-task]) .game-hud{gap:5px}
++ #game-app:has([data-reading-task]) #hud-season{column-gap:7px;padding-inline:5px}
++}
++@media(orientation:portrait) and (min-width:680px){
++ #game-app #game-shell[data-reading-task] .dialogue-bar{align-self:start;padding-block:9px}
++}
++@media(orientation:landscape) and (max-height:480px){
++ @container (min-width:680px){
++  #game-app #game-shell[data-reading-task] #dialogue-dock{grid-template-columns:139px minmax(0,1fr)}
++  #game-app #game-shell[data-reading-task] #challenge{gap:4px 6px;padding-inline:5px}
++  #game-app #game-shell[data-reading-task=clock] #challenge .clock-options{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
++  #game-app #game-shell[data-reading-task] #challenge .option[lang=bo]{font-size:21px!important;line-height:1.65!important;padding:3px 4px 3px 8px}
++  #game-app #game-shell[data-reading-task=clock] #challenge .option::before{position:static;display:inline;margin-inline-end:3px}
++  #game-app #game-shell[data-reading-task=clock] .dialogue-bar{grid-template-columns:49px minmax(0,1fr);padding-inline:3px}
++  #game-app #game-shell[data-reading-task=clock] #dialogue-context{display:block;grid-area:1/2;align-self:center;justify-self:start;background:transparent;padding:0;color:#513726;font:600 16px/1.35 var(--book-serif)}
++  #game-app #game-shell[data-reading-task=clock] #panel-objective{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
++  #game-app #game-shell[data-reading-task=clock] .scene-tools{justify-self:start}
++  #game-app #game-shell[data-reading-task] .dialogue-bar #scene-zoom{white-space:normal;font-size:13px}
++ }
++}
+--- a/assets/js/game-00.js
++++ b/assets/js/game-00.js
+@@ -7703 +7703,48 @@
+- function extendBackground(g,key,{left,top,right,bottom,w,h}){if(!loaded(key))return false;const im=images[key],iw=im.naturalWidth,ih=im.naturalHeight;g.save();g.imageSmoothingEnabled=true;g.drawImage(im,0,0,iw,ih,0,0,w,h);if(left<0)g.drawImage(im,0,0,2,ih,left,0,-left,h);if(right>w)g.drawImage(im,iw-2,0,2,ih,w,0,right-w,h);if(top<0)g.drawImage(im,0,0,iw,2,left,top,right-left,-top);if(bottom>h)g.drawImage(im,0,ih-2,iw,2,left,h,right-left,bottom-h);g.restore();return true;}
++ // The home illustration is the empty room. Extend its painted plaster,
++ // border and floor without copying characters or interactive furniture.
++ let homePanorama=null;
++ function homeWings(g,image,left,right,w,h){
++  if(!homePanorama){
++   const canvas=document.createElement('canvas'),width=Math.min(920,image.naturalWidth),height=Math.round(width*image.naturalHeight/image.naturalWidth);
++   canvas.width=width*3;canvas.height=height;
++   const brush=canvas.getContext('2d');
++   brush.drawImage(image,width,0,width,height);
++   for(const offset of [width,width*3]){
++    brush.save();brush.translate(offset,0);brush.scale(-1,1);brush.drawImage(image,0,0,width,height);brush.restore();
++   }
++   // Sample the floor in coordinates parallel to its planks. Their spacing
++   // increases towards the viewer, while all seams share the same vanishing point.
++   const floor=Math.round(height*.522),floorRows=height-floor;
++   const source=brush.getImageData(width,floor,width,floorRows).data;
++   const wings=brush.getImageData(0,floor,canvas.width,floorRows);
++   const tile=width*.205;
++   for(let row=0;row<floorRows;row++){
++    const spread=1+row/(height*.79);
++    for(const side of [-1,1]){
++     const start=width*(side<0?.18:.615),edge=side<0?0:width-1,edgeAt=4*(row*width+edge);
++     for(let distance=1;distance<=width;distance++){
++      const x=edge+side*distance,back=width/2+(x-width/2)/spread;
++      const phase=((back-start)%(2*tile)+2*tile)%(2*tile);
++      const sample=Math.max(0,Math.min(width-1,width/2+(start+Math.min(phase,2*tile-phase)-width/2)*spread));
++      const sx=Math.min(width-2,Math.floor(sample)),mix=sample-sx;
++      const from=4*(row*width+sx),to=4*(row*canvas.width+width+x),blend=Math.min(1,distance/10);
++      for(let channel=0;channel<3;channel++){
++       const colour=source[from+channel]*(1-mix)+source[from+4+channel]*mix;
++       wings.data[to+channel]=source[edgeAt+channel]*(1-blend)+colour*blend;
++      }
++     }
++    }
++   }
++   brush.putImageData(wings,0,floor);homePanorama=canvas;
++  }
++  const width=homePanorama.width/3,height=homePanorama.height;
++  if(left<0){
++   const span=Math.min(width,-left/w*width);
++   g.drawImage(homePanorama,width-span,0,span,height,left,0,-left,h);
++  }
++  if(right>w){
++   const span=Math.min(width,(right-w)/w*width);
++   g.drawImage(homePanorama,width*2,0,span,height,w,0,right-w,h);
++  }
++ }
++ function extendBackground(g,key,{left,top,right,bottom,w,h}){if(!loaded(key))return false;const im=images[key],iw=im.naturalWidth,ih=im.naturalHeight;g.save();g.imageSmoothingEnabled=true;g.drawImage(im,0,0,iw,ih,0,0,w,h);if(key==='home-background'&&(left<0||right>w))homeWings(g,im,left,right,w,h);else{if(left<0)g.drawImage(im,0,0,2,ih,left,0,-left,h);if(right>w)g.drawImage(im,iw-2,0,2,ih,w,0,right-w,h);}if(top<0)g.drawImage(im,0,0,iw,2,left,top,right-left,-top);if(bottom>h)g.drawImage(im,0,ih-2,iw,2,left,h,right-left,bottom-h);g.restore();return true;}
+--- a/assets/js/game-16.js
++++ b/assets/js/game-16.js
+@@ -9,2 +9,38 @@
+- const clockInset=document.createElement('aside');clockInset.id='scene-clock-inset';stage.after(clockInset);
+- let clockOwner=null,clockFace=null,clockCopy=null,manualCamera=false;
++ const toolbar=dock.querySelector('.dialogue-bar'),sceneTools=stage.querySelector('.scene-tools');
++ const guideRow=$('world-guide').parentElement,studyTools=$('study-tools'),story=$('scene-story');
++ const toolAnchor=document.createComment('scene controls');sceneTools.before(toolAnchor);
++ const extraPanel=document.createElement('div');extraPanel.id='reading-support';extraPanel.hidden=true;
++ const help=document.createElement('button');help.type='button';help.id='reading-help-toggle';
++ help.setAttribute('aria-controls','reading-support');help.setAttribute('aria-expanded','false');
++ const instrument=document.createElement('div');instrument.id='reading-dial';
++ let clockOwner=null,clockFace=null,manualCamera=false,readingSizeKey='',closedReserve=0;
++ function setReadingHelp(open){
++  help.setAttribute('aria-expanded',String(open));shell.toggleAttribute('data-reading-help',open);extraPanel.hidden=!open;
++ }
++ help.onclick=()=>{
++  const open=extraPanel.hidden;setReadingHelp(open);
++  requestAnimationFrame(()=>{
++   if(open){
++    const first=scroll.querySelector('.clock-guide')||scroll.querySelector('#retry')||extraPanel;
++    scroll.scrollTop+=first.getBoundingClientRect().top-scroll.getBoundingClientRect().top-5;
++   }
++   else scroll.scrollTop=0;
++  });
++ };
++ function updateReadingDock(mode,changed){
++  if(mode){
++   if(shell.dataset.readingTask!==mode)manualCamera=false;
++   shell.dataset.readingTask=mode;
++   if(extraPanel.parentElement!==scroll){
++    scroll.append(extraPanel);extraPanel.append(studyTools,story,guideRow);
++    toolbar.prepend(instrument);toolbar.append(sceneTools,help);
++   }
++   if(changed)setReadingHelp(false);
++   const en=GameLocale.language==='en';
++   help.textContent=en?'Help':'Подсказки';help.setAttribute('aria-label',en?'Hints and actions':'Подсказки и действия');
++  }else if(shell.hasAttribute('data-reading-task')){
++   delete shell.dataset.readingTask;setReadingHelp(false);
++   stage.after(guideRow);toolAnchor.after(sceneTools);$('challenge').before(story,studyTools);
++   instrument.replaceChildren();instrument.remove();extraPanel.remove();help.remove();clockOwner=null;clockFace=null;
++  }
++ }
+@@ -14 +50 @@
+-   clockInset.replaceChildren();clockOwner=workspace;clockFace=workspace?.querySelector('.clock-question');clockCopy=workspace?.querySelector('.clock-copy');
++   instrument.replaceChildren();clockOwner=workspace;clockFace=workspace?.querySelector('.clock-question');
+@@ -17,11 +53,2 @@
+-  const compact=layout.getPropertyValue('--inset-clock').trim()==='1',copy=clockCopy,guide=copy?.querySelector('.clock-guide'),thought=copy?.querySelector('.hero-thought');
+-  if(compact){
+-   const buttons=scroll.querySelector('#challenge .inline-task-actions');
+-   if(copy&&buttons&&buttons.nextElementSibling!==copy)buttons.after(copy);
+-   if(clockFace.parentElement!==clockInset)clockInset.append(clockFace);
+-   if(guide&&thought&&thought.parentElement!==guide)guide.querySelector('summary').after(thought);
+-  }else{
+-   if(clockFace.parentElement!==workspace)workspace.prepend(clockFace);
+-   if(copy&&copy.parentElement!==workspace)workspace.querySelector('.clock-options').before(copy);
+-   if(guide&&thought&&thought.parentElement!==copy)guide.before(thought);
+-  }
++  const host=layout.getPropertyValue('--dial-in-bar').trim()==='1'?instrument:workspace;
++  if(clockFace.parentElement!==host)host.prepend(clockFace);
+@@ -30 +57 @@
+- stage.after($('world-guide').parentElement);
++ stage.after(guideRow);
+@@ -63,6 +90,15 @@
+-   // The exercise scrolls independently. Always leave space for the illustration.
+-   const controlHeight=dock.querySelector('.dialogue-bar').offsetHeight+scroll.scrollHeight;
+-   const primary=previous.wake&&available<570&&mobileQuery.matches?scroll.querySelector('#check'):null;
+-   const sceneMinimum=primary?Math.min(viewport.clientWidth/ratio,clamp(available*.18,88,120)):Math.min(viewport.clientWidth/ratio,available*(mobileQuery.matches ? .31 : .47));
+-   const untilCheck=primary?dock.querySelector('.dialogue-bar').offsetHeight+primary.getBoundingClientRect().bottom-scroll.getBoundingClientRect().top+scroll.scrollTop+6:controlHeight;
+-   reserve=Math.min(available-sceneMinimum,Math.max(desiredPanel,untilCheck));
++   // Measure the controls that answer the question. Optional explanations stay
++   // in the dock's own scroll area, so opening help never covers the room.
++   const primary=scroll.querySelector('#check,#next');
++   const choices=scroll.querySelector('.clock-options,.options,.typed-answer');
++   const scrollY=scroll.getBoundingClientRect().top-scroll.scrollTop;
++   const answerBottom=Math.max(choices?.getBoundingClientRect().bottom||0,primary?.getBoundingClientRect().bottom||0);
++   const beside=layout.getPropertyValue('--strip-beside').trim()==='1';
++   const formHeight=Math.max(0,answerBottom-scrollY)+10;
++   const needed=3+(beside?Math.max(toolbar.offsetHeight,formHeight):toolbar.offsetHeight+formHeight);
++   const natural=viewport.clientWidth/ratio;
++   const sceneMinimum=Math.min(natural,Math.max(64,Math.min(available*.17,112)));
++   const key=[previous.key,available,app.clientWidth,layout.getPropertyValue('--dial-in-bar')].join('/');
++   const hasHelp=shell.hasAttribute('data-reading-help')||!!scroll.querySelector('#feedback:not(:empty)');
++   if(!hasHelp||key!==readingSizeKey){closedReserve=needed;readingSizeKey=key;}
++   reserve=Math.min(available-sceneMinimum,closedReserve);
+@@ -71,0 +108,11 @@
++ }
++ const backdrop=$('world-backdrop');
++ let backdropKey='';
++ function extendRoom(vw,vh,width,height,zoomed){
++  const paint=!zoomed&&shell.hasAttribute('data-reading-task')&&width<vw-1;
++  mat.toggleAttribute('data-extended-room',paint);
++  if(!paint){backdropKey='';return}
++  const dpr=Math.min(2,window.devicePixelRatio||1),key=[previous.scene,previous.key,vw,vh,width,height,dpr].join('/');
++  if(key===backdropKey)return;
++  backdropKey=key;backdrop.width=Math.round(vw*dpr);backdrop.height=Math.round(vh*dpr);
++  GameWorld.drawBackdrop(backdrop,{worldWidth:width,worldHeight:height,offsetX:(vw-width)/2,offsetY:(vh-height)/2,dpr});
+@@ -83 +130 @@
+-   const fitted=app.clientWidth>600&&layout.getPropertyValue('--reading-spread').trim()!=='1';
++   const fitted=shell.hasAttribute('data-reading-task')||app.clientWidth>600;
+@@ -86 +133 @@
+-  stage.style.height=layout.display==='grid'?'':sceneHeight(ratio,map);
++  stage.style.height=sceneHeight(ratio,map);
+@@ -100 +146,0 @@
+-   if(layout.getPropertyValue('--inset-clock').trim()==='1')width=Math.max(width,Math.round(vh*ratio*1.5));
+@@ -107,0 +154 @@
++  extendRoom(vw,vh,width,height,zoomed);
+@@ -168,2 +215,2 @@
+-  if(where==='task'||where==='route')dock.scrollIntoView({block:'nearest'});
+-  if(where==='scene')stage.scrollIntoView({block:'start'});
++  // The game fits its viewport. Only its inner task scroller should move.
++  if(where==='task')scroll.scrollTop=0;
+@@ -212 +259 @@
+-    guide.append(label,prompt);copy.append(guide);
++    guide.append(label,prompt);content.append(guide);
+@@ -216,8 +263 @@
+-  const tools=$('study-tools'),story=$('scene-story');
+-  if(reading){
+-   shell.dataset.readingTask=reading;
+-   if(content.nextElementSibling!==tools)content.after(tools);
+-   if(tools.nextElementSibling!==story)tools.after(story);
+-  }else if(shell.hasAttribute('data-reading-task')){
+-   delete shell.dataset.readingTask;content.before(story,tools);
+-  }
++  updateReadingDock(reading,changed);
+@@ -225,0 +266 @@
++  if(reading)scheduleFit();
+--- a/characters-preview.html
++++ b/characters-preview.html
+@@ -7,4 +7,4 @@
+-<link rel="stylesheet" href="assets/regional-gallery.css?v=1.0.8.2">
+-<script src="assets/game-assets.js?v=1.0.8.2" defer></script>
+-<script src="assets/regional-gallery-data.js?v=1.0.8.2" defer></script>
+-<script src="assets/regional-gallery.js?v=1.0.8.2" defer></script>
++<link rel="stylesheet" href="assets/regional-gallery.css?v=1.0.8.3">
++<script src="assets/game-assets.js?v=1.0.8.3" defer></script>
++<script src="assets/regional-gallery-data.js?v=1.0.8.3" defer></script>
++<script src="assets/regional-gallery.js?v=1.0.8.3" defer></script>
+--- a/index.html
++++ b/index.html
+@@ -87,35 +87,35 @@
+-<link rel="stylesheet" href="assets/styles.css?v=1.0.8.2">
+-<link rel="stylesheet" href="assets/book-style.css?v=1.0.8.2">
+-<link rel="stylesheet" href="assets/country-layout.css?v=1.0.8.2">
+-<link rel="stylesheet" href="assets/journey-layout.css?v=1.0.8.2">
+-<script src="assets/game-assets.js?v=1.0.8.2"></script>
+-<script src="assets/js/game-00.js?v=1.0.8.2"></script>
+-<script src="assets/js/game-01.js?v=1.0.8.2"></script>
+-<script src="assets/js/game-02.js?v=1.0.8.2"></script>
+-<script src="assets/js/game-03.js?v=1.0.8.2"></script>
+-<script src="assets/js/game-04.js?v=1.0.8.2"></script>
+-<script src="assets/js/game-05.js?v=1.0.8.2"></script>
+-<script src="assets/js/game-06.js?v=1.0.8.2"></script>
+-<script src="assets/js/game-07.js?v=1.0.8.2"></script>
+-<script src="assets/js/game-08.js?v=1.0.8.2"></script>
+-<script src="assets/js/game-09.js?v=1.0.8.2"></script>
+-<script src="assets/js/game-10.js?v=1.0.8.2"></script>
+-<script src="assets/js/game-11.js?v=1.0.8.2"></script>
+-<script src="assets/js/game-12.js?v=1.0.8.2"></script>
+-<script src="assets/js/game-13.js?v=1.0.8.2"></script>
+-<script src="assets/js/game-14.js?v=1.0.8.2"></script>
+-<script src="assets/js/game-15.js?v=1.0.8.2"></script>
+-<script src="assets/js/game-16.js?v=1.0.8.2"></script>
+-<script src="assets/js/game-17.js?v=1.0.8.2"></script>
+-<script src="assets/js/game-18.js?v=1.0.8.2"></script>
+-<script src="assets/js/game-19.js?v=1.0.8.2"></script>
+-<script src="assets/js/game-20.js?v=1.0.8.2"></script>
+-<script src="assets/js/game-21.js?v=1.0.8.2"></script>
+-<script src="assets/js/game-22.js?v=1.0.8.2"></script>
+-<script src="assets/js/game-23.js?v=1.0.8.2"></script>
+-<script src="assets/js/game-24.js?v=1.0.8.2"></script>
+-<script src="assets/js/game-25.js?v=1.0.8.2"></script>
+-<script src="assets/js/game-26.js?v=1.0.8.2"></script>
+-<script src="assets/js/game-27.js?v=1.0.8.2"></script>
+-<script src="assets/js/game-28.js?v=1.0.8.2"></script>
+-<script src="assets/js/game-29.js?v=1.0.8.2"></script>
++<link rel="stylesheet" href="assets/styles.css?v=1.0.8.3">
++<link rel="stylesheet" href="assets/book-style.css?v=1.0.8.3">
++<link rel="stylesheet" href="assets/country-layout.css?v=1.0.8.3">
++<link rel="stylesheet" href="assets/journey-layout.css?v=1.0.8.3">
++<script src="assets/game-assets.js?v=1.0.8.3"></script>
++<script src="assets/js/game-00.js?v=1.0.8.3"></script>
++<script src="assets/js/game-01.js?v=1.0.8.3"></script>
++<script src="assets/js/game-02.js?v=1.0.8.3"></script>
++<script src="assets/js/game-03.js?v=1.0.8.3"></script>
++<script src="assets/js/game-04.js?v=1.0.8.3"></script>
++<script src="assets/js/game-05.js?v=1.0.8.3"></script>
++<script src="assets/js/game-06.js?v=1.0.8.3"></script>
++<script src="assets/js/game-07.js?v=1.0.8.3"></script>
++<script src="assets/js/game-08.js?v=1.0.8.3"></script>
++<script src="assets/js/game-09.js?v=1.0.8.3"></script>
++<script src="assets/js/game-10.js?v=1.0.8.3"></script>
++<script src="assets/js/game-11.js?v=1.0.8.3"></script>
++<script src="assets/js/game-12.js?v=1.0.8.3"></script>
++<script src="assets/js/game-13.js?v=1.0.8.3"></script>
++<script src="assets/js/game-14.js?v=1.0.8.3"></script>
++<script src="assets/js/game-15.js?v=1.0.8.3"></script>
++<script src="assets/js/game-16.js?v=1.0.8.3"></script>
++<script src="assets/js/game-17.js?v=1.0.8.3"></script>
++<script src="assets/js/game-18.js?v=1.0.8.3"></script>
++<script src="assets/js/game-19.js?v=1.0.8.3"></script>
++<script src="assets/js/game-20.js?v=1.0.8.3"></script>
++<script src="assets/js/game-21.js?v=1.0.8.3"></script>
++<script src="assets/js/game-22.js?v=1.0.8.3"></script>
++<script src="assets/js/game-23.js?v=1.0.8.3"></script>
++<script src="assets/js/game-24.js?v=1.0.8.3"></script>
++<script src="assets/js/game-25.js?v=1.0.8.3"></script>
++<script src="assets/js/game-26.js?v=1.0.8.3"></script>
++<script src="assets/js/game-27.js?v=1.0.8.3"></script>
++<script src="assets/js/game-28.js?v=1.0.8.3"></script>
++<script src="assets/js/game-29.js?v=1.0.8.3"></script>
