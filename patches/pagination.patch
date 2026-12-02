@@ -1,0 +1,96 @@
+--- a/assets/journey-layout.css
++++ b/assets/journey-layout.css
+@@ -616 +616,3 @@
+-#game-app #game-shell[data-reply-dock] nav.reply-pager button{height:44px;min-height:44px;line-height:1}
++#game-app #game-shell[data-reply-dock] nav.reply-pager button{display:grid;place-items:center;height:44px;min-height:44px;font-size:0;line-height:0}
++#game-app #game-shell[data-reply-dock] nav.reply-pager button::before{content:"";width:10px;height:10px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateX(2px) rotate(135deg)}
++#game-app #game-shell[data-reply-dock] nav.reply-pager button:last-child::before{transform:translateX(-2px) rotate(-45deg)}
+--- a/assets/js/game-16.js
++++ b/assets/js/game-16.js
+@@ -77 +77 @@
+-  nav.className='reply-pager';prev.type=more.type='button';prev.textContent='‹';more.textContent='›';
++  nav.className='reply-pager';prev.type=more.type='button';
+--- a/characters-preview.html
++++ b/characters-preview.html
+@@ -7,4 +7,4 @@
+-<link rel="stylesheet" href="assets/regional-gallery.css?v=1.0.8.6">
+-<script src="assets/game-assets.js?v=1.0.8.6" defer></script>
+-<script src="assets/regional-gallery-data.js?v=1.0.8.6" defer></script>
+-<script src="assets/regional-gallery.js?v=1.0.8.6" defer></script>
++<link rel="stylesheet" href="assets/regional-gallery.css?v=1.0.8.7">
++<script src="assets/game-assets.js?v=1.0.8.7" defer></script>
++<script src="assets/regional-gallery-data.js?v=1.0.8.7" defer></script>
++<script src="assets/regional-gallery.js?v=1.0.8.7" defer></script>
+--- a/index.html
++++ b/index.html
+@@ -84,35 +84,35 @@
+-<link rel="stylesheet" href="assets/styles.css?v=1.0.8.6">
+-<link rel="stylesheet" href="assets/book-style.css?v=1.0.8.6">
+-<link rel="stylesheet" href="assets/country-layout.css?v=1.0.8.6">
+-<link rel="stylesheet" href="assets/journey-layout.css?v=1.0.8.6">
+-<script src="assets/game-assets.js?v=1.0.8.6"></script>
+-<script src="assets/js/game-00.js?v=1.0.8.6"></script>
+-<script src="assets/js/game-01.js?v=1.0.8.6"></script>
+-<script src="assets/js/game-02.js?v=1.0.8.6"></script>
+-<script src="assets/js/game-03.js?v=1.0.8.6"></script>
+-<script src="assets/js/game-04.js?v=1.0.8.6"></script>
+-<script src="assets/js/game-05.js?v=1.0.8.6"></script>
+-<script src="assets/js/game-06.js?v=1.0.8.6"></script>
+-<script src="assets/js/game-07.js?v=1.0.8.6"></script>
+-<script src="assets/js/game-08.js?v=1.0.8.6"></script>
+-<script src="assets/js/game-09.js?v=1.0.8.6"></script>
+-<script src="assets/js/game-10.js?v=1.0.8.6"></script>
+-<script src="assets/js/game-11.js?v=1.0.8.6"></script>
+-<script src="assets/js/game-12.js?v=1.0.8.6"></script>
+-<script src="assets/js/game-13.js?v=1.0.8.6"></script>
+-<script src="assets/js/game-14.js?v=1.0.8.6"></script>
+-<script src="assets/js/game-15.js?v=1.0.8.6"></script>
+-<script src="assets/js/game-16.js?v=1.0.8.6"></script>
+-<script src="assets/js/game-17.js?v=1.0.8.6"></script>
+-<script src="assets/js/game-18.js?v=1.0.8.6"></script>
+-<script src="assets/js/game-19.js?v=1.0.8.6"></script>
+-<script src="assets/js/game-20.js?v=1.0.8.6"></script>
+-<script src="assets/js/game-21.js?v=1.0.8.6"></script>
+-<script src="assets/js/game-22.js?v=1.0.8.6"></script>
+-<script src="assets/js/game-23.js?v=1.0.8.6"></script>
+-<script src="assets/js/game-24.js?v=1.0.8.6"></script>
+-<script src="assets/js/game-25.js?v=1.0.8.6"></script>
+-<script src="assets/js/game-26.js?v=1.0.8.6"></script>
+-<script src="assets/js/game-27.js?v=1.0.8.6"></script>
+-<script src="assets/js/game-28.js?v=1.0.8.6"></script>
+-<script src="assets/js/game-29.js?v=1.0.8.6"></script>
++<link rel="stylesheet" href="assets/styles.css?v=1.0.8.7">
++<link rel="stylesheet" href="assets/book-style.css?v=1.0.8.7">
++<link rel="stylesheet" href="assets/country-layout.css?v=1.0.8.7">
++<link rel="stylesheet" href="assets/journey-layout.css?v=1.0.8.7">
++<script src="assets/game-assets.js?v=1.0.8.7"></script>
++<script src="assets/js/game-00.js?v=1.0.8.7"></script>
++<script src="assets/js/game-01.js?v=1.0.8.7"></script>
++<script src="assets/js/game-02.js?v=1.0.8.7"></script>
++<script src="assets/js/game-03.js?v=1.0.8.7"></script>
++<script src="assets/js/game-04.js?v=1.0.8.7"></script>
++<script src="assets/js/game-05.js?v=1.0.8.7"></script>
++<script src="assets/js/game-06.js?v=1.0.8.7"></script>
++<script src="assets/js/game-07.js?v=1.0.8.7"></script>
++<script src="assets/js/game-08.js?v=1.0.8.7"></script>
++<script src="assets/js/game-09.js?v=1.0.8.7"></script>
++<script src="assets/js/game-10.js?v=1.0.8.7"></script>
++<script src="assets/js/game-11.js?v=1.0.8.7"></script>
++<script src="assets/js/game-12.js?v=1.0.8.7"></script>
++<script src="assets/js/game-13.js?v=1.0.8.7"></script>
++<script src="assets/js/game-14.js?v=1.0.8.7"></script>
++<script src="assets/js/game-15.js?v=1.0.8.7"></script>
++<script src="assets/js/game-16.js?v=1.0.8.7"></script>
++<script src="assets/js/game-17.js?v=1.0.8.7"></script>
++<script src="assets/js/game-18.js?v=1.0.8.7"></script>
++<script src="assets/js/game-19.js?v=1.0.8.7"></script>
++<script src="assets/js/game-20.js?v=1.0.8.7"></script>
++<script src="assets/js/game-21.js?v=1.0.8.7"></script>
++<script src="assets/js/game-22.js?v=1.0.8.7"></script>
++<script src="assets/js/game-23.js?v=1.0.8.7"></script>
++<script src="assets/js/game-24.js?v=1.0.8.7"></script>
++<script src="assets/js/game-25.js?v=1.0.8.7"></script>
++<script src="assets/js/game-26.js?v=1.0.8.7"></script>
++<script src="assets/js/game-27.js?v=1.0.8.7"></script>
++<script src="assets/js/game-28.js?v=1.0.8.7"></script>
++<script src="assets/js/game-29.js?v=1.0.8.7"></script>

@@ -74,28 +74,31 @@ if __name__ == "__main__":
     parser.add_argument("--playfield", action="store_true")
     parser.add_argument("--branches", action="store_true")
     parser.add_argument("--evening", action="store_true")
+    parser.add_argument("--pagination", action="store_true")
     args = parser.parse_args()
     info = json.loads(META.read_bytes())
     patch = PATCH
     stages = []
-    if args.shop_practice or args.scene_captions or args.learning_album or args.startup or args.viewport or args.panorama or args.playfield or args.branches or args.evening:
+    if args.shop_practice or args.scene_captions or args.learning_album or args.startup or args.viewport or args.panorama or args.playfield or args.branches or args.evening or args.pagination:
         stages.append("shop-practice")
-    if args.scene_captions or args.learning_album or args.startup or args.viewport or args.panorama or args.playfield or args.branches or args.evening:
+    if args.scene_captions or args.learning_album or args.startup or args.viewport or args.panorama or args.playfield or args.branches or args.evening or args.pagination:
         stages.append("scene-captions")
-    if args.learning_album or args.startup or args.viewport or args.panorama or args.playfield or args.branches or args.evening:
+    if args.learning_album or args.startup or args.viewport or args.panorama or args.playfield or args.branches or args.evening or args.pagination:
         stages.append("learning-album")
-    if args.startup or args.viewport or args.panorama or args.playfield or args.branches or args.evening:
+    if args.startup or args.viewport or args.panorama or args.playfield or args.branches or args.evening or args.pagination:
         stages.append("startup")
-    if args.viewport or args.panorama or args.playfield or args.branches or args.evening:
+    if args.viewport or args.panorama or args.playfield or args.branches or args.evening or args.pagination:
         stages.append("viewport")
-    if args.panorama or args.playfield or args.branches or args.evening:
+    if args.panorama or args.playfield or args.branches or args.evening or args.pagination:
         stages.append("panorama")
-    if args.playfield or args.branches or args.evening:
+    if args.playfield or args.branches or args.evening or args.pagination:
         stages.append("playfield")
-    if args.branches or args.evening:
+    if args.branches or args.evening or args.pagination:
         stages.append("branches")
-    if args.evening:
+    if args.evening or args.pagination:
         stages.append("evening")
+    if args.pagination:
+        stages.append("pagination")
     for stage in stages:
         update = json.loads((FILES / (stage + ".json")).read_bytes())
         info = {"pages": info["pages"], "before": {**info["before"], **info["changes"]}, **update}
