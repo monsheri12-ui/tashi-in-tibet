@@ -1,0 +1,103 @@
+--- a/assets/js/game-08.js
++++ b/assets/js/game-08.js
+@@ -879 +879,5 @@
+- function background(g,id,w,h,t){const key=['street','street-background'].includes(id)?'street':['park','weather'].includes(id)?'park':null;if(!key)return false;const im=crop(key,variant(t));if(!im)return false;g.save();g.imageSmoothingEnabled=true;g.drawImage(im,0,0,w,h);g.restore();return true;}
++ function background(g,id,w,h,t){const key=['street','street-background'].includes(id)?'street':['park','weather'].includes(id)?'park':null;if(!key)return false;const im=crop(key,variant(t));if(!im)return false;
++  // Weather paintings share an atlas. Its dividers extend one or two pixels
++  // into some cells. Keep those unrelated colours out of the panoramic edge.
++  const inset=3;g.save();g.imageSmoothingEnabled=true;
++  g.drawImage(im,inset,inset,im.width-2*inset,im.height-2*inset,0,0,w,h);g.restore();return true;}
+--- a/assets/js/game-09.js
++++ b/assets/js/game-09.js
+@@ -1303 +1303,6 @@
+-     }else diffuse=pigment*limit((tone+24)/(neutral+24),.57,1.22);
++     }else{
++      // The painted ridge supplies terrain texture. Sky, ground and shade
++      // retain the colours of the current place and its weather.
++      const contrast=limit((tone+22)/(neutral+22),.25,1)*.66;
++      diffuse=tone+(pigment-neutral)*contrast;
++     }
+--- a/characters-preview.html
++++ b/characters-preview.html
+@@ -7,4 +7,4 @@
+-<link rel="stylesheet" href="assets/regional-gallery.css?v=1.0.8.9">
+-<script src="assets/game-assets.js?v=1.0.8.9" defer></script>
+-<script src="assets/regional-gallery-data.js?v=1.0.8.9" defer></script>
+-<script src="assets/regional-gallery.js?v=1.0.8.9" defer></script>
++<link rel="stylesheet" href="assets/regional-gallery.css?v=1.0.8.10">
++<script src="assets/game-assets.js?v=1.0.8.10" defer></script>
++<script src="assets/regional-gallery-data.js?v=1.0.8.10" defer></script>
++<script src="assets/regional-gallery.js?v=1.0.8.10" defer></script>
+--- a/index.html
++++ b/index.html
+@@ -84,35 +84,35 @@
+-<link rel="stylesheet" href="assets/styles.css?v=1.0.8.9">
+-<link rel="stylesheet" href="assets/book-style.css?v=1.0.8.9">
+-<link rel="stylesheet" href="assets/country-layout.css?v=1.0.8.9">
+-<link rel="stylesheet" href="assets/journey-layout.css?v=1.0.8.9">
+-<script src="assets/game-assets.js?v=1.0.8.9"></script>
+-<script src="assets/js/game-00.js?v=1.0.8.9"></script>
+-<script src="assets/js/game-01.js?v=1.0.8.9"></script>
+-<script src="assets/js/game-02.js?v=1.0.8.9"></script>
+-<script src="assets/js/game-03.js?v=1.0.8.9"></script>
+-<script src="assets/js/game-04.js?v=1.0.8.9"></script>
+-<script src="assets/js/game-05.js?v=1.0.8.9"></script>
+-<script src="assets/js/game-06.js?v=1.0.8.9"></script>
+-<script src="assets/js/game-07.js?v=1.0.8.9"></script>
+-<script src="assets/js/game-08.js?v=1.0.8.9"></script>
+-<script src="assets/js/game-09.js?v=1.0.8.9"></script>
+-<script src="assets/js/game-10.js?v=1.0.8.9"></script>
+-<script src="assets/js/game-11.js?v=1.0.8.9"></script>
+-<script src="assets/js/game-12.js?v=1.0.8.9"></script>
+-<script src="assets/js/game-13.js?v=1.0.8.9"></script>
+-<script src="assets/js/game-14.js?v=1.0.8.9"></script>
+-<script src="assets/js/game-15.js?v=1.0.8.9"></script>
+-<script src="assets/js/game-16.js?v=1.0.8.9"></script>
+-<script src="assets/js/game-17.js?v=1.0.8.9"></script>
+-<script src="assets/js/game-18.js?v=1.0.8.9"></script>
+-<script src="assets/js/game-19.js?v=1.0.8.9"></script>
+-<script src="assets/js/game-20.js?v=1.0.8.9"></script>
+-<script src="assets/js/game-21.js?v=1.0.8.9"></script>
+-<script src="assets/js/game-22.js?v=1.0.8.9"></script>
+-<script src="assets/js/game-23.js?v=1.0.8.9"></script>
+-<script src="assets/js/game-24.js?v=1.0.8.9"></script>
+-<script src="assets/js/game-25.js?v=1.0.8.9"></script>
+-<script src="assets/js/game-26.js?v=1.0.8.9"></script>
+-<script src="assets/js/game-27.js?v=1.0.8.9"></script>
+-<script src="assets/js/game-28.js?v=1.0.8.9"></script>
+-<script src="assets/js/game-29.js?v=1.0.8.9"></script>
++<link rel="stylesheet" href="assets/styles.css?v=1.0.8.10">
++<link rel="stylesheet" href="assets/book-style.css?v=1.0.8.10">
++<link rel="stylesheet" href="assets/country-layout.css?v=1.0.8.10">
++<link rel="stylesheet" href="assets/journey-layout.css?v=1.0.8.10">
++<script src="assets/game-assets.js?v=1.0.8.10"></script>
++<script src="assets/js/game-00.js?v=1.0.8.10"></script>
++<script src="assets/js/game-01.js?v=1.0.8.10"></script>
++<script src="assets/js/game-02.js?v=1.0.8.10"></script>
++<script src="assets/js/game-03.js?v=1.0.8.10"></script>
++<script src="assets/js/game-04.js?v=1.0.8.10"></script>
++<script src="assets/js/game-05.js?v=1.0.8.10"></script>
++<script src="assets/js/game-06.js?v=1.0.8.10"></script>
++<script src="assets/js/game-07.js?v=1.0.8.10"></script>
++<script src="assets/js/game-08.js?v=1.0.8.10"></script>
++<script src="assets/js/game-09.js?v=1.0.8.10"></script>
++<script src="assets/js/game-10.js?v=1.0.8.10"></script>
++<script src="assets/js/game-11.js?v=1.0.8.10"></script>
++<script src="assets/js/game-12.js?v=1.0.8.10"></script>
++<script src="assets/js/game-13.js?v=1.0.8.10"></script>
++<script src="assets/js/game-14.js?v=1.0.8.10"></script>
++<script src="assets/js/game-15.js?v=1.0.8.10"></script>
++<script src="assets/js/game-16.js?v=1.0.8.10"></script>
++<script src="assets/js/game-17.js?v=1.0.8.10"></script>
++<script src="assets/js/game-18.js?v=1.0.8.10"></script>
++<script src="assets/js/game-19.js?v=1.0.8.10"></script>
++<script src="assets/js/game-20.js?v=1.0.8.10"></script>
++<script src="assets/js/game-21.js?v=1.0.8.10"></script>
++<script src="assets/js/game-22.js?v=1.0.8.10"></script>
++<script src="assets/js/game-23.js?v=1.0.8.10"></script>
++<script src="assets/js/game-24.js?v=1.0.8.10"></script>
++<script src="assets/js/game-25.js?v=1.0.8.10"></script>
++<script src="assets/js/game-26.js?v=1.0.8.10"></script>
++<script src="assets/js/game-27.js?v=1.0.8.10"></script>
++<script src="assets/js/game-28.js?v=1.0.8.10"></script>
++<script src="assets/js/game-29.js?v=1.0.8.10"></script>
