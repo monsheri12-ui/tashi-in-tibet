@@ -1,0 +1,382 @@
+--- a/assets/journey-layout.css
++++ b/assets/journey-layout.css
+@@ -618,0 +619,2 @@
++
++#welcome .welcome-sounds{grid-area:sound;display:flex;align-items:center;flex-wrap:wrap;column-gap:1rem}
+--- a/assets/js/game-02.js
++++ b/assets/js/game-02.js
+@@ -82,0 +83 @@
++   'weather-sound-label':['Звуки погоды','Weather sounds'],
+@@ -127 +128 @@
+-   pause?.();game.hidden=true;welcomeScreen.hidden=false;setMode(initialMode?.()||immersion);welcome();welcomeModes();const catSound=document.querySelector('#cat-sound-toggle');catSound.checked=GameCatSound.enabled;catSound.onchange=()=>GameCatSound.set(catSound.checked);window.scrollTo(0,0);
++   pause?.();game.hidden=true;welcomeScreen.hidden=false;setMode(initialMode?.()||immersion);welcome();welcomeModes();const catSound=document.querySelector('#cat-sound-toggle');catSound.checked=GameCatSound.enabled;catSound.onchange=()=>GameCatSound.set(catSound.checked);const weatherSound=document.querySelector('#weather-sound-toggle');weatherSound.checked=GameWeatherAudio.enabled;weatherSound.onchange=()=>GameWeatherAudio.set(weatherSound.checked);window.scrollTo(0,0);
+--- a/assets/js/game-08.js
++++ b/assets/js/game-08.js
+@@ -733 +733 @@
+- function eligible(kind,sleep=false){const d=context?.dog;if(!enabled()||!d)return false;if(kind==='grunt')return sleep?sleeping():d.activity==='belly';if(kind==='bark')return d.activity==='fear';return kind==='thunder'&&context.task.thundering&&!context.task.travelIndoor;}
++ function eligible(kind,sleep=false){const d=context?.dog;if(!enabled()||!d)return false;if(kind==='grunt')return sleep?sleeping():d.activity==='belly';if(kind==='bark')return d.activity==='fear';return false;}
+@@ -749 +749 @@
+-  if(task.thundering&&!task.travelIndoor){if(!rainAt)rainAt=now;if(now-rainAt>40000&&now-lastThunder>180000){lastThunder=now;play('thunder');if(d.ball!=='mouth'&&!d.shownToy&&!GameUsha.busy(d)){const token=playGeneration;pendingBark=setTimeout(()=>{pendingBark=null;if(token===playGeneration&&bound===d&&d.activity==='fear'&&eligible('bark')){stop();play('bark');}},750);return 'thunder';}}}
++  if(task.thundering&&!task.travelIndoor){if(!rainAt)rainAt=now;if(now-rainAt>40000&&now-lastThunder>180000&&GameStorm.flash(GameStorm.frame())>0){lastThunder=now;if(d.ball!=='mouth'&&!d.shownToy&&!GameUsha.busy(d)){const token=playGeneration;pendingBark=setTimeout(()=>{pendingBark=null;if(token===playGeneration&&bound===d&&d.activity==='fear'&&eligible('bark')){stop();play('bark');}},750);return 'thunder';}}}
+@@ -871,0 +872,136 @@
++// A shared clock keeps precipitation and the storm cue at the same speed on
++// the world canvas, through glass and on the separately rendered journeys.
++const GameStorm={
++ frame:()=>performance.now()/90,
++ flash(frame){const part=frame%430-55;return part>=0&&part<4?Math.sin(Math.PI*(part+.45)/4.5):0;}
++};
++function weatherMotion(g,c,w,h,frame,{sky=true,topDown=false,ground=false}={}){
++ const unit=Math.min(w/320,h/200),wrap=(x,m)=>(x%m+m)%m;
++ g.save();g.lineCap='round';
++ if(c.foggy){
++  for(let i=0;i<3;i++){
++   const x=w*(.15+i*.34+.115*Math.sin(frame*.009+i*2)),y=h*(.36+i*.12);
++   const mist=g.createRadialGradient(x,y,0,x,y,Math.max(w*.51,h*.5));
++   mist.addColorStop(0,'rgba(220,229,222,.53)');mist.addColorStop(1,'rgba(220,229,222,0)');
++   g.fillStyle=mist;g.globalAlpha=c.fogDensity;g.fillRect(0,0,w,h);
++  }
++ }
++ if(c.windy){
++  for(let i=0;i<9;i++){
++   const t=wrap(frame*(1+i%3*.12)+i*29,122)/122,x=w*(1.16*t-.10),y=h*(.12+((i*37)%73)/100+.021*Math.sin(6*t+i)),len=w*(.024+i%3*.009);
++   g.globalAlpha=.32*Math.sin(Math.PI*t)**2;g.strokeStyle='#f5e8cc';g.lineWidth=1.15*unit;
++   g.beginPath();g.moveTo(x-len,y+2*unit);g.quadraticCurveTo(x-len*.40,y-2*unit,x,y);g.stroke();
++  }
++ }
++ const count=c.raining?56:c.snowing?34:c.hailing?36:0;
++ for(let i=0;i<count;i++){
++  const depth=.55+(i*19%53)/100,base=(i*.61803398875)%1,phase=(i*.41421356237)%1;
++  const t=wrap(phase+frame*depth*(c.snowing?.0033:c.hailing?.039:.031),1);
++  const x=wrap(base+(c.snowing?.022*Math.sin(frame*.022+i*2)+frame*.00046:c.hailing?-.031*t:-.113*t),1)*w;
++  let y=(t*1.14-.085)*h;
++  g.globalAlpha=(c.snowing?.79:.62)*depth;
++  if(c.raining){
++   g.strokeStyle='#e0edeb';g.lineWidth=(.58+.51*depth)*unit;g.beginPath();g.moveTo(x,y);g.lineTo(x-2.8*depth*unit,y+7.3*depth*unit);g.stroke();
++  }else if(c.snowing){
++   g.fillStyle='#fffcf0';g.beginPath();g.ellipse(x,y,1.25*depth*unit,1.4*depth*unit,0,0,2*Math.PI);g.fill();
++  }else{
++   if(ground){const floor=h*(.79+.2*((i*43)%71)/71);y=t<.84?(t/.84*1.085-.085)*floor:floor-Math.sin(Math.PI*(t-.84)/.16)*h*.037*depth;}
++   g.fillStyle='#e6f2ef';g.beginPath();g.arc(x,y,1.15*depth*unit,0,2*Math.PI);g.fill();
++  }
++ }
++ const flash=sky&&!topDown&&c.lightning?GameStorm.flash(frame):0;
++ if(flash){g.globalAlpha=.13*flash;g.fillStyle='#fff6db';g.fillRect(0,0,w,h);g.globalAlpha=.76*flash;GamePaintedWeather.sprite(g,3,w*.64,h*.01,w*.10,h*.27);}
++ g.restore();
++}
++
++const GameWeatherAudio=(()=>{
++ let enabled=true,ctx=null,bed=null,rumble=null,master=null,zone=null,key='',lastStrike=-1,away=false;
++ let thunder=null,loadingThunder=false;
++ const buffers=new Map();
++ try{enabled=localStorage.getItem('tashi-weather-sound')!=='off';}catch{}
++ function unlock(event){
++  if(!event.isTrusted||!enabled||!event.target.closest?.('#start-button,#game-app,#weather-sound-toggle'))return;
++  if(event.type==='keydown'&&!['Enter',' '].includes(event.key))return;
++  const Context=window.AudioContext||window.webkitAudioContext;
++  if(!Context)return;
++  try{ctx??=new Context();if(ctx.state==='suspended')ctx.resume().catch(()=>{});}catch{}
++ }
++ document.addEventListener('click',unlock,true);document.addEventListener('keydown',unlock,true);
++ function surface(){
++  const body=document.body;
++  if(away||document.hidden||document.documentElement.hasAttribute('data-boot')||document.getElementById('game-app')?.hidden||document.querySelector('dialog[open]')||body.classList.contains('restroom-walking'))return null;
++  if(body.classList.contains('country-outing'))return 'outing';
++  if(body.matches('.walking-route,.vehicle-route'))return 'route';
++  return 'world';
++ }
++ function release(node){if(node){node.onended=null;try{node.stop();}catch{}node.disconnect();}}
++ function stop(){
++  release(bed);release(rumble);if(master)master.disconnect();
++  bed=null;rumble=null;master=null;key='';zone=null;
++ }
++ function set(value){enabled=!!value;try{localStorage.setItem('tashi-weather-sound',enabled?'on':'off');}catch{}if(!enabled)stop();}
++ function noise(kind){
++  if(buffers.has(kind))return buffers.get(kind);
++  const rate=ctx.sampleRate,seconds=kind==='windy'?8:4,buf=ctx.createBuffer(1,Math.round(rate*seconds),rate),a=buf.getChannelData(0);
++  let seed=170779,soft=0,deep=0,hit=0,tone=0,next=0;
++  const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
++  const decay=Math.exp(-1/(rate*(kind==='hail'?.009:.003))),low=1-Math.exp(-2*Math.PI*(kind==='windy'?350:1900)/rate);
++  for(let i=0;i<a.length;i++){
++   const t=i/rate,n=random()*2-1;soft+=low*(n-soft);deep+=.08*(soft-deep);
++   if(i>=next){hit=.18+.68*random();tone=800+random()*1400;next=i+Math.round(rate*(.012+random()*(kind==='hail'?.095:.05)));}
++   hit*=decay;
++   if(kind==='windy')a[i]=deep*(.6+.27*Math.sin(2*Math.PI*t/seconds)+.13*Math.sin(4*Math.PI*t/seconds));
++   else if(kind==='hail')a[i]=.12*soft+hit*(.56*Math.sin(2*Math.PI*t*tone)+.32*n);
++   else a[i]=.41*soft+.22*(n-soft)+hit*.5*n;
++  }
++  // The seam of a looping sample should be as quiet as its neighbours.
++  const seam=Math.min(240,Math.floor(rate*.005));
++  for(let i=0;i<seam;i++){a[i]*=i/seam;a[a.length-1-i]*=i/seam;}
++  buffers.set(kind,buf);return buf;
++ }
++ function getThunder(){
++  if(thunder||loadingThunder||location.protocol==='file:')return;
++  loadingThunder=true;
++  fetch(DOG_REAL_AUDIO.thunder).then(r=>{if(!r.ok)throw Error();return r.arrayBuffer();}).then(bytes=>ctx.decodeAudioData(bytes)).then(b=>{thunder=b;}).catch(()=>{});
++ }
++ function fallbackThunder(){
++  if(buffers.has('rumble'))return buffers.get('rumble');
++  const rate=ctx.sampleRate,buf=ctx.createBuffer(1,rate*4,rate),a=buf.getChannelData(0);
++  let p=0,q=0;
++  for(let i=0;i<a.length;i++){const t=i/rate;p+=.026*(Math.random()*2-1-p);q+=.02*(p-q);a[i]=q*3.8*Math.min(1,t*7)*Math.exp(-t*.95)*(.73+.27*Math.sin(t*7));}
++  buffers.set('rumble',buf);return buf;
++ }
++ function present(owner,scene,view,c,frame){
++  if(surface()!==owner)return;
++  if(!enabled||!animalAudioEntered||!ctx||ctx.state!=='running'){if(key)stop();return;}
++  const kind=c.hailing?'hail':c.raining?'rain':c.windy?'windy':null;
++  if(!kind||view==='indoor'){if(key)stop();return;}
++  const next=[owner,scene,view,kind,!!c.lightning].join('|');
++  if(next!==key){
++   stop();key=next;zone=owner;master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);
++   const level=view==='outdoor'?1:.28;master.gain.linearRampToValueAtTime(level,ctx.currentTime+.25);
++   bed=ctx.createBufferSource();bed.buffer=noise(kind);bed.loop=true;
++   const gain=ctx.createGain();gain.gain.value=kind==='windy'?.62:kind==='hail'?.32:.26;
++   bed.connect(gain);gain.connect(master);bed.start();
++   if(c.lightning)getThunder();
++  }
++  const strike=Math.floor(frame/430);
++  if(c.lightning&&GameStorm.flash(frame)>0&&lastStrike!==strike){
++   lastStrike=strike;release(rumble);
++   rumble=ctx.createBufferSource();rumble.buffer=thunder||fallbackThunder();
++   const gain=ctx.createGain();gain.gain.value=thunder?.36:.78;rumble.connect(gain);gain.connect(master);
++   const node=rumble;node.onended=()=>{node.disconnect();gain.disconnect();if(rumble===node)rumble=null;};
++   node.start(ctx.currentTime+.78);
++  }
++ }
++ function check(){if(zone&&zone!==surface())stop();}
++ function leave(owner){if(zone===owner)stop();}
++ const observer=new MutationObserver(check);
++ for(const [el,attribute] of [[document.documentElement,'data-boot'],[document.body,'class'],[document.getElementById('game-app'),'hidden'],...Array.from(document.querySelectorAll('dialog'),el=>[el,'open'])]){
++  if(el)observer.observe(el,{attributes:true,attributeFilter:[attribute]});
++ }
++ document.addEventListener('visibilitychange',check);
++ window.addEventListener('pagehide',()=>{away=true;stop();});window.addEventListener('pageshow',()=>{away=false;});
++ return {set,present,leave,get enabled(){return enabled;}};
++})();
++
+@@ -874 +1010 @@
+- const sources={"street":"assets/images/51e645a1407cf1fbb3d3de73.asset.js","park":"assets/images/86ba70497d02287734eabdd2.asset.js","window":"assets/images/8c1bb1228609a7f5239d4189.asset.js","props":"assets/images/4cdf28b765eec1b47f348b60.asset.js","zoo-large":"assets/images/f9625215e207cac08baa8648.asset.js","zoo-small":"assets/images/6054141773946d9335dbc6d6.asset.js","clothing":"assets/images/b7124d6a5c86f18e952639e0.asset.js","rain-hero":"assets/images/99b4558cfe39eef97e850907.asset.js","bathroom-door":"assets/images/c555632ac35a4b670c821df0.asset.js","desk":"assets/images/3b4dc473747fdbf67552308d.asset.js","rain-walk":"assets/images/025a7074ef737bb8191f6fd5.asset.js"},rects={"street":[[0,0,735,356],[735,0,736,356],[1471,0,735,356],[0,356,735,357],[735,356,736,357],[1471,356,735,357]],"park":[[0,0,735,356],[735,0,736,356],[1471,0,735,356],[0,356,735,357],[735,356,736,357],[1471,356,735,357]],"window":[[0,0,887,444],[887,0,887,444],[0,444,887,443],[887,444,887,443]],"props":[[61,71,377,386],[478,133,392,326],[951,82,349,358],[1397,33,346,416],[18,499,440,326],[444,485,452,348],[928,484,408,371],[1338,455,417,366]],"zoo-large":[[6,17,304,298],[303,36,310,279],[632,24,336,291],[973,70,260,244],[24,327,287,318],[346,315,248,330],[624,389,327,252],[963,412,285,224],[28,675,258,262],[319,661,306,274],[630,648,319,290],[972,641,263,305],[14,955,304,278],[308,962,319,271],[688,946,218,281],[974,970,244,254]],"zoo-small":[[23,82,272,230],[329,43,275,271],[639,41,294,278],[950,38,274,287],[37,326,232,305],[312,347,302,283],[671,326,247,313],[954,353,280,286],[29,650,260,268],[311,684,319,218],[639,683,307,222],[969,703,260,208],[20,934,286,258],[331,931,294,259],[640,948,293,226],[954,935,282,254]],"clothing":[[41,91,390,339],[490,42,366,398],[923,127,373,294],[1372,132,351,280],[98,466,282,368],[517,537,304,228],[949,564,347,252],[1397,500,287,314]],"rain-hero":[[63,28,498,615],[662,32,496,612],[57,659,509,560],[661,658,506,562]],"bathroom-door":[[209,66,727,1241]],"desk":[[49,21,1277,1108]],"rain-walk":[[31,55,338,428],[418,55,315,426],[795,54,340,431],[1178,54,312,427],[29,550,348,419],[412,550,327,416],[794,550,343,419],[1177,550,314,415]]},images={},cache=new Map(),decoded=new Set();
++ const sources={"street":"assets/images/51e645a1407cf1fbb3d3de73.asset.js","park":"assets/images/86ba70497d02287734eabdd2.asset.js","window":"assets/images/8c1bb1228609a7f5239d4189.asset.js","props":"assets/images/4cdf28b765eec1b47f348b60.asset.js","zoo-large":"assets/images/f9625215e207cac08baa8648.asset.js","zoo-small":"assets/images/6054141773946d9335dbc6d6.asset.js","clothing":"assets/images/b7124d6a5c86f18e952639e0.asset.js","rain-hero":"assets/images/99b4558cfe39eef97e850907.asset.js","bathroom-door":"assets/images/c555632ac35a4b670c821df0.asset.js","desk":"assets/images/3b4dc473747fdbf67552308d.asset.js","rain-walk":"assets/images/025a7074ef737bb8191f6fd5.asset.js"},rects={"street":[[0,0,821,356],[821,0,780,356],[1601,0,605,356],[0,356,821,357],[821,356,780,357],[1601,356,605,357]],"park":[[0,0,735,356],[735,0,736,356],[1471,0,735,356],[0,356,735,357],[735,356,736,357],[1471,356,735,357]],"window":[[0,0,887,444],[887,0,887,444],[0,444,887,443],[887,444,887,443]],"props":[[61,71,377,386],[478,133,392,326],[951,82,349,358],[1397,33,346,416],[18,499,440,326],[444,485,452,348],[928,484,408,371],[1338,455,417,366]],"zoo-large":[[6,17,304,298],[303,36,310,279],[632,24,336,291],[973,70,260,244],[24,327,287,318],[346,315,248,330],[624,389,327,252],[963,412,285,224],[28,675,258,262],[319,661,306,274],[630,648,319,290],[972,641,263,305],[14,955,304,278],[308,962,319,271],[688,946,218,281],[974,970,244,254]],"zoo-small":[[23,82,272,230],[329,43,275,271],[639,41,294,278],[950,38,274,287],[37,326,232,305],[312,347,302,283],[671,326,247,313],[954,353,280,286],[29,650,260,268],[311,684,319,218],[639,683,307,222],[969,703,260,208],[20,934,286,258],[331,931,294,259],[640,948,293,226],[954,935,282,254]],"clothing":[[41,91,390,339],[490,42,366,398],[923,127,373,294],[1372,132,351,280],[98,466,282,368],[517,537,304,228],[949,564,347,252],[1397,500,287,314]],"rain-hero":[[63,28,498,615],[662,32,496,612],[57,659,509,560],[661,658,506,562]],"bathroom-door":[[209,66,727,1241]],"desk":[[49,21,1277,1108]],"rain-walk":[[31,55,338,428],[418,55,315,426],[795,54,340,431],[1178,54,312,427],[29,550,348,419],[412,550,327,416],[794,550,343,419],[1177,550,314,415]]},images={},cache=new Map(),decoded=new Set();
+@@ -887 +1023 @@
+- function particles(g,c,{width:w,height:h,frame=0,sky=true,painted=false,skyDetails=true}={}){
++ function particles(g,c,{width:w,height:h,frame=0,sky=true,painted=false,skyDetails=true,ground=false,topDown=false}={}){
+@@ -891,7 +1027 @@
+-  if(c.precipitation!=='none'){
+-   const n=Math.max(5,Math.round(w/28)),snow=c.snowing||c.hailing;
+-   for(let i=0;i<n;i++){const x=((i*71+frame*(snow?.22:.7))%320)/320*w,y=((i*57+frame*(snow?.75:4.5))%220-20)/200*h;
+-    g.globalAlpha=.35+(i%3)*.1;sprite(g,snow?7:2,x,y,Math.max(7,w*.035),Math.max(13,h*.095));
+-   }
+-  }
+-  if(c.lightning&&sky&&frame%320>=40&&frame%320<47){g.globalAlpha=.6;sprite(g,3,w*.64,h*.01,w*.10,h*.27);}
++  weatherMotion(g,c,w,h,frame,{sky,ground,topDown});
+@@ -937,4 +1067,4 @@
+-  g.restore();if(o.weatherView==='window')layer(g,c,{width,height,frame,sky:true});return {...GameWeather.light(c.minute),season};
+- }
+- function layer(g,task,{width=320,height=200,frame=0,light=false,sky=true,topDown=false,skyDetails=true}={}){
+-  const c=resolve(task);GamePaintedWeather.particles(g,c,{width,height,frame,sky:sky&&!topDown,skyDetails,painted:GamePaintedWeather.hasScene(task.scene)});
++  g.restore();if(o.weatherView==='window')layer(g,c,{width,height,frame:GameStorm.frame(),sky:true});return {...GameWeather.light(c.minute),season};
++ }
++ function layer(g,task,{width=320,height=200,frame=0,light=false,sky=true,topDown=false,skyDetails=true,ground=false}={}){
++  const c=resolve(task);GamePaintedWeather.particles(g,c,{width,height,frame,sky:sky&&!topDown,skyDetails,ground,topDown,painted:GamePaintedWeather.hasScene(task.scene)});
+@@ -950 +1080,13 @@
+- function skyView(cv,task){if(!cv)return;cv.width=720;cv.height=480;const g=cv.getContext('2d'),im=GameArtV2.cropCanvas('room',6);g.fillStyle='#f4eddb';g.fillRect(0,0,720,480);if(!im)return;const k=Math.min(650/im.width,440/im.height),w=im.width*k,h=im.height*k,x=(720-w)/2,y=(480-h)/2;g.drawImage(im,x,y,w,h);const r=windowRect(im,x,y,w,h);g.save();panes(g,r);g.translate(r.x,r.y);GamePaintedWeather.window(g,task,r.width,r.height);layer(g,task,{width:r.width,height:r.height,frame:42,light:true});g.restore();}
++ function paintSky(cv,task,frame){if(cv.width!==720||cv.height!==480){cv.width=720;cv.height=480;}const g=cv.getContext('2d'),im=GameArtV2.cropCanvas('room',6);g.fillStyle='#f4eddb';g.fillRect(0,0,720,480);if(!im)return;const k=Math.min(650/im.width,440/im.height),w=im.width*k,h=im.height*k,x=(720-w)/2,y=(480-h)/2;g.drawImage(im,x,y,w,h);const r=windowRect(im,x,y,w,h);g.save();panes(g,r);g.translate(r.x,r.y);GamePaintedWeather.window(g,task,r.width,r.height);layer(g,task,{width:r.width,height:r.height,frame,light:true});g.restore();}
++ const skyLoops=new WeakMap();
++ function skyView(cv,task){
++  if(!cv)return;cancelAnimationFrame(skyLoops.get(cv));const c=resolve(task);
++  paintSky(cv,c,GameStorm.frame());
++  if(!c.foggy&&!c.windy&&c.precipitation==='none')return;
++  let last=performance.now();
++  function animate(now){if(!cv.isConnected){skyLoops.delete(cv);return;}
++   if(!document.hidden&&now-last>=85&&cv.getClientRects().length){last=now;paintSky(cv,c,GameStorm.frame());}
++   skyLoops.set(cv,requestAnimationFrame(animate));
++  }
++  skyLoops.set(cv,requestAnimationFrame(animate));
++ }
+@@ -961 +1103,2 @@
+- function draw({g,scene,task,frame=0,hotspot=()=>{},width=320}){last=resolve(task);const view=exposure(scene,task);let result=null;
++ function draw({g,scene,task,frame=0,hotspot=()=>{},width=320,weatherField=false}){last=resolve(task);const view=exposure(scene,task);let result=null;frame=GameStorm.frame();
++  GameWeatherAudio.present('world',scene,scene==='exp-hotel-room'?'home-window':view,last,frame);
+@@ -965 +1108 @@
+-  if(view==='outdoor')result=layer(g,last,{width,height:200,frame,light:scene==='busstop',skyDetails:false});
++  if(view==='outdoor'&&!weatherField)result=layer(g,last,{width,height:200,frame,light:scene==='busstop',skyDetails:false,ground:true});
+@@ -968 +1111 @@
+-  return {view,signature:signature(last),...(result||{}),weatherVisible:!!result};
++  return {view,signature:signature(last),...(result||{}),weatherVisible:weatherField||!!result};
+@@ -1279 +1422 @@
+-  g.save();g.beginPath();g.rect(134,24,47,49);g.clip();g.translate(134,24);GamePaintedWeather.window(g,task,47,49);GameWeatherArt.layer(g,{...task,scene:'exp-hotel-room'},{width:47,height:49,frame:task.weatherFrame||0,sky:true});g.restore();
++  g.save();g.beginPath();g.rect(134,24,47,49);g.clip();g.translate(134,24);GamePaintedWeather.window(g,task,47,49);GameWeatherArt.layer(g,{...task,scene:'exp-hotel-room'},{width:47,height:49,frame:GameStorm.frame(),sky:true});g.restore();
+@@ -4639 +4782 @@
+- function mount(parent,readTask,{sky=false,painted=false}={}){
++ function mount(parent,readTask,{sky=false,painted=false,owner='outing',sheltered=false,topDown=false}={}){
+@@ -4645,2 +4788,4 @@
+-   const g=canvas.getContext('2d');g.clearRect(0,0,w,h);const task=readTask(),c=GameWeather.normalize(task);if(GameWeatherArt.exposure(task.scene,task)!=='outdoor')return;
+-   GamePaintedWeather.particles(g,c,{width:w,height:h,frame:Math.floor(now/90),sky,painted});if(c.rainbow&&sky)GameWeatherArt.rainbow(g,w*.19,h*.075,w*.65,h*.325);
++   const g=canvas.getContext('2d');g.clearRect(0,0,w,h);const task=readTask(),c=GameWeather.normalize(task),view=GameWeatherArt.exposure(task.scene,task),frame=GameStorm.frame();
++   GameWeatherAudio.present(owner,task.scene,sheltered?'vehicle-window':view,c,frame);
++   if(view!=='outdoor')return;
++   GamePaintedWeather.particles(g,c,{width:w,height:h,frame,sky,painted,topDown,ground:!topDown});if(c.rainbow&&sky)GameWeatherArt.rainbow(g,w*.19,h*.075,w*.65,h*.325);
+--- a/assets/js/game-09.js
++++ b/assets/js/game-09.js
+@@ -1192,0 +1193,4 @@
++  }else if(kind==='courtyard'){
++   if(!GamePaintedWeather.background(plateBrush,'street',320,200,task)&&!GameArtV2.background(plateBrush,'street-background',320,200))return null;
++   const side=right?.67:.04;
++   brush.drawImage(plateCanvas,side*960,0,.29*960,600,0,0,cols,rows);
+@@ -1203 +1207 @@
+-  if(kind==='room'||kind==='courtyard'){
++  if(kind==='room'){
+@@ -1241 +1245 @@
+-  const room=kind==='room'||kind==='courtyard',paper=kind==='paper';
++  const room=kind==='room',paper=kind==='paper';
+@@ -1259 +1263 @@
+-  const skyTone=kind==='courtyard'?surfaceColour(0,.14):null;
++  
+@@ -1288,2 +1292 @@
+-      const sky=kind==='courtyard'?limit((.14-h)*22,0,1):0;
+-      const paint=(wallTone[k]*(1-sky)+(skyTone?.[k]||0)*sky)*(1-separation)+groundTone[k]*separation;
++      const paint=wallTone[k]*(1-separation)+groundTone[k]*separation;
+@@ -2175,0 +2179,24 @@
++ let outdoorWeatherCanvas=null;
++ function paintWeatherField(size){
++  const back=artBackdrop?.canvas,options=artBackdrop?.options,room=physicalScene();
++  const weather=GameWeatherArt.resolve(task);
++  if(!back?.parentElement||!options.worldWidth||!options.worldHeight||!back.parentElement.hasAttribute('data-extended-room')||
++   GameWeatherArt.exposure(room,task)!=='outdoor'||!GameArtworkGate.ready(scene,task)||
++   !(weather.precipitation!=='none'||weather.windy||weather.foggy)){
++   if(outdoorWeatherCanvas)outdoorWeatherCanvas.style.display='none';return false;
++  }
++  if(!outdoorWeatherCanvas){
++   outdoorWeatherCanvas=document.createElement('canvas');outdoorWeatherCanvas.id='world-weather';
++   outdoorWeatherCanvas.setAttribute('aria-hidden','true');
++   outdoorWeatherCanvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2';
++   back.parentElement.append(outdoorWeatherCanvas);
++  }
++  const cv=outdoorWeatherCanvas;cv.style.display='block';
++  if(cv.width!==back.width)cv.width=back.width;if(cv.height!==back.height)cv.height=back.height;
++  const b=cv.getContext('2d'),sx=options.dpr*options.worldWidth/size.width,sy=options.dpr*options.worldHeight/size.height;
++  b.setTransform(1,0,0,1,0,0);b.clearRect(0,0,cv.width,cv.height);
++  b.save();b.setTransform(sx,0,0,sy,0,options.offsetY*options.dpr);
++  GamePaintedWeather.particles(b,weather,{width:cv.width/sx,height:size.height,frame:GameStorm.frame(),ground:true,skyDetails:false});
++  b.restore();return true;
++ }
++
+@@ -2186,0 +2214 @@
++   const weatherField=paintWeatherField(size);
+@@ -2194 +2222 @@
+-    GameWeatherArt.draw({g,scene:physicalScene(),task,frame,hotspot,width:size.width});
++    GameWeatherArt.draw({g,scene:physicalScene(),task,frame,hotspot,width:size.width,weatherField});
+@@ -2284 +2312 @@
+- return {setSideTarget,fixedProfileFor,ready:portraitsReady,interlocutor,portrait,approach,stopApproach(){fox.tx=fox.x;fox.ty=fox.y;walkRoute=[];},drawBackdrop,newspaperArt,isPerson,frame:worldFrame,daylight,interfaceMode(level,tibetanLabels){task.immersion=level;task.objectLabelsTibetan=tibetanLabels;syncHotspots()},objectLabel(id){return hotspots.find(h=>h.id===id)?.name},objectTibetanLabel(id,name){const h=(name&&hotspots.find(h=>h.id===id&&h.name===name))||hotspots.find(h=>h.id===id);return h?.bo},init(canvas,cb,available,priceReader){readDisplayPrice=priceReader;isAvailable=available||(()=>true);c=canvas;ctx=c.getContext('2d');low=document.createElement('canvas');low.width=320*renderScale;low.height=200*renderScale;g=low.getContext('2d');g.scale(renderScale,renderScale);onPick=cb;asset.onload=makeSprites;asset.src=FOX_EVERYDAY_ASSET;traditionalAsset.src=FOX_ASSET;if(typeof CAT_ASSET!=='undefined')petCat.src=CAT_ASSET;atlas.onload=loadAtlas;atlas.src=artwork?.atlasSource||PIXEL_ATLAS;if(artwork){document.documentElement?.classList?.add('illustrated-world');Promise.all([artwork.ready,GameArtV2.ready,GameSceneRestyle.ready,GameUshaArt.ready,GameTravelArt.ready,GameResidentArt.ready,GamePaintedWeather.ready]).then(()=>{last=0;paint(performance.now()+100);syncHotspots();if(artBackdrop)drawBackdrop(artBackdrop.canvas,artBackdrop.options)})}requestAnimationFrame(loop)},set(t,e){backdropStamp=null;const previous=physicalScene(),previousPosition=[fox.x,fox.y];if(t.scene==='home'&&!['home','kitchen','bathroom'].includes(previous)){homeVisits++;homeReturnFrame=frame;homeReturnSound=false;}if(t.scene==='bank'&&previous!=='bank'){bankVisits++;bankQueue=(bankVisits+2+(t.week||0))%4;}task=t;effects=e||{};scene=t.scene;syncCashier(t);GameCatAudio.setScene(physicalScene());GameDogAudio.setScene(physicalScene());if(!t.visualDone)hygieneKey=null;syncCatReaction(false);syncUshaCare(false);const size=sceneSize();c.width=low.width=size.width*renderScale;c.height=low.height=size.height*renderScale;document.getElementById('world').style.aspectRatio=size.width+' / '+size.height;g.setTransform(renderScale,0,0,renderScale,0,0);document.getElementById('world').classList.toggle('city-map-world',scene==='citymap');const [startX,startY]=t.keepHeroPosition&&physicalScene(t,t.scene)===previous?previousPosition:startingPoint(t);fox.x=fox.tx=startX;fox.y=fox.ty=scenicTerrace()?Math.max(179,startY):startY;walkRoute=[];hoveredHotspot=null;GameHotspotCaptions.hide();last=0;paint(performance.now()+100);syncHotspots()},setCityMeal(meal){if(JSON.stringify(task.cityMeal)!==JSON.stringify(meal))this.refresh({...task,cityMeal:meal},effects);},refresh(t=task,e=effects){if(!c)return;if(t.scene&&t.scene!==scene){this.set(t,e);return;}task=t;effects=e||{};syncCashier(t);GameCatAudio.setScene(physicalScene());GameDogAudio.setScene(physicalScene());syncCatReaction(true);syncUshaCare(true);last=0;paint(performance.now()+100);syncHotspots()},clockIcon(time){return clockSvg(time)},foodIcon(k){const cv2=document.createElement('canvas');cv2.width=224;cv2.height=176;const cg=cv2.getContext('2d');cg.scale(8,8);cg.translate(4,1);if(GameArtV2.item(cg,k))return cv2.toDataURL();const prev=g,cv=document.createElement('canvas');const factor=artwork?4:1;cv.width=56*factor;cv.height=44*factor;g=cv.getContext('2d');g.scale(factor,factor);g.imageSmoothingEnabled=!!artwork;g.translate(28,7);plated(0,5,k);if(k==='meat'){R(-10,7,20,8,'#916746');line(-8,8,15,'#d1a26a');for(const xx of [-8,-1,6])R(xx,9,3,5,'#bc8353')}if(k==='fish'){R(-10,7,20,8,'#c3a473');R(-8,7,14,2,'#e4c892');R(-8,10,2,2,'#705e40');for(const xx of [-2,3])R(xx,10,1,4,'#9d7e4e')}if(k==='veg'){R(-10,3,20,13,'#fff0d1');for(const[xx,yy]of [[-7,5],[0,9],[5,5],[-3,12]]){R(xx,yy,5,3,'#729a5d');R(xx+2,yy-2,3,3,'#9eb77b')}R(-7,10,3,3,'#ddaa69');R(4,11,4,2,'#ddaa69')}g=prev;return cv.toDataURL()},icon(k,col,place){let cv=document.createElement('canvas');const factor=artwork?4:1;cv.width=cv.height=24*factor;const prev=g;g=cv.getContext('2d');g.scale(factor,factor);item(place==='hiking'&&(k==='bag'||k==='water')?'hiking-'+k:k,2,2,1,col);g=prev;return cv.toDataURL()},thumbnail(place){const prev={g,scene,task,effects,hotspots,visiblePeople,worldDrawing};const cv=document.createElement('canvas'),size=sceneSize(place,{});cv.width=size.width*renderScale;cv.height=size.height*renderScale;g=cv.getContext('2d');g.scale(renderScale,renderScale);scene=place;task={scene:place,alarmTime:'07:00'};effects={};hotspots=[];visiblePeople=[];worldDrawing=scene!=='citymap';drawScene();const url=cv.toDataURL();g=prev.g;scene=prev.scene;task=prev.task;effects=prev.effects;hotspots=prev.hotspots;visiblePeople=prev.visiblePeople;worldDrawing=prev.worldDrawing;return url},objects(){return hotspots.filter(h=>['coat','shirt','glasses','candy','bread','milk','eggs','apple','rice','salt','sugar','banana','potato','veg','meat','fish','parcel','washer','detergent','car','bike','yak','tiger','soap','paste','brush','medicine','oil','veg','knife','fork','spoon','pillow','blanket','rug','catbed','water','envelope','stamp','paper','passport','money','shoes','hat','scarf'].includes(h.id))}};
++ return {setSideTarget,fixedProfileFor,ready:portraitsReady,interlocutor,portrait,approach,stopApproach(){fox.tx=fox.x;fox.ty=fox.y;walkRoute=[];},drawBackdrop,newspaperArt,isPerson,frame:worldFrame,daylight,interfaceMode(level,tibetanLabels){task.immersion=level;task.objectLabelsTibetan=tibetanLabels;syncHotspots()},objectLabel(id){return hotspots.find(h=>h.id===id)?.name},objectTibetanLabel(id,name){const h=(name&&hotspots.find(h=>h.id===id&&h.name===name))||hotspots.find(h=>h.id===id);return h?.bo},init(canvas,cb,available,priceReader){readDisplayPrice=priceReader;isAvailable=available||(()=>true);c=canvas;ctx=c.getContext('2d');low=document.createElement('canvas');low.width=320*renderScale;low.height=200*renderScale;g=low.getContext('2d');g.scale(renderScale,renderScale);onPick=cb;asset.onload=makeSprites;asset.src=FOX_EVERYDAY_ASSET;traditionalAsset.src=FOX_ASSET;if(typeof CAT_ASSET!=='undefined')petCat.src=CAT_ASSET;atlas.onload=loadAtlas;atlas.src=artwork?.atlasSource||PIXEL_ATLAS;if(artwork){document.documentElement?.classList?.add('illustrated-world');Promise.all([artwork.ready,GameArtV2.ready,GameSceneRestyle.ready,GameUshaArt.ready,GameTravelArt.ready,GameResidentArt.ready,GamePaintedWeather.ready]).then(()=>{last=0;paint(performance.now()+100);syncHotspots();if(artBackdrop)drawBackdrop(artBackdrop.canvas,artBackdrop.options)})}requestAnimationFrame(loop)},set(t,e){backdropStamp=null;const previous=physicalScene(),previousPosition=[fox.x,fox.y];if(previous!==physicalScene(t,t.scene)||task.condition!==t.condition||!!task.travelIndoor!==!!t.travelIndoor)GameWeatherAudio.leave('world');if(t.scene==='home'&&!['home','kitchen','bathroom'].includes(previous)){homeVisits++;homeReturnFrame=frame;homeReturnSound=false;}if(t.scene==='bank'&&previous!=='bank'){bankVisits++;bankQueue=(bankVisits+2+(t.week||0))%4;}task=t;effects=e||{};scene=t.scene;syncCashier(t);GameCatAudio.setScene(physicalScene());GameDogAudio.setScene(physicalScene());if(!t.visualDone)hygieneKey=null;syncCatReaction(false);syncUshaCare(false);const size=sceneSize();c.width=low.width=size.width*renderScale;c.height=low.height=size.height*renderScale;document.getElementById('world').style.aspectRatio=size.width+' / '+size.height;g.setTransform(renderScale,0,0,renderScale,0,0);document.getElementById('world').classList.toggle('city-map-world',scene==='citymap');const [startX,startY]=t.keepHeroPosition&&physicalScene(t,t.scene)===previous?previousPosition:startingPoint(t);fox.x=fox.tx=startX;fox.y=fox.ty=scenicTerrace()?Math.max(179,startY):startY;walkRoute=[];hoveredHotspot=null;GameHotspotCaptions.hide();last=0;paint(performance.now()+100);syncHotspots()},setCityMeal(meal){if(JSON.stringify(task.cityMeal)!==JSON.stringify(meal))this.refresh({...task,cityMeal:meal},effects);},refresh(t=task,e=effects){if(!c)return;if(physicalScene()!==physicalScene(t,t.scene)||task.condition!==t.condition||!!task.travelIndoor!==!!t.travelIndoor)GameWeatherAudio.leave('world');if(t.scene&&t.scene!==scene){this.set(t,e);return;}task=t;effects=e||{};syncCashier(t);GameCatAudio.setScene(physicalScene());GameDogAudio.setScene(physicalScene());syncCatReaction(true);syncUshaCare(true);last=0;paint(performance.now()+100);syncHotspots()},clockIcon(time){return clockSvg(time)},foodIcon(k){const cv2=document.createElement('canvas');cv2.width=224;cv2.height=176;const cg=cv2.getContext('2d');cg.scale(8,8);cg.translate(4,1);if(GameArtV2.item(cg,k))return cv2.toDataURL();const prev=g,cv=document.createElement('canvas');const factor=artwork?4:1;cv.width=56*factor;cv.height=44*factor;g=cv.getContext('2d');g.scale(factor,factor);g.imageSmoothingEnabled=!!artwork;g.translate(28,7);plated(0,5,k);if(k==='meat'){R(-10,7,20,8,'#916746');line(-8,8,15,'#d1a26a');for(const xx of [-8,-1,6])R(xx,9,3,5,'#bc8353')}if(k==='fish'){R(-10,7,20,8,'#c3a473');R(-8,7,14,2,'#e4c892');R(-8,10,2,2,'#705e40');for(const xx of [-2,3])R(xx,10,1,4,'#9d7e4e')}if(k==='veg'){R(-10,3,20,13,'#fff0d1');for(const[xx,yy]of [[-7,5],[0,9],[5,5],[-3,12]]){R(xx,yy,5,3,'#729a5d');R(xx+2,yy-2,3,3,'#9eb77b')}R(-7,10,3,3,'#ddaa69');R(4,11,4,2,'#ddaa69')}g=prev;return cv.toDataURL()},icon(k,col,place){let cv=document.createElement('canvas');const factor=artwork?4:1;cv.width=cv.height=24*factor;const prev=g;g=cv.getContext('2d');g.scale(factor,factor);item(place==='hiking'&&(k==='bag'||k==='water')?'hiking-'+k:k,2,2,1,col);g=prev;return cv.toDataURL()},thumbnail(place){const prev={g,scene,task,effects,hotspots,visiblePeople,worldDrawing};const cv=document.createElement('canvas'),size=sceneSize(place,{});cv.width=size.width*renderScale;cv.height=size.height*renderScale;g=cv.getContext('2d');g.scale(renderScale,renderScale);scene=place;task={scene:place,alarmTime:'07:00'};effects={};hotspots=[];visiblePeople=[];worldDrawing=scene!=='citymap';drawScene();const url=cv.toDataURL();g=prev.g;scene=prev.scene;task=prev.task;effects=prev.effects;hotspots=prev.hotspots;visiblePeople=prev.visiblePeople;worldDrawing=prev.worldDrawing;return url},objects(){return hotspots.filter(h=>['coat','shirt','glasses','candy','bread','milk','eggs','apple','rice','salt','sugar','banana','potato','veg','meat','fish','parcel','washer','detergent','car','bike','yak','tiger','soap','paste','brush','medicine','oil','veg','knife','fork','spoon','pillow','blanket','rug','catbed','water','envelope','stamp','paper','passport','money','shoes','hat','scarf'].includes(h.id))}};
+--- a/assets/js/game-29.js
++++ b/assets/js/game-29.js
+@@ -2451 +2451 @@
+- function streetWalkHide(){if(streetWalkRaf)cancelAnimationFrame(streetWalkRaf);streetWalkRaf=0;streetWalkAnimating=false;streetWalkView?.remove();streetWalkView=null;streetWalkCamera=null;document.body.classList.remove('walking-route');}
++ function streetWalkHide(){if(streetWalkView)GameWeatherAudio.leave('route');if(streetWalkRaf)cancelAnimationFrame(streetWalkRaf);streetWalkRaf=0;streetWalkAnimating=false;streetWalkView?.remove();streetWalkView=null;streetWalkCamera=null;document.body.classList.remove('walking-route');}
+@@ -2462 +2462 @@
+-  GameWeatherArt.route(g,GameWeather.context(state,DATA),{width:w,height:h,frame:Math.floor(performance.now()/90)});
++
+@@ -2486 +2486 @@
+- function streetWalkShow(){streetWalkHide();const l=streetWalkVisualLeg();if(!l)return;const p=streetWalkVisualPlan(),view=document.createElement('section');view.className='street-walk-view';view.setAttribute('aria-label',gmNative('Пешая дорога по улицам','Walk through the streets'));view.innerHTML=`<canvas class=street-first-person tabindex=0 aria-label="${gmNative('Улица. W A S D — шаги, стрелки и Q E — повороты, Page Up и Page Down — взгляд.','Street. W A S D take steps, arrows and Q E turn, Page Up and Page Down look.')}" role=application></canvas><div class=street-landmark-labels></div><div class=street-goal><span class=bo>${abEscape(GameRouteLanguage.goal(state.travel.trip.originZone||state.travel.trip.origin,p.target,DATA))}</span><time>${gameSnapshot().display}</time></div><button class=street-map-object data-object-label="${abEscape(GameObjectLabels.get('citymap'))}" aria-label="${gmNative('Развернуть схему дороги','Unfold the route map')}"><img src="${GameWorld.icon('map')}" alt=""></button><button class=street-notebook-object data-object-label="${abEscape(DATA.objectBo.book)}" aria-label="${gmNative('Взять блокнот и описать дорогу','Take my notebook and describe the route')}"><img src="${GameArtV2.cropCanvas('room-details',1)?.toDataURL('image/png')}" alt=""></button><aside class=street-paper hidden data-native-ui></aside><button class=street-phone-object data-object-label="${abEscape(DATA.objectBo.pocketphone||DATA.objectBo.phone)}" aria-label="${gmNative('Взять телефон','Open my phone')}"><img src="${GameArtV2.cropCanvas('details',2)?.toDataURL('image/png')||GameWorld.icon('phone')}" alt=""></button><div class=street-movement>${[['strafe-left','←','Шаг влево','Step left'],['left','↶','Повернуть налево','Turn left'],['forward','↑','Шаг вперёд','Step forward'],['back','↓','Шаг назад','Step back'],['strafe-right','→','Шаг вправо','Step right'],['right','↷','Повернуть направо','Turn right']].map(([id,arrow,ru,en])=>`<button data-street-move=${id} aria-label="${gmNative(ru,en)}">${arrow}</button>`).join('')}</div><div class=street-look><button data-street-move=look-up aria-label="${gmNative('Посмотреть вверх','Look up')}">⌃</button><button data-street-move=look-down aria-label="${gmNative('Посмотреть вниз','Look down')}">⌄</button></div><button class=street-walk-door hidden data-object-label="${abEscape(DATA.sceneBo[p.target])}" aria-label="${gmNative('Подойти к входу','Approach the entrance')}"></button>`;splitWalkView(view,'.street-first-person,.street-landmark-labels,.street-walk-door');document.getElementById('game-shell').append(view);streetWalkView=view;streetWalkCamera={x:l.x+.5,y:l.y+.5,a:l.heading*Math.PI/2-Math.PI/2,pitch:l.pitch||0};document.body.classList.add('walking-route');view.querySelectorAll('[data-street-move]').forEach(b=>b.onclick=()=>streetWalkMove(b.dataset.streetMove));view.querySelector('.street-first-person').onkeydown=e=>{const action=({ArrowUp:'forward',w:'forward',W:'forward',ArrowDown:'back',s:'back',S:'back',ArrowLeft:'left',a:'strafe-left',A:'strafe-left',ArrowRight:'right',d:'strafe-right',D:'strafe-right',PageUp:'look-up',PageDown:'look-down',q:'left',Q:'left',e:'right',E:'right'})[e.key];if(action){e.preventDefault();streetWalkMove(action);}};view.querySelector('.street-map-object').onclick=()=>streetWalkPaper('scheme');view.querySelector('.street-notebook-object').onclick=()=>streetWalkPaper('describe');view.querySelector('.street-walk-door').onclick=()=>streetWalkFinish();view.querySelector('.street-phone-object').onclick=()=>{streetWalkHide();lifePhonePick();};GameHotspotCaptions.hide();streetWalkResolution();Promise.all([GameArtV2.ready,new Promise(resolve=>{if(routeAtlas.complete&&routeAtlas.naturalWidth)resolve();else routeAtlas.addEventListener('load',resolve,{once:true});}),new Promise(resolve=>{if(routeSprites.complete&&routeSprites.naturalWidth)resolve();else routeSprites.addEventListener('load',resolve,{once:true});})]).then(()=>{if(streetWalkView===view){streetWalkPrepareTextures();streetWalkPaint();}});view.querySelector('.street-first-person').focus();save();}
++ function streetWalkShow(){streetWalkHide();const l=streetWalkVisualLeg();if(!l)return;const p=streetWalkVisualPlan(),view=document.createElement('section');view.className='street-walk-view';view.setAttribute('aria-label',gmNative('Пешая дорога по улицам','Walk through the streets'));view.innerHTML=`<canvas class=street-first-person tabindex=0 aria-label="${gmNative('Улица. W A S D — шаги, стрелки и Q E — повороты, Page Up и Page Down — взгляд.','Street. W A S D take steps, arrows and Q E turn, Page Up and Page Down look.')}" role=application></canvas><div class=street-landmark-labels></div><div class=street-goal><span class=bo>${abEscape(GameRouteLanguage.goal(state.travel.trip.originZone||state.travel.trip.origin,p.target,DATA))}</span><time>${gameSnapshot().display}</time></div><button class=street-map-object data-object-label="${abEscape(GameObjectLabels.get('citymap'))}" aria-label="${gmNative('Развернуть схему дороги','Unfold the route map')}"><img src="${GameWorld.icon('map')}" alt=""></button><button class=street-notebook-object data-object-label="${abEscape(DATA.objectBo.book)}" aria-label="${gmNative('Взять блокнот и описать дорогу','Take my notebook and describe the route')}"><img src="${GameArtV2.cropCanvas('room-details',1)?.toDataURL('image/png')}" alt=""></button><aside class=street-paper hidden data-native-ui></aside><button class=street-phone-object data-object-label="${abEscape(DATA.objectBo.pocketphone||DATA.objectBo.phone)}" aria-label="${gmNative('Взять телефон','Open my phone')}"><img src="${GameArtV2.cropCanvas('details',2)?.toDataURL('image/png')||GameWorld.icon('phone')}" alt=""></button><div class=street-movement>${[['strafe-left','←','Шаг влево','Step left'],['left','↶','Повернуть налево','Turn left'],['forward','↑','Шаг вперёд','Step forward'],['back','↓','Шаг назад','Step back'],['strafe-right','→','Шаг вправо','Step right'],['right','↷','Повернуть направо','Turn right']].map(([id,arrow,ru,en])=>`<button data-street-move=${id} aria-label="${gmNative(ru,en)}">${arrow}</button>`).join('')}</div><div class=street-look><button data-street-move=look-up aria-label="${gmNative('Посмотреть вверх','Look up')}">⌃</button><button data-street-move=look-down aria-label="${gmNative('Посмотреть вниз','Look down')}">⌄</button></div><button class=street-walk-door hidden data-object-label="${abEscape(DATA.sceneBo[p.target])}" aria-label="${gmNative('Подойти к входу','Approach the entrance')}"></button>`;splitWalkView(view,'.street-first-person,.street-landmark-labels,.street-walk-door');document.getElementById('game-shell').append(view);streetWalkView=view;streetWalkCamera={x:l.x+.5,y:l.y+.5,a:l.heading*Math.PI/2-Math.PI/2,pitch:l.pitch||0};document.body.classList.add('walking-route');GameWeatherOverlay.mount(view.querySelector('.walk-picture'),()=>({...GameWeather.context(state,DATA),scene:'street'}),{owner:'route',sky:true});view.querySelectorAll('[data-street-move]').forEach(b=>b.onclick=()=>streetWalkMove(b.dataset.streetMove));view.querySelector('.street-first-person').onkeydown=e=>{const action=({ArrowUp:'forward',w:'forward',W:'forward',ArrowDown:'back',s:'back',S:'back',ArrowLeft:'left',a:'strafe-left',A:'strafe-left',ArrowRight:'right',d:'strafe-right',D:'strafe-right',PageUp:'look-up',PageDown:'look-down',q:'left',Q:'left',e:'right',E:'right'})[e.key];if(action){e.preventDefault();streetWalkMove(action);}};view.querySelector('.street-map-object').onclick=()=>streetWalkPaper('scheme');view.querySelector('.street-notebook-object').onclick=()=>streetWalkPaper('describe');view.querySelector('.street-walk-door').onclick=()=>streetWalkFinish();view.querySelector('.street-phone-object').onclick=()=>{streetWalkHide();lifePhonePick();};GameHotspotCaptions.hide();streetWalkResolution();Promise.all([GameArtV2.ready,new Promise(resolve=>{if(routeAtlas.complete&&routeAtlas.naturalWidth)resolve();else routeAtlas.addEventListener('load',resolve,{once:true});}),new Promise(resolve=>{if(routeSprites.complete&&routeSprites.naturalWidth)resolve();else routeSprites.addEventListener('load',resolve,{once:true});})]).then(()=>{if(streetWalkView===view){streetWalkPrepareTextures();streetWalkPaint();}});view.querySelector('.street-first-person').focus();save();}
+@@ -2528 +2528 @@
+- function vehicleRideHide(){vehicleResizeObserver?.disconnect();vehicleResizeObserver=null;clearTimeout(vehicleRideTimer);vehicleRideTimer=null;if(vehicleRideAnimation)cancelAnimationFrame(vehicleRideAnimation);vehicleRideAnimation=0;vehicleRideView?.remove();vehicleRideView=null;document.body.classList.remove('vehicle-route');}
++ function vehicleRideHide(){if(vehicleRideView)GameWeatherAudio.leave('route');vehicleResizeObserver?.disconnect();vehicleResizeObserver=null;clearTimeout(vehicleRideTimer);vehicleRideTimer=null;if(vehicleRideAnimation)cancelAnimationFrame(vehicleRideAnimation);vehicleRideAnimation=0;vehicleRideView?.remove();vehicleRideView=null;document.body.classList.remove('vehicle-route');}
+@@ -2533 +2533 @@
+-  streetWalkMap(g,p,position||r,w,h,{route:false,vehicle:r.mode==='bus'?3:r.mode==='taxi'?4:5,view:vehicleMapCamera});const {size,ox,oy}=streetMapMetrics(p,w,h,vehicleMapCamera);if(r.mode==='bus')for(const stop of r.stops){const [x,y]=p.path[stop.index];g.fillStyle='#f5e5bc';g.strokeStyle='#6a7555';g.lineWidth=1.5;g.beginPath();g.roundRect(ox+(x+.15)*size,oy+(y+.05)*size,size*.7,size*.22,size*.035);g.fill();g.stroke();g.font=Math.max(10,size*.17)+'px '+getComputedStyle(document.documentElement).getPropertyValue('--bo');g.textAlign='center';g.fillStyle='#304d40';g.fillText(DATA.sceneBo[stop.scene],ox+(x+.5)*size,oy+(y+.21)*size,size*.64);}GameWeatherArt.route(g,GameWeather.context(state,DATA),{width:w,height:h,frame:Math.floor(performance.now()/90),topDown:true});const nodes=GameSpatialRoute.objects(p,position||r),q=r.quiz,layer=vehicleRideView.querySelector('.vehicle-map-objects');layer.inert=!!position;layer.replaceChildren();for(const node of nodes){const label=GameRouteLanguage.objectLabel(node,r.mode),x=(ox+node.x*size)/ratio,y=(oy+node.y*size)/ratio;if(q&&(q.reference===node.id||q.reference2===node.id)){g.save();g.strokeStyle='#9a593d';g.lineWidth=Math.max(2,size*.055);g.beginPath();g.ellipse(ox+node.x*size,oy+node.y*size,size*.44,size*.44,0,0,Math.PI*2);g.stroke();g.restore();}const button=document.createElement('button');button.className='vehicle-map-object';button.dataset.spatialTarget=node.id;button.dataset.objectLabel=label;button.setAttribute('aria-label',label);const hit=Math.max(24,size*.8/ratio);button.style.cssText=`left:${x-hit/2}px;top:${y-hit/2}px;width:${hit}px;height:${hit}px;`;button.onclick=()=>{if(!vehicleMapDragged&&r.quiz?.phase==='point')vehicleRideMove('point',node.id);};layer.append(button);}separateRouteTargets(layer);GameHotspotCaptions.schedule();}
++  streetWalkMap(g,p,position||r,w,h,{route:false,vehicle:r.mode==='bus'?3:r.mode==='taxi'?4:5,view:vehicleMapCamera});const {size,ox,oy}=streetMapMetrics(p,w,h,vehicleMapCamera);if(r.mode==='bus')for(const stop of r.stops){const [x,y]=p.path[stop.index];g.fillStyle='#f5e5bc';g.strokeStyle='#6a7555';g.lineWidth=1.5;g.beginPath();g.roundRect(ox+(x+.15)*size,oy+(y+.05)*size,size*.7,size*.22,size*.035);g.fill();g.stroke();g.font=Math.max(10,size*.17)+'px '+getComputedStyle(document.documentElement).getPropertyValue('--bo');g.textAlign='center';g.fillStyle='#304d40';g.fillText(DATA.sceneBo[stop.scene],ox+(x+.5)*size,oy+(y+.21)*size,size*.64);}const nodes=GameSpatialRoute.objects(p,position||r),q=r.quiz,layer=vehicleRideView.querySelector('.vehicle-map-objects');layer.inert=!!position;layer.replaceChildren();for(const node of nodes){const label=GameRouteLanguage.objectLabel(node,r.mode),x=(ox+node.x*size)/ratio,y=(oy+node.y*size)/ratio;if(q&&(q.reference===node.id||q.reference2===node.id)){g.save();g.strokeStyle='#9a593d';g.lineWidth=Math.max(2,size*.055);g.beginPath();g.ellipse(ox+node.x*size,oy+node.y*size,size*.44,size*.44,0,0,Math.PI*2);g.stroke();g.restore();}const button=document.createElement('button');button.className='vehicle-map-object';button.dataset.spatialTarget=node.id;button.dataset.objectLabel=label;button.setAttribute('aria-label',label);const hit=Math.max(24,size*.8/ratio);button.style.cssText=`left:${x-hit/2}px;top:${y-hit/2}px;width:${hit}px;height:${hit}px;`;button.onclick=()=>{if(!vehicleMapDragged&&r.quiz?.phase==='point')vehicleRideMove('point',node.id);};layer.append(button);}separateRouteTargets(layer);GameHotspotCaptions.schedule();}
+@@ -2537 +2537 @@
+- $('#game-shell').append(view);vehicleRideView=view;document.body.classList.add('vehicle-route');vehicleMapGestures(view.querySelector('.vehicle-map'));view.querySelector('.vehicle-map-frame').onclick=vehicleMapToggle;vehicleResizeObserver=new ResizeObserver(()=>vehicleRidePaint());vehicleResizeObserver.observe(view.querySelector('.vehicle-map'));view.querySelector('.vehicle-phone').onclick=()=>{vehicleRideHide();lifePhonePick();};view.querySelector('canvas').onkeydown=e=>{const a=({ArrowUp:'straight',w:'straight',ArrowDown:'back',s:'back',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'})[e.key];if(a&&r.mode!=='bus'){e.preventDefault();vehicleRideMove(a);}};vehicleRideStatus();vehicleRidePaint();GameArtV2.ready.then(()=>{if(vehicleRideView===view){view.querySelector('.vehicle-phone img').src=GameArtV2.cropCanvas('details',2)?.toDataURL('image/png')||GameWorld.icon('phone');vehicleRidePaint();}});vehicleRideSchedule();}
++ $('#game-shell').append(view);vehicleRideView=view;document.body.classList.add('vehicle-route');GameWeatherOverlay.mount(view.querySelector('.vehicle-map'),()=>({...GameWeather.context(state,DATA),scene:'street'}),{owner:'route',sheltered:r.mode!=='bike',topDown:true});vehicleMapGestures(view.querySelector('.vehicle-map'));view.querySelector('.vehicle-map-frame').onclick=vehicleMapToggle;vehicleResizeObserver=new ResizeObserver(()=>vehicleRidePaint());vehicleResizeObserver.observe(view.querySelector('.vehicle-map'));view.querySelector('.vehicle-phone').onclick=()=>{vehicleRideHide();lifePhonePick();};view.querySelector('canvas').onkeydown=e=>{const a=({ArrowUp:'straight',w:'straight',ArrowDown:'back',s:'back',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'})[e.key];if(a&&r.mode!=='bus'){e.preventDefault();vehicleRideMove(a);}};vehicleRideStatus();vehicleRidePaint();GameArtV2.ready.then(()=>{if(vehicleRideView===view){view.querySelector('.vehicle-phone img').src=GameArtV2.cropCanvas('details',2)?.toDataURL('image/png')||GameWorld.icon('phone');vehicleRidePaint();}});vehicleRideSchedule();}
+@@ -2641 +2641 @@
+-function countryCommerceHide(){countryCommerceObserver?.disconnect();countryCommerceObserver=null;clearTimeout(countryCommerceTimer);countryCommerceTimer=null;if(countryCommerceAnimation)cancelAnimationFrame(countryCommerceAnimation);countryCommerceAnimation=0;if(countryCommerceView?.dataset.ownsSceneInert)$('#scene-stage').inert=false;countryCommerceView?.remove();countryCommerceView=null;document.body.classList.remove('country-outing');}
++function countryCommerceHide(){if(countryCommerceView)GameWeatherAudio.leave('outing');countryCommerceObserver?.disconnect();countryCommerceObserver=null;clearTimeout(countryCommerceTimer);countryCommerceTimer=null;if(countryCommerceAnimation)cancelAnimationFrame(countryCommerceAnimation);countryCommerceAnimation=0;if(countryCommerceView?.dataset.ownsSceneInert)$('#scene-stage').inert=false;countryCommerceView?.remove();countryCommerceView=null;document.body.classList.remove('country-outing');}
+--- a/characters-preview.html
++++ b/characters-preview.html
+@@ -7,4 +7,4 @@
+-<link rel="stylesheet" href="assets/regional-gallery.css?v=1.0.8.10">
+-<script src="assets/game-assets.js?v=1.0.8.10" defer></script>
+-<script src="assets/regional-gallery-data.js?v=1.0.8.10" defer></script>
+-<script src="assets/regional-gallery.js?v=1.0.8.10" defer></script>
++<link rel="stylesheet" href="assets/regional-gallery.css?v=1.0.8.11">
++<script src="assets/game-assets.js?v=1.0.8.11" defer></script>
++<script src="assets/regional-gallery-data.js?v=1.0.8.11" defer></script>
++<script src="assets/regional-gallery.js?v=1.0.8.11" defer></script>
+--- a/index.html
++++ b/index.html
+@@ -59 +59 @@
+-   <label class="cat-sound-setting"><input type="checkbox" id="cat-sound-toggle" checked> <span id="cat-sound-label">Звуки кошки</span></label><div class="welcome-start-row"><button id="start-button" class="primary welcome-start" disabled>Начать играть</button><p id="welcome-save-note">Твоя история сохраняется в этом браузере.</p></div>
++   <div class="welcome-sounds"><label class="cat-sound-setting"><input type="checkbox" id="cat-sound-toggle" checked> <span id="cat-sound-label">Звуки животных</span></label><label class="cat-sound-setting"><input type="checkbox" id="weather-sound-toggle" checked> <span id="weather-sound-label">Звуки погоды</span></label></div><div class="welcome-start-row"><button id="start-button" class="primary welcome-start" disabled>Начать играть</button><p id="welcome-save-note">Твоя история сохраняется в этом браузере.</p></div>
+@@ -84,35 +84,35 @@
+-<link rel="stylesheet" href="assets/styles.css?v=1.0.8.10">
+-<link rel="stylesheet" href="assets/book-style.css?v=1.0.8.10">
+-<link rel="stylesheet" href="assets/country-layout.css?v=1.0.8.10">
+-<link rel="stylesheet" href="assets/journey-layout.css?v=1.0.8.10">
+-<script src="assets/game-assets.js?v=1.0.8.10"></script>
+-<script src="assets/js/game-00.js?v=1.0.8.10"></script>
+-<script src="assets/js/game-01.js?v=1.0.8.10"></script>
+-<script src="assets/js/game-02.js?v=1.0.8.10"></script>
+-<script src="assets/js/game-03.js?v=1.0.8.10"></script>
+-<script src="assets/js/game-04.js?v=1.0.8.10"></script>
+-<script src="assets/js/game-05.js?v=1.0.8.10"></script>
+-<script src="assets/js/game-06.js?v=1.0.8.10"></script>
+-<script src="assets/js/game-07.js?v=1.0.8.10"></script>
+-<script src="assets/js/game-08.js?v=1.0.8.10"></script>
+-<script src="assets/js/game-09.js?v=1.0.8.10"></script>
+-<script src="assets/js/game-10.js?v=1.0.8.10"></script>
+-<script src="assets/js/game-11.js?v=1.0.8.10"></script>
+-<script src="assets/js/game-12.js?v=1.0.8.10"></script>
+-<script src="assets/js/game-13.js?v=1.0.8.10"></script>
+-<script src="assets/js/game-14.js?v=1.0.8.10"></script>
+-<script src="assets/js/game-15.js?v=1.0.8.10"></script>
+-<script src="assets/js/game-16.js?v=1.0.8.10"></script>
+-<script src="assets/js/game-17.js?v=1.0.8.10"></script>
+-<script src="assets/js/game-18.js?v=1.0.8.10"></script>
+-<script src="assets/js/game-19.js?v=1.0.8.10"></script>
+-<script src="assets/js/game-20.js?v=1.0.8.10"></script>
+-<script src="assets/js/game-21.js?v=1.0.8.10"></script>
+-<script src="assets/js/game-22.js?v=1.0.8.10"></script>
+-<script src="assets/js/game-23.js?v=1.0.8.10"></script>
+-<script src="assets/js/game-24.js?v=1.0.8.10"></script>
+-<script src="assets/js/game-25.js?v=1.0.8.10"></script>
+-<script src="assets/js/game-26.js?v=1.0.8.10"></script>
+-<script src="assets/js/game-27.js?v=1.0.8.10"></script>
+-<script src="assets/js/game-28.js?v=1.0.8.10"></script>
+-<script src="assets/js/game-29.js?v=1.0.8.10"></script>
++<link rel="stylesheet" href="assets/styles.css?v=1.0.8.11">
++<link rel="stylesheet" href="assets/book-style.css?v=1.0.8.11">
++<link rel="stylesheet" href="assets/country-layout.css?v=1.0.8.11">
++<link rel="stylesheet" href="assets/journey-layout.css?v=1.0.8.11">
++<script src="assets/game-assets.js?v=1.0.8.11"></script>
++<script src="assets/js/game-00.js?v=1.0.8.11"></script>
++<script src="assets/js/game-01.js?v=1.0.8.11"></script>
++<script src="assets/js/game-02.js?v=1.0.8.11"></script>
++<script src="assets/js/game-03.js?v=1.0.8.11"></script>
++<script src="assets/js/game-04.js?v=1.0.8.11"></script>
++<script src="assets/js/game-05.js?v=1.0.8.11"></script>
++<script src="assets/js/game-06.js?v=1.0.8.11"></script>
++<script src="assets/js/game-07.js?v=1.0.8.11"></script>
++<script src="assets/js/game-08.js?v=1.0.8.11"></script>
++<script src="assets/js/game-09.js?v=1.0.8.11"></script>
++<script src="assets/js/game-10.js?v=1.0.8.11"></script>
++<script src="assets/js/game-11.js?v=1.0.8.11"></script>
++<script src="assets/js/game-12.js?v=1.0.8.11"></script>
++<script src="assets/js/game-13.js?v=1.0.8.11"></script>
++<script src="assets/js/game-14.js?v=1.0.8.11"></script>
++<script src="assets/js/game-15.js?v=1.0.8.11"></script>
++<script src="assets/js/game-16.js?v=1.0.8.11"></script>
++<script src="assets/js/game-17.js?v=1.0.8.11"></script>
++<script src="assets/js/game-18.js?v=1.0.8.11"></script>
++<script src="assets/js/game-19.js?v=1.0.8.11"></script>
++<script src="assets/js/game-20.js?v=1.0.8.11"></script>
++<script src="assets/js/game-21.js?v=1.0.8.11"></script>
++<script src="assets/js/game-22.js?v=1.0.8.11"></script>
++<script src="assets/js/game-23.js?v=1.0.8.11"></script>
++<script src="assets/js/game-24.js?v=1.0.8.11"></script>
++<script src="assets/js/game-25.js?v=1.0.8.11"></script>
++<script src="assets/js/game-26.js?v=1.0.8.11"></script>
++<script src="assets/js/game-27.js?v=1.0.8.11"></script>
++<script src="assets/js/game-28.js?v=1.0.8.11"></script>
++<script src="assets/js/game-29.js?v=1.0.8.11"></script>

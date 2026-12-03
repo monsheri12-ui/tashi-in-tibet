@@ -78,36 +78,39 @@ if __name__ == "__main__":
     parser.add_argument("--objects", action="store_true")
     parser.add_argument("--lighting", action="store_true")
     parser.add_argument("--light-edges", action="store_true")
+    parser.add_argument("--weather-frames", action="store_true")
     args = parser.parse_args()
     info = json.loads(META.read_bytes())
     patch = PATCH
     stages = []
-    if args.shop_practice or args.scene_captions or args.learning_album or args.startup or args.viewport or args.panorama or args.playfield or args.branches or args.evening or args.pagination or args.objects or args.lighting or args.light_edges:
+    if args.shop_practice or args.scene_captions or args.learning_album or args.startup or args.viewport or args.panorama or args.playfield or args.branches or args.evening or args.pagination or args.objects or args.lighting or args.light_edges or args.weather_frames:
         stages.append("shop-practice")
-    if args.scene_captions or args.learning_album or args.startup or args.viewport or args.panorama or args.playfield or args.branches or args.evening or args.pagination or args.objects or args.lighting or args.light_edges:
+    if args.scene_captions or args.learning_album or args.startup or args.viewport or args.panorama or args.playfield or args.branches or args.evening or args.pagination or args.objects or args.lighting or args.light_edges or args.weather_frames:
         stages.append("scene-captions")
-    if args.learning_album or args.startup or args.viewport or args.panorama or args.playfield or args.branches or args.evening or args.pagination or args.objects or args.lighting or args.light_edges:
+    if args.learning_album or args.startup or args.viewport or args.panorama or args.playfield or args.branches or args.evening or args.pagination or args.objects or args.lighting or args.light_edges or args.weather_frames:
         stages.append("learning-album")
-    if args.startup or args.viewport or args.panorama or args.playfield or args.branches or args.evening or args.pagination or args.objects or args.lighting or args.light_edges:
+    if args.startup or args.viewport or args.panorama or args.playfield or args.branches or args.evening or args.pagination or args.objects or args.lighting or args.light_edges or args.weather_frames:
         stages.append("startup")
-    if args.viewport or args.panorama or args.playfield or args.branches or args.evening or args.pagination or args.objects or args.lighting or args.light_edges:
+    if args.viewport or args.panorama or args.playfield or args.branches or args.evening or args.pagination or args.objects or args.lighting or args.light_edges or args.weather_frames:
         stages.append("viewport")
-    if args.panorama or args.playfield or args.branches or args.evening or args.pagination or args.objects or args.lighting or args.light_edges:
+    if args.panorama or args.playfield or args.branches or args.evening or args.pagination or args.objects or args.lighting or args.light_edges or args.weather_frames:
         stages.append("panorama")
-    if args.playfield or args.branches or args.evening or args.pagination or args.objects or args.lighting or args.light_edges:
+    if args.playfield or args.branches or args.evening or args.pagination or args.objects or args.lighting or args.light_edges or args.weather_frames:
         stages.append("playfield")
-    if args.branches or args.evening or args.pagination or args.objects or args.lighting or args.light_edges:
+    if args.branches or args.evening or args.pagination or args.objects or args.lighting or args.light_edges or args.weather_frames:
         stages.append("branches")
-    if args.evening or args.pagination or args.objects or args.lighting or args.light_edges:
+    if args.evening or args.pagination or args.objects or args.lighting or args.light_edges or args.weather_frames:
         stages.append("evening")
-    if args.pagination or args.objects or args.lighting or args.light_edges:
+    if args.pagination or args.objects or args.lighting or args.light_edges or args.weather_frames:
         stages.append("pagination")
-    if args.objects or args.lighting or args.light_edges:
+    if args.objects or args.lighting or args.light_edges or args.weather_frames:
         stages.append("objects")
-    if args.lighting or args.light_edges:
+    if args.lighting or args.light_edges or args.weather_frames:
         stages.append("lighting")
-    if args.light_edges:
+    if args.light_edges or args.weather_frames:
         stages.append("light-edges")
+    if args.weather_frames:
+        stages.append("weather-frames")
     for stage in stages:
         update = json.loads((FILES / (stage + ".json")).read_bytes())
         info = {"pages": info["pages"], "before": {**info["before"], **info["changes"]}, **update}
