@@ -1,0 +1,484 @@
+--- a/assets/journey-layout.css
++++ b/assets/journey-layout.css
+@@ -768,0 +769,146 @@
++
++/* Keep the full silhouette inside the logo at phone sizes. */
++#scene-caption-line:empty,:is(#game-app,#modal[data-page-dialogue]) #answer-pages[hidden],:is(#game-app,#modal[data-page-dialogue]) #answer-pages [hidden],#game-app .pet-request-link[hidden]{display:none!important}
++#game-app #game-shell [data-page-action]{display:none!important}
++:is(#game-app,#modal[data-page-dialogue]) #answer-pages{box-sizing:border-box;display:flex;flex:none;align-items:center;gap:4px;width:100%;padding:2px 8px max(2px,env(safe-area-inset-bottom));background:#efdfc3;border-top:1px solid #b79569;color:#513a2b}
++#answer-pages button{min-width:44px;min-height:44px;max-width:100%;padding:0 9px;border:1px solid #b59165;border-radius:5px;background:#fff6e5;color:#65442e;line-height:1.2}
++#answer-pages :is(#answer-previous,#answer-more){font:25px/1 Georgia,serif}
++#answer-pages button:disabled{opacity:.45}
++#answer-pages button:focus-visible,.pet-request-link:focus-visible{outline:2px solid #75452f;outline-offset:-3px}
++#answer-pages output{min-width:3em;text-align:center;font:14px/1.35 system-ui,sans-serif;font-variant-numeric:tabular-nums}
++:is(#game-app,#modal[data-page-dialogue]) #answer-pages #answer-confirm{margin-inline-start:auto;padding-inline:9px;background:#81492f;color:#fff6e4;border-color:#68402d;font-weight:650}
++:is(#game-app,#modal[data-page-dialogue]) #answer-pages #answer-confirm[lang=bo]{font:22px/1.65 Tibetan,serif}
++#game-app #game-shell[data-page-reader] #dialogue-scroll{flex:1 1 0;min-height:0;scroll-behavior:auto;overflow-anchor:none}
++#game-app #game-shell[data-page-reader] #challenge :is(button,label,.bo,.option,.phrase){min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
++#game-app #game-shell[data-page-reader] #challenge :is(.option,.resident-name-variants button,.resident-topics button,.culture-panel button,.usha-actions button,.resident-meaning-options label,.regional-meaning label){min-height:44px}
++#game-app #game-shell[data-page-reader] #challenge :is(.resident-name-variants,.resident-topics,.usha-actions,.cinema-session-list,.food-grid,.transport-grid,.destination-grid){grid-template-columns:minmax(0,1fr)}
++#game-app #game-shell[data-page-reader] #challenge :is(.resident-name-variants,.resident-topics,.usha-actions,.cinema-session-list,.food-grid) button{height:auto}
++#game-app .pet-request-link{display:block;min-height:44px;padding:4px 9px;margin-block:2px 4px;color:#573b28;background:#fff6e3;border:1px solid #aa895f;border-radius:4px}
++#game-app .pet-request-link[lang=bo]{font:22px/1.7 Tibetan,serif}
++@container(max-width:679px){
++ #game-app #scene-caption-line:not(:empty){min-width:0;flex:1 1 60px;align-self:center}
++ #game-app #game-shell .dialogue-bar:has(#scene-caption-line #object-tooltip:not([hidden])) :is(#panel-objective,#scene-top,#dialogue-context){display:none!important}
++ #game-app #game-shell[data-reading-task=clock] #scene-caption-line{grid-area:1/2}
++ #game-app #game-shell #scene-caption-line #object-tooltip{display:block;position:static!important;inset:auto!important;max-width:none!important;width:auto;min-width:0;padding:2px 3px;margin:0;background:none;color:#503a29;border:0;box-shadow:none;transform:none;text-align:start;white-space:normal;overflow-wrap:anywhere;pointer-events:none}
++ #game-app #scene-caption-line .bo{font:21px/1.55 Tibetan,serif}
++ #game-app #scene-caption-line .hotspot-native{font:13px/1.25 system-ui,sans-serif}
++ #game-app #scene-caption-line br{display:none}
++ #game-app #scene-caption-line small{margin-inline-start:5px}
++ #game-app #scene-caption-line:has(#object-tooltip[hidden]){display:none}
++}
++@media(orientation:landscape) and (max-height:480px){
++ @container(min-width:451px) and (max-width:679px){
++  #game-app #game-shell[data-reading-task=clock] #scene-caption-line{grid-area:2/1/3/3}
++ }
++}
++/* The HUD is a sibling of the size container that holds the scene. */
++@media(max-width:679px){
++ #game-app .game-hud .brand-mark{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;flex:0 0 32px;width:32px;height:40px;overflow:visible;border-radius:0}
++ #game-app .game-hud .brand-mark #mascot{display:block;width:28px;height:36px;max-width:100%;max-height:36px;object-fit:contain;object-position:center}
++}
++:is(#game-app #game-shell[data-page-reader],#modal[data-page-dialogue]) #answer-pages :is(#answer-previous,#answer-more){
++ position:relative;display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;min-height:44px;padding:0;
++ font-size:0!important;line-height:0!important;color:#65442e;
++}
++:is(#game-app,#modal[data-page-dialogue]) #answer-pages :is(#answer-previous,#answer-more)::before{
++ content:"";display:block;width:9px;height:9px;border-block-start:2px solid currentColor;border-inline-end:2px solid currentColor;transform:rotate(45deg)
++}
++:is(#game-app,#modal[data-page-dialogue]) #answer-pages #answer-previous::before{transform:rotate(-135deg)}
++:is(#game-app #game-shell,#modal[data-page-dialogue]) #answer-pages #answer-confirm[lang=bo]{height:auto;min-height:44px;flex:0 1 auto;min-width:0;white-space:normal;font-size:21px!important;line-height:1.6!important}
++#game-app #game-shell[data-page-reader] #challenge :is(.option[lang=bo],button.bo,.option .bo,.resident-conversation button .bo,.usha-actions button .bo,.cinema-session-list .bo){font-size:22px!important;line-height:1.65!important}
++#game-app #game-shell[data-page-reader] #challenge .option[lang=bo]{padding-block:3px;padding-inline:22px 7px}
++#game-app #game-shell[data-page-reader] #challenge :is(.resident-name-variants,.resident-topics,.resident-meaning-options,.regional-meaning){gap:5px;margin-block:5px}
++#game-app #game-shell[data-page-reader] #challenge :is(.resident-conversation,.resident-heading,.resident-reply>p.bo,.regional-story,.regional-story>p.bo,.resident-topics-menu summary){color:#493727}
++#game-app #game-shell[data-page-reader] #challenge :is(.resident-heading,.resident-reply){margin-block:4px}
++#game-app #game-shell[data-page-reader] #challenge :is(.resident-meaning-options,.regional-meaning) label{margin:0;padding:6px 8px;align-items:center;font:16px/1.4 system-ui,Tibetan,sans-serif}
++#game-app #game-shell[data-page-reader] #challenge .resident-heading img{width:40px;height:54px;flex:0 0 40px}
++#game-app #game-shell[data-page-reader] #challenge .resident-heading .bo{font-size:21px!important;line-height:1.6!important}
++#game-app #game-shell .dialogue-bar #question-page[hidden]{display:none}
++#game-app #game-shell .dialogue-bar #question-page{flex:0 1 auto;max-width:40%;min-height:44px;padding:1px 6px;color:#65442e;border:0;background:none;text-decoration:underline;text-underline-offset:3px;font-size:14px}
++#game-app #game-shell .dialogue-bar #question-page[lang=bo]{font:21px/1.6 var(--bo)!important}
++#game-app #game-shell[data-page-reader] #challenge :is(.transport-grid,.destination-grid,.food-grid) button{
++ display:grid;grid-template-columns:44px minmax(0,1fr);grid-auto-flow:row;align-content:center;align-items:center;
++ gap:1px 7px;padding:5px 8px;min-height:52px;height:auto;text-align:start;
++}
++#game-app #game-shell[data-page-reader] #challenge :is(.transport-grid,.destination-grid,.food-grid) button>*{grid-column:2;min-width:0;margin:0;white-space:normal}
++#game-app #game-shell[data-page-reader] #challenge :is(.transport-grid,.destination-grid,.food-grid) button>img{grid-column:1;grid-row:1/span 4;width:44px;height:44px;object-fit:contain}
++#game-app #game-shell[data-page-reader] #challenge :is(.transport-grid,.destination-grid,.food-grid) button .bo{font:22px/1.65 var(--bo)!important}
++@media(orientation:landscape) and (max-height:480px){
++ @container(min-width:451px) and (max-width:679px){
++  #game-app #game-shell[data-page-reader]{--strip-beside:1}
++  #game-app #game-shell[data-page-reader] #dialogue-dock{display:grid;grid-template-columns:clamp(104px,21cqw,135px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
++  #game-app #game-shell[data-page-reader] .dialogue-bar{grid-area:1/1/3/2;display:flex;flex-wrap:wrap;align-content:center;align-items:center;align-self:stretch;justify-content:center;gap:1px;padding:1px 3px;overflow:auto}
++  #game-app #game-shell[data-page-reader] #question-page{max-width:none}
++  #game-app #game-shell[data-page-reader] #dialogue-scroll{grid-area:1/2;height:100%}
++  :is(#game-app #game-shell[data-page-reader],#modal[data-page-dialogue]) #answer-pages{grid-area:2/2}
++  #game-app #game-shell[data-page-reader] #scene-toast.show{grid-area:1/1;align-self:start;z-index:1}
++ }
++}
++@media(max-width:450px) and (orientation:portrait) and (max-height:700px){
++ #welcome .welcome-frame{grid-template-rows:clamp(76px,16dvh,102px) minmax(min-content,1fr)}
++ #welcome .welcome-title-block{padding:7px 11px 2px}
++ #welcome .welcome-title-block .welcome-bo{font-size:18px;line-height:1.7}
++ #welcome .welcome-journey{top:5px;bottom:5px;inset-inline-start:auto;inset-inline-end:4%;height:auto;width:22%}
++ #welcome #welcome-fox{width:100%;height:100%;object-fit:contain;object-position:right bottom}
++}
++#modal[data-page-dialogue][open]{
++ position:fixed;inset:var(--dialogue-top) 0 auto;box-sizing:border-box;width:100%;height:var(--dialogue-height);max-width:none;max-height:none;
++ margin:0;padding:0;display:flex;flex-direction:column;overflow:hidden;border:0;border-top:2px solid #ac865d;border-radius:0;background:#fbefd9;color:#493727;
++}
++#modal[data-page-dialogue]::backdrop{background:transparent;backdrop-filter:none}
++#modal[data-page-dialogue] .modal-head{position:static;flex:none;display:flex;align-items:center;gap:4px;min-height:44px;margin:0;padding:1px 6px;border-bottom:1px solid #c5ac84;background:#efddbd}
++#modal[data-page-dialogue] .modal-head h2{flex:1;min-width:0;margin:0;font-size:17px;line-height:1.35}
++#modal[data-page-dialogue] #modal-body{flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain;overflow-anchor:none;padding:3px 8px}
++#modal[data-page-dialogue] [data-page-action],#modal[data-page-dialogue] #question-page[hidden]{display:none!important}
++#modal[data-page-dialogue] #question-page{min-height:44px;max-width:35%;border:0;background:transparent;color:#63422e;text-decoration:underline}
++#modal[data-page-dialogue] #modal-body button{min-height:44px;white-space:normal;overflow-wrap:anywhere}
++#modal[data-page-dialogue] #modal-body :is(.bo,button[lang=bo]){font:22px/1.68 var(--bo)!important}
++#modal[data-page-dialogue] .shop-answers{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
++#modal[data-page-dialogue] #modal-study-tools:not([hidden]){flex:none;margin:0;padding:2px 6px}
++#game-app #game-shell .dialogue-bar #pet-request[hidden]{display:none!important}
++#game-app #game-shell .dialogue-bar #pet-request{display:grid;place-items:center;flex:0 0 44px;box-sizing:border-box;width:44px;height:44px;min-height:44px;padding:2px;background:#fbf0db;border:1px solid #ad9169;border-radius:5px}
++#pet-request .pet-request-icon{display:block;position:static;width:33px;height:20px}
++@container(max-width:679px){
++ #game-app #game-shell[data-reading-task=clock] .dialogue-bar:has(#pet-request:not([hidden])){grid-template-columns:clamp(52px,16cqw,64px) minmax(0,1fr) auto auto auto}
++ #game-app #game-shell[data-reading-task=clock] #pet-request{grid-area:1/4}
++ #game-app #game-shell[data-reading-task=clock] .dialogue-bar:has(#pet-request:not([hidden])) #reading-help-toggle{grid-area:1/5}
++}
++@media(orientation:landscape) and (max-height:480px){
++ @container(min-width:451px) and (max-width:679px){
++  #game-app #game-shell[data-reading-task=clock] .dialogue-bar:has(#pet-request:not([hidden])){grid-template-columns:52px 44px}
++  #game-app #game-shell[data-reading-task=clock] .dialogue-bar:has(#pet-request:not([hidden])) #reading-dial{grid-area:1/1}
++  #game-app #game-shell[data-reading-task=clock] #pet-request{grid-area:1/2}
++  #game-app #game-shell[data-reading-task=clock] .dialogue-bar:has(#pet-request:not([hidden])) #reading-help-toggle{grid-area:3/2}
++ }
++}
++#modal[data-page-dialogue]:not([data-read-question]) > #modal-study-tools{display:none}
++#modal[data-page-dialogue] .doctor-desk{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
++#modal[data-page-dialogue] .doctor-desk .doctor-object{display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center;align-content:center;gap:1px 8px;text-align:start;padding:5px!important}
++#modal[data-page-dialogue] .doctor-object :is(.doctor-chart-cover,.doctor-symptom-picture){width:46px;height:54px;min-height:0;grid-column:1;grid-row:1/span 3}
++#modal[data-page-dialogue] .doctor-object :is(small,strong){grid-column:2;margin:0;font-size:15px;line-height:1.35}
++#modal[data-page-dialogue] .doctor-module [data-doctor-select]{padding:3px 5px!important;min-height:44px}
++#modal[data-page-dialogue] [data-doctor-select] .doctor-symptom-picture{width:100%;height:57px;min-height:0}
++#modal[data-page-dialogue] #modal-body .option{padding-block:4px}
++#game-app #game-shell[data-page-reader] #challenge .walk-buttons{grid-template-columns:minmax(0,1fr);gap:4px}
++#game-app #game-shell[data-page-reader] .walk-buttons button .bo{font:22px/1.65 var(--bo)!important}
++#game-app #game-shell[data-page-reader] #challenge .comparison-pair{grid-template-columns:minmax(0,1fr);gap:4px}
++#game-app #game-shell[data-page-reader] #challenge .comparison-card{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-content:center;align-items:center;gap:0 6px;text-align:start;min-height:44px;padding:3px 5px}
++#game-app #game-shell[data-page-reader] .comparison-card img{width:36px;height:36px;max-height:36px;object-fit:contain;grid-column:1;grid-row:1/span 2;margin:0}
++#game-app #game-shell[data-page-reader] .comparison-card .bo{grid-column:2;font:22px/1.6 var(--bo)!important}
++#game-app #game-shell[data-page-reader] .comparison-card small{grid-column:3;grid-row:1/span 2;font-size:12px;line-height:1.35}
++#modal[data-page-dialogue][open]{gap:0}
++#modal[data-page-dialogue] #modal-body,#modal[data-page-dialogue] #modal-study-tools{margin:0}
++#modal[data-page-dialogue] .modal-head :is(#modal-close,#question-page){box-sizing:border-box;min-height:44px;height:44px;margin:0;padding:1px 6px;line-height:1.25}
++#modal[data-page-dialogue] #modal-close{width:44px;min-width:44px}
++@media(min-width:451px) and (max-width:679px) and (orientation:landscape) and (max-height:480px){
++ #modal[data-page-dialogue][open]{display:grid;grid-template-columns:clamp(106px,21vw,136px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
++ #modal[data-page-dialogue] .modal-head{grid-area:1/1/3/2;align-content:center;justify-content:center;align-items:center;flex-wrap:wrap;gap:1px 3px;overflow:auto;padding:2px}
++ #modal[data-page-dialogue] #modal-title{flex:1 1 100%;text-align:center;line-height:1.28;font-size:15px}
++ #modal[data-page-dialogue] .modal-head #question-page{max-width:100%;min-width:44px}
++ #modal[data-page-dialogue] #modal-body{grid-area:1/2;height:100%;border-inline-start:1px solid #bc9c70}
++ #modal[data-page-dialogue] #answer-pages{grid-area:2/2}
++ #modal[data-page-dialogue][data-read-question]:has(#modal-study-tools:not([hidden])){grid-template-rows:auto minmax(0,1fr) auto}
++ #modal[data-page-dialogue][data-read-question] #modal-study-tools:not([hidden]){grid-area:1/2}
++ #modal[data-page-dialogue][data-read-question]:has(#modal-study-tools:not([hidden])) #modal-body{grid-area:2/2}
++ #modal[data-page-dialogue][data-read-question]:has(#modal-study-tools:not([hidden])) #answer-pages{grid-area:3/2}
++}
+--- a/assets/js/game-08.js
++++ b/assets/js/game-08.js
+@@ -452,2 +452,2 @@
+- function draw({g,scene,task,effects,fox,frame,hotspot,width,layer=(name,draw)=>draw(g),foreground=draw=>draw(g),careVisual=null,catPosition=null}){
+-  const d=effects.usha;if(!d){if(typeof GameDogAudio!=='undefined')GameDogAudio.stop();return;}
++ function draw({g,scene,task,effects,fox,frame,hotspot,width,layer=(name,draw)=>draw(g),foreground=draw=>draw(g),careVisual=null,catPosition=null,onNeed=()=>false}){
++  const d=effects.usha;if(!d){onNeed('');if(typeof GameDogAudio!=='undefined')GameDogAudio.stop();return;}
+@@ -455 +455 @@
+-  const stimulus=typeof GameDogAudio==='undefined'?null:GameDogAudio.tick(d,{scene,task,visible:visible&&!document.hidden,onSoundPlayed:()=>binding?.onChange()});if(!visible){position=null;sceneBefore=scene;settleStarted=null;nearHold=null;homeNearRoute=null;if(contactClock)contactClock.cancelled=true;return;}
++  const stimulus=typeof GameDogAudio==='undefined'?null:GameDogAudio.tick(d,{scene,task,visible:visible&&!document.hidden,onSoundPlayed:()=>binding?.onChange()});if(!visible){onNeed('');position=null;sceneBefore=scene;settleStarted=null;nearHold=null;homeNearRoute=null;if(contactClock)contactClock.cancelled=true;return;}
+@@ -457,0 +458,2 @@
++  const request=home&&['feed','water'].includes(d.ai.request)?d.ai.request:'';
++  const needInPanel=onNeed(request);
+@@ -532 +534 @@
+-  if(bounds){const point={idle:[.07,.33],run:[.016,.37],sit:[.04,.30],sniff:[.10,.93],belly:[.30,.68],rest:[.80,.70]}[key]||[.07,.33],mouthX=x+(point[0]-.5)*bounds.w*(flip?-1:1),mouthY=y-(1-point[1])*bounds.h;if(giving){const transfer=smooth((phase-.35)/.4);handoffBall={x:mix(mouthX,fox.x+10,transfer),y:mix(mouthY,fox.y-22,transfer)};toy(g,'ball',handoffBall.x,handoffBall.y,.48);}else if(hasBall)toy(g,'ball',mouthX,mouthY,.48);if(d.shownToy&&d.shownToy!=='ball')toy(g,d.shownToy,mouthX,mouthY,.56);const requesting=home&&['feed','water'].includes(d.ai.request),extra=requesting?29:0;if(requesting){const bx=clamp(x-15,3,width-33),by=Math.max(3,y-bounds.h-28);A.edged(g,bx,by,30,22,'#fff3d7','#8c7652');A.polygon(g,[[bx+8,by+22],[bx+11,by+26],[bx+16,by+22]],'#fff3d7');GameArtV2.sprite(g,'care',d.ai.request==='feed'?5:7,bx+3,by+4,24,14);}hotspot('usha','Собака',x,y-(bounds.h+extra)/2,Math.max(25,bounds.w+4),Math.max(24,bounds.h+extra+4),'ཁྱི།');}
++  if(bounds){const point={idle:[.07,.33],run:[.016,.37],sit:[.04,.30],sniff:[.10,.93],belly:[.30,.68],rest:[.80,.70]}[key]||[.07,.33],mouthX=x+(point[0]-.5)*bounds.w*(flip?-1:1),mouthY=y-(1-point[1])*bounds.h;if(giving){const transfer=smooth((phase-.35)/.4);handoffBall={x:mix(mouthX,fox.x+10,transfer),y:mix(mouthY,fox.y-22,transfer)};toy(g,'ball',handoffBall.x,handoffBall.y,.48);}else if(hasBall)toy(g,'ball',mouthX,mouthY,.48);if(d.shownToy&&d.shownToy!=='ball')toy(g,d.shownToy,mouthX,mouthY,.56);const requesting=!!request&&!needInPanel,extra=requesting?29:0;if(requesting){const bx=clamp(x-15,3,width-33),by=Math.max(3,y-bounds.h-28);A.edged(g,bx,by,30,22,'#fff3d7','#8c7652');A.polygon(g,[[bx+8,by+22],[bx+11,by+26],[bx+16,by+22]],'#fff3d7');GameArtV2.sprite(g,'care',d.ai.request==='feed'?5:7,bx+3,by+4,24,14);}hotspot('usha','Собака',x,y-(bounds.h+extra)/2,Math.max(25,bounds.w+4),Math.max(24,bounds.h+extra+4),'ཁྱི།');}
+@@ -779 +781 @@
+- function hide(){owner=null;if(tip)tip.hidden=true;}
++ function hide(){owner?.removeAttribute('aria-describedby');owner=null;if(tip)tip.hidden=true;}
+@@ -786,0 +789,4 @@
++  const panel=document.getElementById('dialogue-dock'),slot=document.getElementById('scene-caption-line');
++  const compact=slot&&panel.offsetWidth>0&&document.getElementById('game-app').clientWidth<=679;
++  const host=compact?slot:document.body;if(tip.parentElement!==host)host.append(tip);
++  if(compact){tip.hidden=false;return;}
+@@ -788 +794 @@
+-  if(owner.classList.contains('hotspot')&&typeof GameWorld!=='undefined'){const cv=document.getElementById('scene'),r=cv?.getBoundingClientRect(),hero=GameWorld.frame().hero;if(r&&hero)avoid.push({left:r.left+hero.x*r.width-6,top:r.top+hero.y*r.height-6,right:r.left+(hero.x+hero.width)*r.width+6,bottom:r.top+(hero.y+hero.height)*r.height+6});}
++  if(owner.classList.contains('hotspot')&&typeof GameWorld!=='undefined'){const cv=document.getElementById('world'),r=cv?.getBoundingClientRect(),hero=GameWorld.frame().hero;if(r&&hero)avoid.push({left:r.left+hero.x*r.width-6,top:r.top+hero.y*r.height-6,right:r.left+(hero.x+hero.width)*r.width+6,bottom:r.top+(hero.y+hero.height)*r.height+6});}
+@@ -792 +798 @@
+- function show(button){if(button.dataset.objectLabel){const label=document.createElement('span');label.className='bo';label.lang='bo';label.textContent=button.dataset.objectLabel;tip.replaceChildren(label);}else{const text=button?.querySelector('span');if(!text)return;tip.replaceChildren(text.cloneNode(true));}owner=button;button.setAttribute('aria-describedby',tip.id);schedule();}
++ function show(button){if(owner!==button)owner?.removeAttribute('aria-describedby');if(button.dataset.objectLabel){const label=document.createElement('span');label.className='bo';label.lang='bo';label.textContent=button.dataset.objectLabel;tip.replaceChildren(label);}else{const text=button?.querySelector('span');if(!text)return;tip.replaceChildren(text.cloneNode(true));}owner=button;button.setAttribute('aria-describedby',tip.id);schedule();}
+--- a/assets/js/game-09.js
++++ b/assets/js/game-09.js
+@@ -2213,0 +2214 @@
++   if(!GameArtworkGate.ready(scene,task))GameShell.petNeed('');
+@@ -2220 +2221 @@
+-    sceneLayer('mobile',()=>GameUshaArt.draw({g,scene:physicalScene(),task,effects,fox,frame,hotspot,width:size.width,layer:(name,draw)=>sceneLayer(name,()=>draw(g)),foreground:draw=>heroOverlays.push(draw),careVisual:ushaCareVisual(),catPosition:catVisualPosition}));
++    sceneLayer('mobile',()=>GameUshaArt.draw({g,scene:physicalScene(),task,effects,fox,frame,hotspot,width:size.width,layer:(name,draw)=>sceneLayer(name,()=>draw(g)),foreground:draw=>heroOverlays.push(draw),careVisual:ushaCareVisual(),catPosition:catVisualPosition,onNeed:GameShell.petNeed}));
+--- a/assets/js/game-16.js
++++ b/assets/js/game-16.js
+@@ -33,0 +34,151 @@
++ // A small iframe needs an answer and an action at the same time. The printed
++ // lesson stays in normal reading order. Page breaks respect whole controls.
++ const captionSlot=document.createElement('div');captionSlot.id='scene-caption-line';toolbar.prepend(captionSlot);
++ const petIcon=document.createElement('canvas');petIcon.width=48;petIcon.height=28;petIcon.className='pet-request-icon';petIcon.setAttribute('aria-hidden','true');
++ const petButton=document.createElement('button');petButton.type='button';petButton.id='pet-request';petButton.hidden=true;petButton.append(petIcon);help.before(petButton);
++ const petLink=document.createElement('button');petLink.type='button';petLink.className='pet-request-link';petLink.hidden=true;extraPanel.prepend(petLink);
++ petLink.onclick=()=>{const dog=$('hotspots').querySelector('[data-object="usha"]');if(dog)dog.click()};
++ petButton.onclick=()=>petLink.click();
++ let iconKey='',petKey='',isCompact=false;
++ function petNeed(kind){
++  kind=isCompact?kind:'';
++  const key=[kind,GameLocale.language,GameLocale.immersion].join('/');
++  if(petKey!==key){
++   petKey=key;petButton.hidden=petLink.hidden=!kind;
++   if(kind){
++    const text=GameLocale.immersed?GameUsha.phraseForAction(kind).bo:GameLocale.language==='en'?(kind==='water'?'Usha is waiting for water.':'Usha is waiting for food.'):(kind==='water'?'Уша ждёт воду.':'Уша ждёт еду.');
++    petLink.textContent=text;petLink.lang=GameLocale.immersed?'bo':GameLocale.language;petButton.setAttribute('aria-label',text);
++   }else petButton.removeAttribute('aria-label');
++  }
++  if(kind&&iconKey!==kind){
++   const g=petIcon.getContext('2d');g.clearRect(0,0,48,28);
++   if(GameArtV2.sprite(g,'care',kind==='feed'?5:7,0,0,48,28))iconKey=kind;
++  }
++  return isCompact;
++ }
++ const modal=$('modal'),modalBody=$('modal-body');let pane=scroll,modalLesson=false;
++ const modalAnswers='.shop-dialogue,.doctor-module,.prescription-module,.police-module,.household-module,#phrase-feedback,#lex-feedback';
++ const question=document.createElement('button');question.type='button';question.id='question-page';question.hidden=true;sceneTools.before(question);
++ let answerOffset=0,cueOffset=0,readCue=false;
++ question.onclick=()=>{
++  readCue=!readCue;modal.toggleAttribute('data-read-question',modalLesson&&readCue);
++  pane.scrollTop=readCue?cueOffset:answerOffset;updateArrows();queuePages();
++ };
++ const pagesBar=document.createElement('div');pagesBar.id='answer-pages';pagesBar.hidden=true;
++ const pageButton=(id,text)=>{const b=document.createElement('button');b.type='button';b.id=id;b.textContent=text;return b};
++ const prevPage=pageButton('answer-previous','‹'),nextPage=pageButton('answer-more','›'),pageNumber=document.createElement('output'),confirmAnswer=pageButton('answer-confirm','');
++ pageNumber.setAttribute('aria-live','off');pagesBar.append(prevPage,pageNumber,nextPage,confirmAnswer);dock.append(pagesBar);
++ let pageStops=[],primaryAction=null,openAtAnswer=false,chapter='',previousPageKey='',pageFrame=0;
++ const actionable='button,input:not([type=hidden]),select,textarea,summary,a[href]';
++ function pageControls(){
++  const nodes=Array.from(pane.querySelectorAll(actionable)).filter(e=>{
++   const details=e.closest('details:not([open])');
++   return e.getClientRects().length&&!e.closest('.tibetan-keyboard,[hidden]')&&(!details||details.querySelector('summary')?.contains(e));
++  });
++  return nodes.map(e=>{
++   const box=e.closest('label,.plan-row')||e,r=box.getBoundingClientRect();
++   const y=r.top-pane.getBoundingClientRect().top+pane.scrollTop;
++   return {el:e,y:Math.max(0,y),end:y+r.height,h:r.height};
++  }).filter(x=>x.h>0).sort((a,b)=>a.y-b.y);
++ }
++ function firstAnswer(rows){
++  const choice=rows.find(({el})=>el.matches('input:not([type=hidden]),select,textarea,[data-resident-introduction],[data-resident-reply],[data-closed-gap],[data-contact],[data-option],[data-pick],[data-food-self],[data-transport],[data-destination],[data-route],[data-walk],[data-usha-action],[data-cinema-show],[data-shop-select],[data-shop-start],[data-doctor-select],[data-police-select],[data-police-story-select],[data-rx-select],[data-phrase-answer],[data-word]')&&!el.closest('details:not([open])'));
++  return choice||rows.find(({el})=>!el.closest('#reading-support,.npc-hint-control,.challenge-actions,.dial-help')&&!el.matches('summary,#retry,#skip-task,[data-regional-story="translation"],.quiet')&&!el.matches('[data-study-word],.dictionary-word'))||rows[0];
++ }
++ function updateArrows(){
++  if(!question.hidden){
++   const reading=readCue,en=GameLocale.language==='en';
++   const label=GameLocale.immersed?(reading?'ལན།':'དྲི་བ།'):reading?(en?'Answers':'К ответам'):(previous.key?.startsWith('panel:')?(en?'Dialogue':'Реплика'):(en?'Question':'Вопрос'));
++   if(question.textContent!==label)question.textContent=label;
++   question.lang=GameLocale.immersed?'bo':GameLocale.language;
++  }
++  if(pagesBar.hidden)return;
++  let idx=0;for(let i=1;i<pageStops.length;i++){if(pageStops[i]<=pane.scrollTop+2)idx=i;else break}
++  prevPage.disabled=pane.scrollTop<=2;nextPage.disabled=pane.scrollTop>=pane.scrollHeight-pane.clientHeight-2;
++  const several=pageStops.length>1;prevPage.hidden=nextPage.hidden=pageNumber.hidden=!several;
++  const progress=(idx+1)+' / '+pageStops.length;if(pageNumber.value!==progress)pageNumber.value=progress;
++ }
++ function turnPage(direction){
++  const top=pane.scrollTop;
++  const offset=direction>0?pageStops.find(y=>y>top+2):pageStops.filter(y=>y<top-2).pop();
++  if(offset!==undefined){pane.scrollTop=offset;readCue=offset<answerOffset-3;updateArrows()}
++ }
++ prevPage.onclick=()=>turnPage(-1);nextPage.onclick=()=>turnPage(1);
++ let lastSubmitAt=-Infinity,lastSubmitKey='';
++ confirmAnswer.onclick=event=>{
++  const action=primaryAction;
++  if(event.detail>1||!action?.isConnected||action.disabled)return;
++  const now=performance.now();
++  if(action.id==='next'&&previous.key===lastSubmitKey&&now-lastSubmitAt<350)return;
++  if(action.id==='check'){lastSubmitAt=now;lastSubmitKey=previous.key}
++  action.click();
++ };
++ function placeModal(){
++  if(modalLesson){
++   const top=Math.round(viewport.getBoundingClientRect().bottom);
++   modal.style.setProperty('--dialogue-top',top+'px');modal.style.setProperty('--dialogue-height',Math.max(1,Math.min(innerHeight,app.getBoundingClientRect().bottom)-top)+'px');
++  }
++ }
++ function preparePages(){
++  const inModal=isCompact&&modal.open&&!!modalBody.querySelector(modalAnswers)&&!app.hidden;
++  if(inModal!==modalLesson){
++   modalLesson=inModal;pane=inModal?modalBody:scroll;openAtAnswer=true;previousPageKey='';
++   modal.toggleAttribute('data-page-dialogue',inModal);
++   if(inModal){modal.append(pagesBar);modal.querySelector('.modal-head').insertBefore(question,$('modal-close'))}
++   else{dock.append(pagesBar);sceneTools.before(question)}
++  }
++  const content=inModal?modalBody:$('challenge'),active=isCompact&&(inModal||!shell.hasAttribute('data-reading-task'))&&!app.hidden;
++  const original=active&&content.querySelector('#next:not([hidden]),#day-next:not([hidden]),#check:not([hidden]),#resident-meaning-check,[data-regional-story="meaning"],[data-regional-story="next"],[data-shop-check],[data-shop-next],[data-doctor-check],[data-doctor-next],[data-police-check],[data-police-next],[data-police-story-check],[data-police-story-next],[data-hh-check],[data-hh-next],[data-rx-check],#phrase-next,#lex-next')||null;
++  if(primaryAction!==original){primaryAction?.removeAttribute('data-page-action');primaryAction=original}
++  if(original){
++   original.setAttribute('data-page-action','');const label=original.textContent.trim();
++   if(confirmAnswer.textContent!==label)confirmAnswer.textContent=label;
++   confirmAnswer.disabled=original.disabled;confirmAnswer.lang=original.lang||(/[\u0f00-\u0fff]/.test(label)?'bo':GameLocale.language);
++   confirmAnswer.dataset.action=original.id||original.dataset.regionalStory;
++  }
++  const key=String(previous.key)+'/'+String(previous.passed)+'/'+String(!!previous.feedback)+(inModal?'/'+$('modal-title').textContent+'/'+(content.querySelector('.shop-question,.cue,.shop-dialogue h3')?.textContent||''):'');
++  if(key!==chapter){chapter=key;openAtAnswer=true;readCue=false;modal.removeAttribute('data-read-question');previousPageKey=''}
++  const becameActive=active&&!shell.hasAttribute('data-page-reader');
++  if(becameActive&&!inModal)openAtAnswer=true;
++  shell.toggleAttribute('data-page-reader',active&&!inModal);if(!active)question.hidden=true;confirmAnswer.hidden=!original;
++  const barVisible=active&&(!!original||pane.scrollHeight>pane.clientHeight+2);
++  pagesBar.hidden=!barVisible;
++  const en=GameLocale.language==='en';
++  prevPage.setAttribute('aria-label',en?'Previous part':'Предыдущая часть');nextPage.setAttribute('aria-label',en?'Next part':'Следующая часть');
++ }
++ function layoutPages(){
++  pageFrame=0;if(!(modalLesson||shell.hasAttribute('data-page-reader'))||!pane.clientHeight)return;
++  const rows=pageControls(),first=firstAnswer(rows),height=pane.clientHeight,limit=Math.max(0,pane.scrollHeight-height);
++  const at=y=>clamp(Math.round(y),0,limit),stops=[0];
++  // Leave room for the question when the first choice fits below it. For long
++  // introductions the previous page remains available from the same toolbar.
++  const initial=first&&first.end>height-5?at(first.y-5):0;answerOffset=initial;
++  const cue=pane.querySelector('.resident-reply>p.bo,.regional-story>p.bo,.npc-line,.doctor-prompt,.shop-person,.cue,.hero-thought');
++  cueOffset=cue?Math.min(initial,at(cue.getBoundingClientRect().top-pane.getBoundingClientRect().top+pane.scrollTop-4)):0;
++  question.hidden=initial<=3&&!(modalLesson&&!$('modal-study-tools').hidden);
++  let last=0;const add=y=>{y=at(y);if(y>last+2){stops.push(y);last=y}};
++  for(const row of rows){
++   if(row.end<=last+height-3)continue;
++   while(last+2<limit&&row.y-last>height-3&&height>8)add(last+height-4);
++   add(row.y-3);
++   while(row.end-last>height&&last+2<limit&&height>8)add(last+height-4);
++  }
++  while(limit-last>height&&height>8)add(last+height-4);
++  add(limit);if(initial>2&&!stops.some(y=>Math.abs(y-initial)<4))stops.push(initial);
++  pageStops=stops.sort((a,b)=>a-b);
++  const viewKey=[chapter,rows.length,rows[0]?.el.id,rows[0]?.el.textContent.slice(0,28),first?.el.textContent.slice(0,24)].join('/');
++  if(previousPageKey&&viewKey!==previousPageKey)openAtAnswer=true;
++  previousPageKey=viewKey;
++  if(openAtAnswer&&!pending){
++   readCue=false;modal.removeAttribute('data-read-question');
++   const feedback=modalLesson?modalBody.querySelector('#phrase-feedback,#lex-feedback,.shop-status'): $('feedback');
++   const result=(modalLesson||previous.feedback)&&feedback?.textContent.trim()?feedback:null;
++   pane.scrollTop=result?at(result.getBoundingClientRect().top-pane.getBoundingClientRect().top+pane.scrollTop-4):initial;openAtAnswer=false;
++  }
++  updateArrows();
++ }
++ function queuePages(){if(!pageFrame)pageFrame=requestAnimationFrame(layoutPages)}
++ for(const scroller of [scroll,modalBody])scroller.addEventListener('scroll',()=>{if(pane===scroller&&(modalLesson||shell.hasAttribute('data-page-reader')))updateArrows()},{passive:true});
++ new MutationObserver(scheduleFit).observe(modal,{attributes:true,attributeFilter:['open','class']});
++ new MutationObserver(()=>{if(isCompact&&modal.open)scheduleFit()}).observe(modalBody,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled','hidden']});
++
+@@ -40 +191 @@
+-  help.setAttribute('aria-label',helpLabel);help.title=helpLabel;
++  help.dataset.label=helpLabel;help.setAttribute('aria-label',helpLabel);if(isCompact)help.removeAttribute('title');else help.title=helpLabel;
+@@ -67,0 +219,10 @@
++ function releaseReplies(){
++  if(!reply)return;
++  const {group,stem,items,nav,submit,marker}=reply;
++  if(group.isConnected){
++   items.forEach(item=>item.hidden=false);group.classList.remove('reply-options');
++   if(marker?.isConnected){marker.replaceWith(submit);submit.classList.remove('reply-submit')}
++   stem.replaceWith(...stem.childNodes);nav.remove();
++  }
++  reply=null;replyKey='';delete shell.dataset.replyDock;
++ }
+@@ -68,0 +230 @@
++  if(isCompact){releaseReplies();return}
+@@ -83 +245 @@
+-  if(submit&&!submit.hidden){submit.classList.add('reply-submit');nav.after(submit)}
++  let marker=null;if(submit&&!submit.hidden){marker=document.createComment('action');submit.before(marker);submit.classList.add('reply-submit');nav.after(submit)}
+@@ -86 +248 @@
+-  reply={group,owner,stem,nav,prev,count,more,submit,items:[...group.children].filter(b=>b.matches('button')),pages:[],stamp:''};
++  reply={group,owner,stem,marker,nav,prev,count,more,submit,items:[...group.children].filter(b=>b.matches('button')),pages:[],stamp:''};
+@@ -146,0 +309,4 @@
++  if(shell.hasAttribute('data-page-reader')){
++   const minimum=Math.min(naturalHeight,clamp(available*.31,60,176));
++   reserve=Math.min(available-minimum,needed+(pagesBar.hidden?0:pagesBar.offsetHeight));
++  }
+@@ -180,0 +347,5 @@
++  const narrow=app.clientWidth<=679;
++  if(isCompact!==narrow){
++   isCompact=narrow;prepareReplies($('challenge'),previous);refreshControls();GameHotspotCaptions.schedule();
++  }
++  preparePages();if(!pending)queuePages();
+@@ -188 +359 @@
+-  stage.style.height=sceneHeight(ratio,map);
++  stage.style.height=sceneHeight(ratio,map);placeModal();
+@@ -249 +420 @@
+-  zoom.textContent=zoomLabel;zoom.setAttribute('aria-label',zoomLabel);zoom.title=zoomLabel;zoom.setAttribute('aria-pressed',String(!overview));
++  zoom.textContent=zoomLabel;zoom.setAttribute('aria-label',zoomLabel);if(isCompact)zoom.removeAttribute('title');else zoom.title=zoomLabel;zoom.setAttribute('aria-pressed',String(!overview));
+@@ -264 +435 @@
+-  if(where==='task')scroll.scrollTop=0;
++  if(where==='task'){if(shell.hasAttribute('data-page-reader')){openAtAnswer=true;queuePages()}else scroll.scrollTop=0;}
+@@ -318,0 +490 @@
++  isCompact=app.clientWidth<=679;
+@@ -320 +492 @@
+-  prepareReplies(content,next);
++  prepareReplies(content,next);preparePages();
+@@ -342 +514 @@
+-   scroll.scrollTop=revealClock?0:savedScroll;
++   if(!shell.hasAttribute('data-page-reader'))scroll.scrollTop=revealClock?0:savedScroll;
+@@ -344 +516 @@
+-   if(revealExercise&&!reply){const r=exercise.getBoundingClientRect(),view=scroll.getBoundingClientRect();scroll.scrollTop+=r.top-view.top-8;}
++   if(revealExercise&&!reply&&!isCompact){const r=exercise.getBoundingClientRect(),view=scroll.getBoundingClientRect();scroll.scrollTop+=r.top-view.top-8;}
+@@ -348 +520 @@
+-   scrollTop=scroll.scrollTop;pending=false;place();
++   scrollTop=scroll.scrollTop;pending=false;place();queuePages();
+@@ -383 +555,2 @@
+- scheduleFit();return {sync,focus};
++ document.fonts?.ready.then(()=>{scheduleFit();queuePages()});
++ scheduleFit();return {sync,focus,petNeed};
+--- a/characters-preview.html
++++ b/characters-preview.html
+@@ -7,4 +7,4 @@
+-<link rel="stylesheet" href="assets/regional-gallery.css?v=1.0.8.13">
+-<script src="assets/game-assets.js?v=1.0.8.13" defer></script>
+-<script src="assets/regional-gallery-data.js?v=1.0.8.13" defer></script>
+-<script src="assets/regional-gallery.js?v=1.0.8.13" defer></script>
++<link rel="stylesheet" href="assets/regional-gallery.css?v=1.0.8.14">
++<script src="assets/game-assets.js?v=1.0.8.14" defer></script>
++<script src="assets/regional-gallery-data.js?v=1.0.8.14" defer></script>
++<script src="assets/regional-gallery.js?v=1.0.8.14" defer></script>
+--- a/index.html
++++ b/index.html
+@@ -84,35 +84,35 @@
+-<link rel="stylesheet" href="assets/styles.css?v=1.0.8.13">
+-<link rel="stylesheet" href="assets/book-style.css?v=1.0.8.13">
+-<link rel="stylesheet" href="assets/country-layout.css?v=1.0.8.13">
+-<link rel="stylesheet" href="assets/journey-layout.css?v=1.0.8.13">
+-<script src="assets/game-assets.js?v=1.0.8.13"></script>
+-<script src="assets/js/game-00.js?v=1.0.8.13"></script>
+-<script src="assets/js/game-01.js?v=1.0.8.13"></script>
+-<script src="assets/js/game-02.js?v=1.0.8.13"></script>
+-<script src="assets/js/game-03.js?v=1.0.8.13"></script>
+-<script src="assets/js/game-04.js?v=1.0.8.13"></script>
+-<script src="assets/js/game-05.js?v=1.0.8.13"></script>
+-<script src="assets/js/game-06.js?v=1.0.8.13"></script>
+-<script src="assets/js/game-07.js?v=1.0.8.13"></script>
+-<script src="assets/js/game-08.js?v=1.0.8.13"></script>
+-<script src="assets/js/game-09.js?v=1.0.8.13"></script>
+-<script src="assets/js/game-10.js?v=1.0.8.13"></script>
+-<script src="assets/js/game-11.js?v=1.0.8.13"></script>
+-<script src="assets/js/game-12.js?v=1.0.8.13"></script>
+-<script src="assets/js/game-13.js?v=1.0.8.13"></script>
+-<script src="assets/js/game-14.js?v=1.0.8.13"></script>
+-<script src="assets/js/game-15.js?v=1.0.8.13"></script>
+-<script src="assets/js/game-16.js?v=1.0.8.13"></script>
+-<script src="assets/js/game-17.js?v=1.0.8.13"></script>
+-<script src="assets/js/game-18.js?v=1.0.8.13"></script>
+-<script src="assets/js/game-19.js?v=1.0.8.13"></script>
+-<script src="assets/js/game-20.js?v=1.0.8.13"></script>
+-<script src="assets/js/game-21.js?v=1.0.8.13"></script>
+-<script src="assets/js/game-22.js?v=1.0.8.13"></script>
+-<script src="assets/js/game-23.js?v=1.0.8.13"></script>
+-<script src="assets/js/game-24.js?v=1.0.8.13"></script>
+-<script src="assets/js/game-25.js?v=1.0.8.13"></script>
+-<script src="assets/js/game-26.js?v=1.0.8.13"></script>
+-<script src="assets/js/game-27.js?v=1.0.8.13"></script>
+-<script src="assets/js/game-28.js?v=1.0.8.13"></script>
+-<script src="assets/js/game-29.js?v=1.0.8.13"></script>
++<link rel="stylesheet" href="assets/styles.css?v=1.0.8.14">
++<link rel="stylesheet" href="assets/book-style.css?v=1.0.8.14">
++<link rel="stylesheet" href="assets/country-layout.css?v=1.0.8.14">
++<link rel="stylesheet" href="assets/journey-layout.css?v=1.0.8.14">
++<script src="assets/game-assets.js?v=1.0.8.14"></script>
++<script src="assets/js/game-00.js?v=1.0.8.14"></script>
++<script src="assets/js/game-01.js?v=1.0.8.14"></script>
++<script src="assets/js/game-02.js?v=1.0.8.14"></script>
++<script src="assets/js/game-03.js?v=1.0.8.14"></script>
++<script src="assets/js/game-04.js?v=1.0.8.14"></script>
++<script src="assets/js/game-05.js?v=1.0.8.14"></script>
++<script src="assets/js/game-06.js?v=1.0.8.14"></script>
++<script src="assets/js/game-07.js?v=1.0.8.14"></script>
++<script src="assets/js/game-08.js?v=1.0.8.14"></script>
++<script src="assets/js/game-09.js?v=1.0.8.14"></script>
++<script src="assets/js/game-10.js?v=1.0.8.14"></script>
++<script src="assets/js/game-11.js?v=1.0.8.14"></script>
++<script src="assets/js/game-12.js?v=1.0.8.14"></script>
++<script src="assets/js/game-13.js?v=1.0.8.14"></script>
++<script src="assets/js/game-14.js?v=1.0.8.14"></script>
++<script src="assets/js/game-15.js?v=1.0.8.14"></script>
++<script src="assets/js/game-16.js?v=1.0.8.14"></script>
++<script src="assets/js/game-17.js?v=1.0.8.14"></script>
++<script src="assets/js/game-18.js?v=1.0.8.14"></script>
++<script src="assets/js/game-19.js?v=1.0.8.14"></script>
++<script src="assets/js/game-20.js?v=1.0.8.14"></script>
++<script src="assets/js/game-21.js?v=1.0.8.14"></script>
++<script src="assets/js/game-22.js?v=1.0.8.14"></script>
++<script src="assets/js/game-23.js?v=1.0.8.14"></script>
++<script src="assets/js/game-24.js?v=1.0.8.14"></script>
++<script src="assets/js/game-25.js?v=1.0.8.14"></script>
++<script src="assets/js/game-26.js?v=1.0.8.14"></script>
++<script src="assets/js/game-27.js?v=1.0.8.14"></script>
++<script src="assets/js/game-28.js?v=1.0.8.14"></script>
++<script src="assets/js/game-29.js?v=1.0.8.14"></script>
