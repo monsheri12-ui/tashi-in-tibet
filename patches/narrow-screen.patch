@@ -1,0 +1,233 @@
+--- a/assets/journey-layout.css
++++ b/assets/journey-layout.css
+@@ -620,0 +621,106 @@
++
++/* Keep the room, the instrument and all four answers usable in a narrow embed. */
++#game-app #game-shell #dialogue-dock .dialogue-bar :is(#scene-zoom,#reading-help-toggle) {
++ font-family:system-ui,Tibetan,sans-serif;
++}
++@container (max-width:679px) {
++ #game-app #game-shell #dialogue-dock .dialogue-bar .scene-tools {min-width:0;margin-inline-start:0}
++ #game-app #game-shell #dialogue-dock .dialogue-bar button:is(#scene-zoom,#reading-help-toggle) {
++  position:relative;flex:none;box-sizing:border-box;width:44px;min-width:44px;height:44px;
++  padding:0;overflow:hidden;color:#64462e;background-color:#f5e4c6;
++  border:1px solid #bd9b70;border-radius:7px;text-decoration:none;font-size:0;line-height:1;
++ }
++ #game-app #game-shell #dialogue-dock .dialogue-bar #scene-zoom::before {
++  content:"";position:absolute;left:11px;top:9px;width:15px;height:15px;
++  border:2px solid currentColor;border-radius:50%;box-sizing:content-box;
++  background:linear-gradient(currentColor,currentColor) center/8px 2px no-repeat,
++             linear-gradient(currentColor,currentColor) center/2px 8px no-repeat;
++ }
++ #game-app #game-shell #dialogue-dock .dialogue-bar #scene-zoom[aria-pressed=true]::before {
++  background:linear-gradient(currentColor,currentColor) center/8px 2px no-repeat;
++ }
++ #game-app #game-shell #dialogue-dock .dialogue-bar #scene-zoom::after {
++  content:"";position:absolute;left:26px;top:25px;width:9px;height:3px;
++  border-radius:2px;background:currentColor;transform-origin:0 50%;transform:rotate(45deg);
++ }
++ #game-app #game-shell #dialogue-dock .dialogue-bar #reading-help-toggle::before {
++  content:"?";display:grid;place-items:center;box-sizing:border-box;width:24px;height:24px;
++  border:2px solid currentColor;border-radius:50%;font:bold 17px/1 Georgia,serif;
++ }
++ #game-app #game-shell #dialogue-dock .dialogue-bar #reading-help-toggle[aria-expanded=true] {background:#dec39b}
++ #game-app #game-shell[data-reading-task=clock] .dialogue-bar {
++  display:grid;grid-template-columns:clamp(60px,17cqw,75px) minmax(0,1fr) auto auto;
++  grid-template-rows:auto;gap:4px;align-items:center;padding:3px 7px;
++ }
++ #game-app #game-shell[data-reading-task=clock] #reading-dial {grid-area:1/1}
++ #game-app #game-shell[data-reading-task=clock] #panel-objective {
++  grid-area:1/2;align-self:center;min-width:0;overflow-wrap:anywhere;
++ }
++ #game-app #game-shell[data-reading-task=clock] .scene-tools {grid-area:1/3;margin:0}
++ #game-app #game-shell[data-reading-task=clock] #reading-help-toggle {grid-area:1/4}
++ #game-app #game-shell[data-reading-task=clock] #challenge {padding:3px 8px}
++ #game-app #game-shell[data-reading-task=clock] #challenge .clock-options {gap:2px}
++ #game-app #game-shell[data-reading-task=clock] #challenge .clock-options .option[lang=bo] {
++  min-height:44px;padding-block:1px;line-height:1.75!important;
++ }
++ #game-app #game-shell[data-reading-task=clock] #challenge .inline-task-actions {margin-block:3px 0}
++}
++
++#game-app #game-shell #dialogue-dock .travel-panel {
++ color:var(--dock-ink);
++}
++#game-app #dialogue-dock .travel-panel :is(.travel-route-step,.travel-feedback,summary) {
++ color:#704728;
++}
++#game-app #dialogue-dock .travel-panel .travel-feedback:empty {display:none}
++#game-app #dialogue-dock .travel-context > .travel-answer {
++ display:block;max-width:100%;width:fit-content;margin:5px 0;
++ padding:4px 10px;background:#82482f;color:#fff7e8;border:1px solid #653b29;border-radius:5px;
++}
++#game-app #dialogue-dock .travel-context > .travel-answer small {color:#fff1da}
++#game-app #dialogue-dock .travel-context > .travel-answer:is(:hover,:focus-visible) {background:#683923}
++@container (max-width:679px) {
++ #game-app #dialogue-dock .travel-panel > header {margin-block:0 5px;gap:2px 8px}
++ #game-app #dialogue-dock .travel-context .travel-stage-title {margin:4px 0}
++ #game-app #dialogue-dock .travel-context .travel-answer .bo {font-size:22px;line-height:1.75}
++ #game-app #dialogue-dock .travel-context .travel-answer small {margin:0;line-height:1.4}
++}
++@media (orientation:landscape) and (max-height:480px) {
++ @container (min-width:451px) and (max-width:679px) {
++  #game-app #game-shell[data-reading-task=clock] {--strip-beside:1}
++  #game-app #game-shell[data-reading-task=clock] #dialogue-dock {
++   display:grid;grid-template-columns:clamp(98px,22cqw,136px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);
++  }
++  #game-app #game-shell[data-reading-task=clock] .dialogue-bar {
++   grid-area:1/1;align-self:center;justify-content:center;grid-template-columns:44px 44px;
++   grid-template-rows:auto auto auto;gap:0 3px;padding:1px 3px;
++  }
++  #game-app #game-shell[data-reading-task=clock] #reading-dial {grid-area:1/1/2/3;justify-self:center;width:54px}
++  #game-app #game-shell[data-reading-task=clock] #panel-objective {grid-area:2/1/3/3;text-align:center;font-size:15px;line-height:1.4}
++  #game-app #game-shell[data-reading-task=clock] .scene-tools {grid-area:3/1}
++  #game-app #game-shell[data-reading-task=clock] #reading-help-toggle {grid-area:3/2}
++  #game-app #game-shell[data-reading-task=clock] #dialogue-scroll {grid-area:1/2;height:100%;border-inline-start:1px solid var(--dock-edge)}
++  #game-app #game-shell[data-reading-task=clock] #dialogue-dock:has(#scene-toast.show) {grid-template-rows:auto minmax(0,1fr)}
++  #game-app #game-shell[data-reading-task=clock] #scene-toast.show {grid-area:1/1/2/3}
++  #game-app #game-shell[data-reading-task=clock] #dialogue-dock:has(#scene-toast.show) :is(.dialogue-bar,#dialogue-scroll) {grid-row:2}
++  #game-app #game-shell[data-reading-task=clock] #challenge .clock-options {grid-template-columns:repeat(2,minmax(0,1fr))}
++ }
++}
++@media (orientation:landscape) and (max-height:480px) {
++ body.in-game #game-app {max-height:var(--embedded-game-height,100dvh)}
++ @container (min-width:451px) and (max-width:679px) {
++  #game-app #game-shell[data-reading-task=clock] #dialogue-dock:has(#scene-toast.show) {
++   grid-template-rows:auto minmax(0,1fr);
++  }
++  #game-app #game-shell[data-reading-task=clock] #scene-toast.show {grid-area:1/1;padding:2px 4px;line-height:1.35}
++  #game-app #game-shell[data-reading-task=clock] #dialogue-dock:has(#scene-toast.show) #dialogue-scroll {grid-area:1/2/3/3}
++  #game-app #game-shell[data-reading-task=clock] #challenge .clock-options .option[lang=bo] {
++   line-height:1.62!important;padding-inline-start:18px;
++  }
++ }
++}
++@media (min-width:451px) and (max-width:679px) and (orientation:landscape) and (max-height:400px) {
++ #game-app:has(#game-shell) .game-hud {box-sizing:border-box;height:48px;min-height:48px;padding-block:0;align-items:center}
++ #game-app #game-shell[data-reading-task=clock] #challenge {padding-block:1px}
++ #game-app #game-shell[data-reading-task=clock] #challenge .inline-task-actions {margin-block:1px 0}
++}
+--- a/assets/js/game-16.js
++++ b/assets/js/game-16.js
+@@ -38,2 +38,3 @@
+-  help.textContent=en?'Help':'Подсказки';
+-  help.setAttribute('aria-label',en?'Hints and actions':'Подсказки и действия');
++  help.textContent=GameLocale.immersed?tr('Подсказка'):en?'Help':'Подсказки';
++  const helpLabel=GameLocale.immersed?help.textContent:en?'Hints and actions':'Подсказки и действия';
++  help.setAttribute('aria-label',helpLabel);help.title=helpLabel;
+@@ -248 +249 @@
+-  zoom.textContent=zoomLabel;zoom.setAttribute('aria-label',zoomLabel);zoom.title=zoomLabel;
++  zoom.textContent=zoomLabel;zoom.setAttribute('aria-label',zoomLabel);zoom.title=zoomLabel;zoom.setAttribute('aria-pressed',String(!overview));
+@@ -291 +292,6 @@
+-   const travel=content.querySelector('.travel-panel [data-travel-action=direction][data-travel-value=destination],.travel-panel [data-travel-action=exit],.travel-panel [data-travel-action=enter],.travel-panel [data-travel-action=arrive]');if(travel)actions.append(travel);if(back)actions.append(back)
++   const travel=content.querySelector('.travel-panel [data-travel-action=direction][data-travel-value=destination],.travel-panel [data-travel-action=exit],.travel-panel [data-travel-action=enter],.travel-panel [data-travel-action=arrive]');if(travel){
++    const title=travel.closest('.travel-panel')?.querySelector('.travel-stage-title');
++    if(title&&['enter','exit','arrive'].includes(travel.dataset.travelAction))title.after(travel);
++    else actions.append(travel);
++   }
++   if(back)actions.append(back)
+@@ -300,0 +307 @@
++   const translatedGuide=content.querySelector(':scope > details.russian-help');
+@@ -302 +309,3 @@
+-   if(prompt){
++   if(translatedGuide){
++    translatedGuide.classList.add('clock-guide');content.append(translatedGuide);
++   }else if(prompt){
+@@ -357,0 +367,13 @@
++ // A host can set a taller minimum iframe height than its landscape viewport.
++ // Measure the exposed portion while the top of the game is in view.
++ if(window!==window.top&&typeof IntersectionObserver==='function'){
++  const heightObserver=new IntersectionObserver(([entry])=>{
++   const visible=entry.intersectionRect;
++   if(!entry.isIntersecting||visible.top>1||visible.bottom<200)return;
++   const height=Math.min(innerHeight,Math.floor(visible.bottom));
++   if(height<innerHeight-1)app.style.setProperty('--embedded-game-height',height+'px');
++   else app.style.removeProperty('--embedded-game-height');
++   scheduleFit();
++  },{threshold:Array.from({length:101},(_,i)=>i/100)});
++  heightObserver.observe(document.documentElement);
++ }
+--- a/characters-preview.html
++++ b/characters-preview.html
+@@ -7,4 +7,4 @@
+-<link rel="stylesheet" href="assets/regional-gallery.css?v=1.0.8.11">
+-<script src="assets/game-assets.js?v=1.0.8.11" defer></script>
+-<script src="assets/regional-gallery-data.js?v=1.0.8.11" defer></script>
+-<script src="assets/regional-gallery.js?v=1.0.8.11" defer></script>
++<link rel="stylesheet" href="assets/regional-gallery.css?v=1.0.8.12">
++<script src="assets/game-assets.js?v=1.0.8.12" defer></script>
++<script src="assets/regional-gallery-data.js?v=1.0.8.12" defer></script>
++<script src="assets/regional-gallery.js?v=1.0.8.12" defer></script>
+--- a/index.html
++++ b/index.html
+@@ -84,35 +84,35 @@
+-<link rel="stylesheet" href="assets/styles.css?v=1.0.8.11">
+-<link rel="stylesheet" href="assets/book-style.css?v=1.0.8.11">
+-<link rel="stylesheet" href="assets/country-layout.css?v=1.0.8.11">
+-<link rel="stylesheet" href="assets/journey-layout.css?v=1.0.8.11">
+-<script src="assets/game-assets.js?v=1.0.8.11"></script>
+-<script src="assets/js/game-00.js?v=1.0.8.11"></script>
+-<script src="assets/js/game-01.js?v=1.0.8.11"></script>
+-<script src="assets/js/game-02.js?v=1.0.8.11"></script>
+-<script src="assets/js/game-03.js?v=1.0.8.11"></script>
+-<script src="assets/js/game-04.js?v=1.0.8.11"></script>
+-<script src="assets/js/game-05.js?v=1.0.8.11"></script>
+-<script src="assets/js/game-06.js?v=1.0.8.11"></script>
+-<script src="assets/js/game-07.js?v=1.0.8.11"></script>
+-<script src="assets/js/game-08.js?v=1.0.8.11"></script>
+-<script src="assets/js/game-09.js?v=1.0.8.11"></script>
+-<script src="assets/js/game-10.js?v=1.0.8.11"></script>
+-<script src="assets/js/game-11.js?v=1.0.8.11"></script>
+-<script src="assets/js/game-12.js?v=1.0.8.11"></script>
+-<script src="assets/js/game-13.js?v=1.0.8.11"></script>
+-<script src="assets/js/game-14.js?v=1.0.8.11"></script>
+-<script src="assets/js/game-15.js?v=1.0.8.11"></script>
+-<script src="assets/js/game-16.js?v=1.0.8.11"></script>
+-<script src="assets/js/game-17.js?v=1.0.8.11"></script>
+-<script src="assets/js/game-18.js?v=1.0.8.11"></script>
+-<script src="assets/js/game-19.js?v=1.0.8.11"></script>
+-<script src="assets/js/game-20.js?v=1.0.8.11"></script>
+-<script src="assets/js/game-21.js?v=1.0.8.11"></script>
+-<script src="assets/js/game-22.js?v=1.0.8.11"></script>
+-<script src="assets/js/game-23.js?v=1.0.8.11"></script>
+-<script src="assets/js/game-24.js?v=1.0.8.11"></script>
+-<script src="assets/js/game-25.js?v=1.0.8.11"></script>
+-<script src="assets/js/game-26.js?v=1.0.8.11"></script>
+-<script src="assets/js/game-27.js?v=1.0.8.11"></script>
+-<script src="assets/js/game-28.js?v=1.0.8.11"></script>
+-<script src="assets/js/game-29.js?v=1.0.8.11"></script>
++<link rel="stylesheet" href="assets/styles.css?v=1.0.8.12">
++<link rel="stylesheet" href="assets/book-style.css?v=1.0.8.12">
++<link rel="stylesheet" href="assets/country-layout.css?v=1.0.8.12">
++<link rel="stylesheet" href="assets/journey-layout.css?v=1.0.8.12">
++<script src="assets/game-assets.js?v=1.0.8.12"></script>
++<script src="assets/js/game-00.js?v=1.0.8.12"></script>
++<script src="assets/js/game-01.js?v=1.0.8.12"></script>
++<script src="assets/js/game-02.js?v=1.0.8.12"></script>
++<script src="assets/js/game-03.js?v=1.0.8.12"></script>
++<script src="assets/js/game-04.js?v=1.0.8.12"></script>
++<script src="assets/js/game-05.js?v=1.0.8.12"></script>
++<script src="assets/js/game-06.js?v=1.0.8.12"></script>
++<script src="assets/js/game-07.js?v=1.0.8.12"></script>
++<script src="assets/js/game-08.js?v=1.0.8.12"></script>
++<script src="assets/js/game-09.js?v=1.0.8.12"></script>
++<script src="assets/js/game-10.js?v=1.0.8.12"></script>
++<script src="assets/js/game-11.js?v=1.0.8.12"></script>
++<script src="assets/js/game-12.js?v=1.0.8.12"></script>
++<script src="assets/js/game-13.js?v=1.0.8.12"></script>
++<script src="assets/js/game-14.js?v=1.0.8.12"></script>
++<script src="assets/js/game-15.js?v=1.0.8.12"></script>
++<script src="assets/js/game-16.js?v=1.0.8.12"></script>
++<script src="assets/js/game-17.js?v=1.0.8.12"></script>
++<script src="assets/js/game-18.js?v=1.0.8.12"></script>
++<script src="assets/js/game-19.js?v=1.0.8.12"></script>
++<script src="assets/js/game-20.js?v=1.0.8.12"></script>
++<script src="assets/js/game-21.js?v=1.0.8.12"></script>
++<script src="assets/js/game-22.js?v=1.0.8.12"></script>
++<script src="assets/js/game-23.js?v=1.0.8.12"></script>
++<script src="assets/js/game-24.js?v=1.0.8.12"></script>
++<script src="assets/js/game-25.js?v=1.0.8.12"></script>
++<script src="assets/js/game-26.js?v=1.0.8.12"></script>
++<script src="assets/js/game-27.js?v=1.0.8.12"></script>
++<script src="assets/js/game-28.js?v=1.0.8.12"></script>
++<script src="assets/js/game-29.js?v=1.0.8.12"></script>
