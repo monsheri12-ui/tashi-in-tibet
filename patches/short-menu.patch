@@ -1,0 +1,129 @@
+--- a/assets/journey-layout.css
++++ b/assets/journey-layout.css
+@@ -726,0 +727,42 @@
++
++/* On short screens the guide shares the heading row. Both sound switches get
++   a full label hit target, leaving the start button in the same view. */
++@media (max-width:450px) and (orientation:portrait) and (max-height:700px),
++       (max-width:850px) and (orientation:landscape) and (max-height:400px) {
++ #welcome .welcome-content {
++  display:grid;align-content:center;align-items:center;grid-template-columns:minmax(0,1fr) auto;
++  grid-template-areas:"language language" "heading guide" "modes modes" "sounds sounds" "start start";
++  padding:4px 10px max(5px,env(safe-area-inset-bottom));gap:3px 6px;
++ }
++ #welcome .welcome-immersion-section {display:contents}
++ #welcome .welcome-language-row {grid-area:language;min-height:44px;margin:0;padding:0}
++ #welcome #welcome-immersion {grid-area:heading;margin:0;font-size:20px;line-height:1.18}
++ #welcome #welcome-guide-open {grid-area:guide;min-height:44px;padding:2px 4px}
++ #welcome .welcome-modes {grid-area:modes;gap:3px}
++ #welcome .welcome-modes button,#welcome .welcome-modes button.chosen {
++  grid-template-columns:24px minmax(0,1fr) 17px;gap:5px;min-height:44px;padding:3px 7px;
++ }
++ #welcome .welcome-modes .mode-copy strong {font-size:17px;line-height:1.2}
++ #welcome .welcome-modes .mode-copy small {display:none}
++ #welcome .welcome-sounds {grid-area:sounds;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
++ #welcome .welcome-sounds .cat-sound-setting {
++  grid-area:auto;display:flex;align-items:center;gap:6px;min-width:0;min-height:44px;margin:0;
++  font:14px/1.25 system-ui,Tibetan,sans-serif;
++ }
++ #welcome .welcome-sounds input {flex:none;width:18px;height:18px;min-height:0;margin:0}
++ #welcome .welcome-start-row {grid-area:start;flex-direction:row;flex-wrap:nowrap;margin:0;gap:8px}
++ #welcome .welcome-content #start-button {min-height:44px;padding:4px 12px}
++ #welcome #welcome-save-note {margin:0;flex:1 1 0%;font-size:13px;line-height:1.3}
++}
++@media (max-width:450px) and (orientation:portrait) and (max-height:700px) {
++ #welcome .welcome-frame {grid-template-rows:clamp(62px,14dvh,90px) minmax(min-content,1fr)}
++ #welcome .welcome-title-block {padding:2px 11px;justify-content:center}
++ #welcome #welcome-title {font-size:24px;line-height:1.12}
++ #welcome .welcome-title-block .welcome-bo {font-size:18px;line-height:1.5}
++}
++@media (max-width:850px) and (orientation:landscape) and (max-height:400px) {
++ #welcome .welcome-frame {grid-template-columns:minmax(116px,.32fr) minmax(0,1fr)}
++ #welcome .welcome-content {align-self:start;gap:0 5px;padding:0 7px}
++ #welcome .welcome-modes {gap:1px}
++ #welcome #welcome-immersion {font-size:19px}
++}
+--- a/characters-preview.html
++++ b/characters-preview.html
+@@ -7,4 +7,4 @@
+-<link rel="stylesheet" href="assets/regional-gallery.css?v=1.0.8.12">
+-<script src="assets/game-assets.js?v=1.0.8.12" defer></script>
+-<script src="assets/regional-gallery-data.js?v=1.0.8.12" defer></script>
+-<script src="assets/regional-gallery.js?v=1.0.8.12" defer></script>
++<link rel="stylesheet" href="assets/regional-gallery.css?v=1.0.8.13">
++<script src="assets/game-assets.js?v=1.0.8.13" defer></script>
++<script src="assets/regional-gallery-data.js?v=1.0.8.13" defer></script>
++<script src="assets/regional-gallery.js?v=1.0.8.13" defer></script>
+--- a/index.html
++++ b/index.html
+@@ -84,35 +84,35 @@
+-<link rel="stylesheet" href="assets/styles.css?v=1.0.8.12">
+-<link rel="stylesheet" href="assets/book-style.css?v=1.0.8.12">
+-<link rel="stylesheet" href="assets/country-layout.css?v=1.0.8.12">
+-<link rel="stylesheet" href="assets/journey-layout.css?v=1.0.8.12">
+-<script src="assets/game-assets.js?v=1.0.8.12"></script>
+-<script src="assets/js/game-00.js?v=1.0.8.12"></script>
+-<script src="assets/js/game-01.js?v=1.0.8.12"></script>
+-<script src="assets/js/game-02.js?v=1.0.8.12"></script>
+-<script src="assets/js/game-03.js?v=1.0.8.12"></script>
+-<script src="assets/js/game-04.js?v=1.0.8.12"></script>
+-<script src="assets/js/game-05.js?v=1.0.8.12"></script>
+-<script src="assets/js/game-06.js?v=1.0.8.12"></script>
+-<script src="assets/js/game-07.js?v=1.0.8.12"></script>
+-<script src="assets/js/game-08.js?v=1.0.8.12"></script>
+-<script src="assets/js/game-09.js?v=1.0.8.12"></script>
+-<script src="assets/js/game-10.js?v=1.0.8.12"></script>
+-<script src="assets/js/game-11.js?v=1.0.8.12"></script>
+-<script src="assets/js/game-12.js?v=1.0.8.12"></script>
+-<script src="assets/js/game-13.js?v=1.0.8.12"></script>
+-<script src="assets/js/game-14.js?v=1.0.8.12"></script>
+-<script src="assets/js/game-15.js?v=1.0.8.12"></script>
+-<script src="assets/js/game-16.js?v=1.0.8.12"></script>
+-<script src="assets/js/game-17.js?v=1.0.8.12"></script>
+-<script src="assets/js/game-18.js?v=1.0.8.12"></script>
+-<script src="assets/js/game-19.js?v=1.0.8.12"></script>
+-<script src="assets/js/game-20.js?v=1.0.8.12"></script>
+-<script src="assets/js/game-21.js?v=1.0.8.12"></script>
+-<script src="assets/js/game-22.js?v=1.0.8.12"></script>
+-<script src="assets/js/game-23.js?v=1.0.8.12"></script>
+-<script src="assets/js/game-24.js?v=1.0.8.12"></script>
+-<script src="assets/js/game-25.js?v=1.0.8.12"></script>
+-<script src="assets/js/game-26.js?v=1.0.8.12"></script>
+-<script src="assets/js/game-27.js?v=1.0.8.12"></script>
+-<script src="assets/js/game-28.js?v=1.0.8.12"></script>
+-<script src="assets/js/game-29.js?v=1.0.8.12"></script>
++<link rel="stylesheet" href="assets/styles.css?v=1.0.8.13">
++<link rel="stylesheet" href="assets/book-style.css?v=1.0.8.13">
++<link rel="stylesheet" href="assets/country-layout.css?v=1.0.8.13">
++<link rel="stylesheet" href="assets/journey-layout.css?v=1.0.8.13">
++<script src="assets/game-assets.js?v=1.0.8.13"></script>
++<script src="assets/js/game-00.js?v=1.0.8.13"></script>
++<script src="assets/js/game-01.js?v=1.0.8.13"></script>
++<script src="assets/js/game-02.js?v=1.0.8.13"></script>
++<script src="assets/js/game-03.js?v=1.0.8.13"></script>
++<script src="assets/js/game-04.js?v=1.0.8.13"></script>
++<script src="assets/js/game-05.js?v=1.0.8.13"></script>
++<script src="assets/js/game-06.js?v=1.0.8.13"></script>
++<script src="assets/js/game-07.js?v=1.0.8.13"></script>
++<script src="assets/js/game-08.js?v=1.0.8.13"></script>
++<script src="assets/js/game-09.js?v=1.0.8.13"></script>
++<script src="assets/js/game-10.js?v=1.0.8.13"></script>
++<script src="assets/js/game-11.js?v=1.0.8.13"></script>
++<script src="assets/js/game-12.js?v=1.0.8.13"></script>
++<script src="assets/js/game-13.js?v=1.0.8.13"></script>
++<script src="assets/js/game-14.js?v=1.0.8.13"></script>
++<script src="assets/js/game-15.js?v=1.0.8.13"></script>
++<script src="assets/js/game-16.js?v=1.0.8.13"></script>
++<script src="assets/js/game-17.js?v=1.0.8.13"></script>
++<script src="assets/js/game-18.js?v=1.0.8.13"></script>
++<script src="assets/js/game-19.js?v=1.0.8.13"></script>
++<script src="assets/js/game-20.js?v=1.0.8.13"></script>
++<script src="assets/js/game-21.js?v=1.0.8.13"></script>
++<script src="assets/js/game-22.js?v=1.0.8.13"></script>
++<script src="assets/js/game-23.js?v=1.0.8.13"></script>
++<script src="assets/js/game-24.js?v=1.0.8.13"></script>
++<script src="assets/js/game-25.js?v=1.0.8.13"></script>
++<script src="assets/js/game-26.js?v=1.0.8.13"></script>
++<script src="assets/js/game-27.js?v=1.0.8.13"></script>
++<script src="assets/js/game-28.js?v=1.0.8.13"></script>
++<script src="assets/js/game-29.js?v=1.0.8.13"></script>
