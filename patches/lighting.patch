@@ -1,0 +1,496 @@
+--- a/assets/js/game-05.js
++++ b/assets/js/game-05.js
+@@ -20,0 +21,55 @@
++ // The kitchen was painted on the same empty room as home. Transfer only
++ // the low-frequency illumination of that room, behind the furniture.
++ let kitchenPlate=null;
++ function diffuseKitchen(image){
++  if(kitchenPlate)return kitchenPlate;
++  if(!GameArtV2.loaded('home-background'))return image;
++  const plate=document.createElement('canvas'),w=image.naturalWidth,h=image.naturalHeight;
++  plate.width=w;plate.height=h;const ctx=plate.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0);
++  const probe=document.createElement('canvas');probe.width=160;probe.height=100;
++  const brush=probe.getContext('2d',{willReadFrequently:true}),raw=GameArtV2.source('home-background');
++  brush.drawImage(raw,0,0,160,100);const native=brush.getImageData(0,0,160,100).data;
++  GameArtV2.background(brush,'home-background',160,100);const neutral=brush.getImageData(0,0,160,100).data;
++  const field=new Float32Array(160*100);
++  for(let y=0;y<100;y++)for(let x=0;x<160;x++){
++   let a=0,b=0;for(let j=Math.max(0,y-2);j<=Math.min(99,y+2);j++)for(let i=Math.max(0,x-2);i<=Math.min(159,x+2);i++){
++    const k=4*(j*160+i);a+=native[k]*.3+native[k+1]*.59+native[k+2]*.11;b+=neutral[k]*.3+neutral[k+1]*.59+neutral[k+2]*.11;
++   }
++   field[y*160+x]=Math.min(1,b/Math.max(a,1));
++  }
++  const scene=ctx.getImageData(0,0,w,h),pixels=scene.data;
++  const ramp=v=>Math.min(1,Math.max(0,v));
++  function protect(x,y,l,t,r,b){
++   return ramp(Math.max(l-x,x-r,t-y,y-b)*85);
++  }
++  for(let y=0;y<h;y++){
++   const v=y/h;if(v<.134||v>.452&&v<.523)continue;
++   const sampleY=v<.46?.134+(v-.134)*(.464-.134)/(.455-.134):.521+(v-.516)*.479/.484;
++   const sy=Math.min(98,Math.max(0,sampleY*99)),iy=Math.floor(sy),fy=sy-iy;
++   for(let x=0;x<w*.48;x++){
++    const u=x/w,sx=u*159,ix=Math.floor(sx),fx=sx-ix,k=iy*160+ix;
++    const light=(field[k]*(1-fx)+field[k+1]*fx)*(1-fy)+(field[k+160]*(1-fx)+field[k+161]*fx)*fy;
++    let amount=ramp((.48-u)/.13)*ramp((v-.134)/.025);
++    // Preserve the silhouettes and contact shadows of the fitted appliances,
++    // the window, the stool and the work table in the original illustration.
++    amount*=protect(u,v,.062,.145,.164,.602)*protect(u,v,.273,.075,.413,.36)*protect(u,v,.165,.405,.805,.64);
++    amount*=protect(u,v,.039,.796,.171,.968)*protect(u,v,.215,.752,.55,1)*protect(u,v,.175,.373,.258,.47);
++    const f=1+(light-1)*amount,i=(y*w+x)*4;for(let c=0;c<3;c++)pixels[i+c]*=f;
++   }
++  }
++  ctx.putImageData(scene,0,0);
++  // At the two canvas boundaries use the identical registered, full-resolution
++  // material as the panorama. The blend ends before the refrigerator/door.
++  const perimeter=document.createElement('canvas');perimeter.width=w;perimeter.height=h;
++  const paint=perimeter.getContext('2d'),empty=document.createElement('canvas');
++  empty.width=w;empty.height=h;GameArtV2.background(empty.getContext('2d'),'home-background',w,h);
++  const from=[0,.134,.464,.521,1],to=[0,.134,.455,.516,1];
++  for(let i=0;i+1<from.length;i++){
++   const y=Math.round(from[i]*h),end=Math.round(from[i+1]*h),Y=Math.round(to[i]*h),endY=Math.round(to[i+1]*h);
++   paint.drawImage(empty,0,y,w,end-y,0,Y,w,endY-Y);
++  }
++  paint.globalCompositeOperation='destination-in';const mask=paint.createLinearGradient(0,0,w,0);
++  for(const [edge,opacity] of [[0,1],[.009,1],[.057,0],[.972,0],[.995,1],[1,1]])mask.addColorStop(edge,'rgba(0,0,0,'+opacity+')');
++  paint.fillStyle=mask;paint.fillRect(0,0,w,h);ctx.drawImage(perimeter,0,0);
++  kitchenPlate=plate;return plate;
++ }
+@@ -21,0 +77 @@
++  if(room==='kitchen')return diffuseKitchen(image);
+--- a/assets/js/game-09.js
++++ b/assets/js/game-09.js
+@@ -11 +11 @@
+- let sideTarget,backdropPending=null;
++ let sideTarget,backdropStamp=null;
+@@ -1133,24 +1133,192 @@
+- // Background continuation shares the central scene's logical coordinates.
+- // A second canvas avoids stretching gameplay art or duplicating people/props.
+- // Extend only scenery. All people, doors and clickable objects stay on the
+- // original canvas, with exactly the same coordinates as their painted shapes.
+- const edgePalette=document.createElement('canvas');edgePalette.width=1;edgePalette.height=32;
+- const grain=document.createElement('canvas');grain.width=64;grain.height=64;
+- {
+-  const brush=grain.getContext('2d'),pixels=brush.createImageData(64,64);
+-  let seed=1907;
+-  for(let at=0;at<pixels.data.length;at+=4){
+-   seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+-   const v=seed&256?255:28;
+-   pixels.data[at]=pixels.data[at+1]=pixels.data[at+2]=v;
+-   pixels.data[at+3]=3+(seed>>>26)%12;
+-  }
+-  brush.putImageData(pixels,0,0);
+- }
+- function paintSideTones(source,canvas,{worldWidth,offsetX,dpr}){
+-  const ctx=canvas.getContext('2d'),sample=edgePalette.getContext('2d',{willReadFrequently:true});
+-  const width=canvas.width/dpr,height=canvas.height/dpr,place=physicalScene();
+-  const hall=!!roomDesign[place]||['museum','cinema','theatre','concert','bathroom','library','bookstore','hospital','clinic','exp-hotel-room'].includes(place);
+-  const horizon=height*(place==='museum'?.74:place==='cinema'?.56:hall?.64:.60);
+-  const unit=Math.max(1,height/200),grainFill=ctx.createPattern(grain,'repeat');
+-  ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=true;
++ // The panorama samples the painted scenery before characters and interface
++ // overlays are composited. The first column shares the actual boundary.
++ const wingSource=document.createElement('canvas'),wingStrip=document.createElement('canvas'),wingImage=document.createElement('canvas');
++ const sourceBrush=wingSource.getContext('2d',{willReadFrequently:true}),stripBrush=wingStrip.getContext('2d',{willReadFrequently:true}),wingBrush=wingImage.getContext('2d');
++ function backdropSignature(){
++  return [scene,physicalScene(),task.expeditionPlace,task.expeditionStop,task.museumRoom,task.cinemaArea,task.travelIndoor,
++   task.worldTime??task.time,task.calendarDate,task.season,task.condition,task.weather,task.snowing,task.raining,task.houseState?.lightOn,
++   !!(task.powerOutage||effects.powerOutage)].join('|');
++ }
++ function drawBackdrop(canvas,options={}){
++  if(!canvas?.getContext)return;
++  artBackdrop={canvas,options:{offsetX:0,offsetY:0,dpr:1,...options}};backdropStamp=null;
++  if(c&&!scenePlanes){last=0;paint(performance.now()+100);}
++ }
++ function placeHomeSurface(brush,bounds){
++  if(physicalScene()!=='kitchen')return GameArtV2.extendBackground(brush,'home-background',bounds);
++  // The kitchen master has its skirting six pixels higher relative to the
++  // image height. Register frieze, plaster and floor separately.
++  const src=[0,.134,.464,.521,1],dst=[0,.134,.455,.516,1],height=bounds.h;
++  for(let j=0;j<src.length-1;j++){
++   const y=src[j]*height,Y=dst[j]*height,scale=(dst[j+1]-dst[j])/(src[j+1]-src[j]);
++   brush.save();brush.beginPath();brush.rect(bounds.left,Y,bounds.right-bounds.left,(dst[j+1]-dst[j])*height+.25);brush.clip();
++   brush.translate(0,Y);brush.scale(1,scale);brush.translate(0,-y);
++   const ok=GameArtV2.extendBackground(brush,'home-background',bounds);brush.restore();if(!ok)return false;
++  }
++  return true;
++ }
++ function drawHomeWings(canvas,{worldWidth,worldHeight,offsetX,offsetY,dpr}){
++  const brush=canvas.getContext('2d'),size=sceneSize(),sx=worldWidth/size.width,sy=worldHeight/size.height;
++  const bounds={left:-offsetX/sx,top:-offsetY/sy,right:(canvas.width/dpr-offsetX)/sx,bottom:(canvas.height/dpr-offsetY)/sy,w:size.width,h:size.height};
++  brush.save();brush.setTransform(sx*dpr,0,0,sy*dpr,offsetX*dpr,offsetY*dpr);
++  const painted=placeHomeSurface(brush,bounds);
++  if(painted){const previous=g;g=brush;try{roomLighting({x:bounds.left,y:bounds.top,width:bounds.right-bounds.left,height:bounds.bottom-bounds.top},true);}finally{g=previous;}}
++  brush.restore();return painted;
++ }
++ // Offstage material comes from the game's unoccupied painted surfaces. Both
++ // wings use different portions of one plate. They never tile a cast shadow.
++ const materialCanvas=document.createElement('canvas'),plateCanvas=document.createElement('canvas');
++ const plateBrush=plateCanvas.getContext('2d'),materialBrush=materialCanvas.getContext('2d',{willReadFrequently:true});
++ const floorLevels={street:.77,village:.77,busstop:.81,market:.74,temple:.77,garage:.70,school:.76,kindergarten:.76,bathroom:.80,kitchen:.54,office:.64,bank:.64,post:.67,grocery:.69,pharmacy:.72,clothes:.72,cafe:.65,teahouse:.69,bar:.69,restaurant:.65,hotel:.67,tickets:.67,concert:.66,teaching:.66,rental:.69,airport:.69,station:.69,clinic:.64,police:.66,electronics:.71,household:.69,party:.65,wedding:.67,optician:.67,museum:.76,cinema:.66,theatre:.66,bookstore:.72,jewellery:.73,barber:.69,fitness:.67,embassy:.68,repairshop:.68,'exp-hotel-room':.67};
++ function peripheralMaterial(place){
++  if(place==='citymap')return 'paper';
++  const quarter=GameResidents.quarterById.get(place)?.art||place;
++  if(['street','village','busstop','market','garage','school','kindergarten','temple'].includes(quarter))return 'courtyard';
++  if(GameWeatherArt.exposure(place,task)!=='outdoor')return 'room';
++  if(['namtso','manasarovar','yamdrok','khuvsgul','tso-pema'].includes(task.expeditionPlace))return 'lake';
++  if(['gobi','bayanzag','khongor','khamar','ladakh','terelj','kailash'].includes(task.expeditionPlace))return 'dry';
++  return 'valley';
++ }
++ const landscapePlate={valley:'travel-terelj-0',lake:'travel-manasarovar-0',dry:'travel-terelj-0'};
++ function prepareMaterial(kind,place,right,cols,rows){
++  materialCanvas.width=cols;materialCanvas.height=rows;
++  const brush=materialBrush;plateCanvas.width=960;plateCanvas.height=600;plateBrush.setTransform(3,0,0,3,0,0);
++  if(landscapePlate[kind]){
++   if(!GameUshaArt.background(plateBrush,landscapePlate[kind]))return null;
++   // Only sky, distant ridges and empty foreground at the edges of these
++   // illustrations. The monastery in the middle is outside both crops.
++   const crop=right?[.70,.994]:[.006,.31];
++   const portion=(crop[1]-crop[0])*960;
++   brush.drawImage(plateCanvas,crop[0]*960,0,portion,600,0,0,cols,rows);
++  }else{
++   if(!GameArtV2.background(plateBrush,'home-background',320,200))return null;
++   const level=floorLevels[GameResidents.quarterById.get(place)?.art||place]??.69,wall=rows*level;
++   const pos=right?.55:.12,width=.30;
++   // From the diffuse home painting take clean plaster, skirting and boards
++   // separately, so each room keeps its actual floor height.
++   brush.drawImage(plateCanvas,pos*960,83,width*960,188,0,0,cols,wall);
++
++   brush.drawImage(plateCanvas,pos*960,315,width*960,283,0,wall,cols,rows-wall);
++  }
++  if(kind==='room'||kind==='courtyard'){
++   // Keep a directional brushstroke and the texture of the original wood.
++   // Screens, vehicles, tiled bathrooms and maps have different surfaces.
++   if(!['bus','plane','train','cinema','concert','exp-car','bathroom'].includes(place)){
++    brush.drawImage(plateCanvas,(right?.52:.09)*960,5,.27*960,67,0,0,cols,rows*.085);
++   }
++  }
++  return brush.getImageData(0,0,cols,rows).data;
++ }
++ function extendPaintedEdge(source,target,right,span,height,kind,place){
++  const rows=wingStrip.height,band=wingStrip.width,sw=source.width,sh=source.height;
++  const sourceBand=band*sh/rows;
++  stripBrush.setTransform(right?-1:1,0,0,1,right?band:0,0);
++  stripBrush.drawImage(source,right?sw-sourceBand:0,0,sourceBand,sh,0,0,band,rows);
++  stripBrush.resetTransform();
++  const px=stripBrush.getImageData(0,0,band,rows).data;
++  const profile=new Float32Array(rows*3),sum=new Float64Array((rows+1)*3),rise=new Float32Array(rows);
++  const lum=(x,y)=>{const p=(y*band+x)*4;return (.3*px[p]+.59*px[p+1]+.11*px[p+2]);};
++  const limit=(x,lo,hi)=>Math.min(hi,Math.max(lo,x));
++  for(let y=0;y<rows;y++){
++   for(let k=0;k<3;k++){
++    const at=y*3+k;
++    for(let x=0;x<band;x++)profile[at]+=px[(y*band+x)*4+k]/band;
++    sum[at+3]=sum[at]+profile[at];
++   }
++   // Track a contour that actually reaches the edge. A horizontal skirting
++   // or horizon stays level; sloping paving or terrain keeps its direction.
++   if(y<12||y>=rows-12)continue;
++   let best=Infinity,shift=0;
++   for(let dy=-5;dy<=5;dy++){
++    let error=Math.abs(dy)*2.5;
++    for(let oy=-6;oy<=6;oy+=2)error+=Math.abs(lum(1,y+oy)-lum(band-2,y+oy+dy));
++    if(error<best){best=error;shift=dy;}
++   }
++   rise[y]=shift/(band-3);
++  }
++  const columns=Math.max(1,Math.ceil(span*rows/height));wingImage.width=columns;wingImage.height=rows;
++  const material=prepareMaterial(kind,place,right,columns,rows);
++  const room=kind==='room'||kind==='courtyard',paper=kind==='paper';
++  const materialScene=GameResidents.quarterById.get(place)?.art||place;
++  const stone=['bathroom','bank','airport','station','grocery','pharmacy','clinic','tickets','household','repairshop','police','optician','electronics'].includes(place)||kind==='courtyard';
++  // Low-contrast patches of real plaster, tile and flooring determine the
++  // palette. A flowerpot or window meeting one edge cannot colour the wall.
++  function surfaceColour(y0,y1){
++   const stat=new Map(),read=sourceBrush.getImageData(0,Math.floor(source.height*y0),source.width,Math.max(1,Math.floor(source.height*(y1-y0)))).data;
++   const sw=source.width,hh=read.length/(sw*4),step=Math.max(5,Math.round(sw/65));
++   for(let y=1;y<hh-2;y+=step){for(let x=2;x<sw-3;x+=step){
++    const a=(y*sw+x)*4;if(read[a+3]<250)continue;
++    const r=read[a],g=read[a+1],b=read[a+2],key=(r>>5)*64+(g>>5)*8+(b>>5);
++    const weight=1/(1+(Math.abs(r-read[a+8])+Math.abs(g-read[a+4*sw]))*.07);
++    const c=stat.get(key)||[0,0,0,0];c[0]+=weight;c[1]+=r*weight;c[2]+=g*weight;c[3]+=b*weight;stat.set(key,c);
++   }}
++   const best=[...stat.values()].sort((a,b)=>b[0]-a[0])[0];return best?best.slice(1).map(v=>v/best[0]):[168,142,110];
++  }
++  const floorAt=floorLevels[materialScene]??.69;
++  const wallTone=room?surfaceColour(.16,Math.max(.32,floorAt-.13)):null,groundTone=room?surfaceColour(Math.min(.9,floorAt+.05),.98):null;
++  const skyTone=kind==='courtyard'?surfaceColour(0,.14):null;
++  const colours=new Float32Array(rows*3),materialColours=new Float32Array(rows*3),floor=Math.round(rows*floorAt);
++  // Average across a broad area for the far wall. Isolated window frames,
++  // plants and edge highlights are not stretched across the room.
++  for(let y=0;y<rows;y++){
++   const zone=room?(y>=floor?[floor,rows]:[0,floor]):[0,rows];
++   const radius=Math.round(rows*(room?.12:.07)),lo=Math.max(zone[0],y-radius),hi=Math.min(zone[1],y+radius+1);
++   for(let k=0;k<3;k++){
++    colours[3*y+k]=(sum[3*hi+k]-sum[3*lo+k])/(hi-lo);
++    if(material){
++     let avg=0,n=0;for(let sy=lo;sy<hi;sy+=5)for(let sx=0;sx<columns;sx+=9){avg+=material[(sy*columns+sx)*4+k];n++;}
++     materialColours[3*y+k]=avg/Math.max(1,n);
++    }
++   }
++  }
++  const buffer=wingBrush.createImageData(columns,rows),out=buffer.data;
++  for(let x=0;x<columns;x++){
++   const distance=(x+.5)/rows;
++   const t=limit(distance/(room?.085:.19),0,1),mix=t*t*(3-2*t),reach=Math.min(x,rows*.024);
++   for(let y=0;y<rows;y++){
++    const slope=(rise[Math.max(0,y-3)]+2*rise[y]+rise[Math.min(rows-1,y+3)])*.25;
++    const row=limit(Math.round(y+slope*reach),0,rows-1),edge=row*band*4;
++    const dst=(y*columns+x)*4;
++    for(let k=0;k<3;k++){
++     const tone=colours[y*3+k],neutral=materialColours[y*3+k],pigment=material?material[dst+k]:tone;
++     let diffuse;
++     if(paper)diffuse=[229,218,183][k];
++     else if(room){
++      const h=y/rows,depth=Math.max(0,(h-floorAt)/(1-floorAt)),separation=Math.max(0,Math.min(1,(y-floor+1)/3));
++      const sky=kind==='courtyard'?limit((.14-h)*22,0,1):0;
++      const paint=(wallTone[k]*(1-sky)+(skyTone?.[k]||0)*sky)*(1-separation)+groundTone[k]*separation;
++      let texture=(pigment-neutral)*(stone&&separation>.5?.12:.62);
++      if(stone&&depth>0){
++       const fromCentre=(right?1:-1)*(source.width/(2*source.height)+x/rows);
++       const gx=fromCentre/(.13+depth*.10),gy=depth/(.19+depth*.13);
++       const xJoint=Math.min(gx-Math.floor(gx),Math.ceil(gx)-gx),yJoint=Math.min(gy-Math.floor(gy),Math.ceil(gy)-gy);
++       texture-=Math.max(0,1-Math.min(xJoint,yJoint)*50)*7;
++      }
++      if(!stone&&separation>.5)texture*=1.25;
++      diffuse=paint+texture+Math.max(-12,Math.min(12,(tone-paint)*.17));
++      if(h<.084&&material&&!['bus','plane','train','cinema','concert','exp-car','bathroom'].includes(place)){
++       const timber=limit((.084-h)*180,0,1);
++       diffuse=diffuse*(1-timber)+(pigment*limit((tone+30)/(neutral+30),.65,1.2))*timber;
++      }
++     }else diffuse=pigment*limit((tone+24)/(neutral+24),.57,1.22);
++     out[dst+k]=px[edge+k]*(1-mix)+diffuse*mix;
++    }
++    out[dst+3]=255;
++   }
++  }
++  wingBrush.putImageData(buffer,0,0);target.drawImage(wingImage,0,0,span+.5,height);
++ }
++ function paintPanorama(planes,size){
++  if(!artBackdrop||!artBackdrop.canvas.parentElement?.hasAttribute('data-extended-room'))return;
++  const place=physicalScene(),kind=peripheralMaterial(place);
++  const materialReady=landscapePlate[kind]?GameUshaArt.loadedBackground(landscapePlate[kind]):GameArtV2.loaded('home-background');
++  const stamp=backdropSignature()+'|'+materialReady;if(stamp===backdropStamp||!GameArtworkGate.ready(scene,task))return;
++  const {canvas,options}=artBackdrop,{worldWidth,worldHeight,offsetX,offsetY,dpr}=options;
++  if(!worldWidth||!worldHeight)return;
++  if(['home','kitchen'].includes(physicalScene())&&drawHomeWings(canvas,options)){backdropStamp=stamp;return;}
++  const height=Math.min(512,Math.max(200,Math.round(worldHeight*dpr))),width=Math.round(height*size.width/size.height);
++  wingSource.width=width;wingSource.height=height;
++  sourceBrush.drawImage(planes.background.canvas,0,0,width,height);sourceBrush.drawImage(planes.fixed.canvas,0,0,width,height);
++  const previous=g;g=sourceBrush;g.save();g.scale(width/size.width,height/size.height);try{roomLighting();}finally{g.restore();g=previous;}
++  wingStrip.height=height;wingStrip.width=Math.max(8,Math.round(height*.035));
++  const target=canvas.getContext('2d');target.save();target.setTransform(dpr,0,0,dpr,0,0);target.clearRect(0,0,canvas.width/dpr,canvas.height/dpr);
+@@ -1158,86 +1326,6 @@
+-   const band=Math.max(1,Math.round(source.width*.017));
+-   sample.drawImage(source,right?source.width-band:0,0,band,source.height,0,0,1,32);
+-   const colors=sample.getImageData(0,0,1,32).data;
+-   const tone=(level,factor=1)=>{
+-    const at=Math.min(29,Math.max(1,Math.round(level*31)))*4;
+-    const rgb=[0,1,2].map(c=>Math.min(255,Math.round((colors[at+c-4]+colors[at+c]*2+colors[at+c+4])*.25*factor)));
+-    return 'rgb('+rgb.join(',')+')';
+-   };
+-   const edge=right?offsetX+worldWidth:offsetX,span=right?width-edge:edge;
+-   if(span<.5)continue;
+-   ctx.save();ctx.translate(edge,0);ctx.scale(right?1:-1,1);
+-   ctx.beginPath();ctx.rect(0,0,span+.5,height);ctx.clip();
+-   const wash=ctx.createLinearGradient(0,0,0,height);
+-   if(hall){
+-    const h=horizon/height;
+-    for(const [stop,level,light] of [[0,.035,.82],[.07,.07,.98],[.13,.25,1.02],[h-.04,.40,1],[h,.59,.75],[h+.02,.77,.94],[1,.94,1.02]])wash.addColorStop(stop,tone(level,light));
+-   }else{
+-    for(const u of [0,.16,.34,.5,.62,.77,1])wash.addColorStop(u,tone(u));
+-   }
+-   ctx.fillStyle=wash;ctx.fillRect(0,0,span+1,height);
+-   const line=(x,y,X,Y,color,weight=1)=>{
+-    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.strokeStyle=color;ctx.lineWidth=weight*unit;ctx.stroke();
+-   };
+-   if(hall){
+-    const wood='rgba(59,34,24,.34)',light='rgba(255,229,178,.27)';
+-    const frieze=height*.10,beam=height*.15,step=height*.53;
+-    for(const y of [frieze,beam,horizon-height*.025,horizon]){line(0,y,span,y,wood,1.5);line(0,y+1.5*unit,span,y+1.5*unit,light,.8)}
+-    for(let x=0;x<span+8*unit;x+=8*unit){
+-     const y=(frieze+beam)/2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+3.4*unit,y-2.4*unit);ctx.lineTo(x+6.8*unit,y);ctx.lineTo(x+3.4*unit,y+2.4*unit);ctx.closePath();ctx.strokeStyle=light;ctx.lineWidth=.7*unit;ctx.stroke();
+-    }
+-    for(let x=step*.74;x<span+1;x+=step){
+-     const shadow=ctx.createLinearGradient(x-4*unit,0,x+4*unit,0);
+-     shadow.addColorStop(0,'rgba(53,35,23,0)');shadow.addColorStop(.38,wood);shadow.addColorStop(.60,light);shadow.addColorStop(1,'rgba(78,51,28,0)');
+-     ctx.fillStyle=shadow;ctx.fillRect(x-4*unit,beam,8*unit,horizon-beam);
+-    }
+-    const stone=['tiles','stone','brick','linoleum'].includes(roomDesign[place]?.[2])||['cinema','museum','bathroom'].includes(place);
+-    if(roomDesign[place]?.[2]!=='carpet'){
+-     const period=height*.22,center=worldWidth/2;
+-     for(let x=-center;x<span+period;x+=period)line(x,horizon,x+(x+center)*.42,height,'rgba(64,43,32,.21)',.65);
+-     for(let i=1;i<=3;i++){
+-      const y=horizon+(height-horizon)*i*i/11;
+-      if(stone)line(0,y,span,y,'rgba(67,44,31,.16)',.55);
+-      else for(let x=(i%2)*period;x<span;x+=period*2)line(x,y,x+period,y,'rgba(67,44,31,.15)',.55);
+-     }
+-    }
+-   }else if(!['citymap','bus','plane','train','exp-car'].includes(place)){
+-    for(let k=0;k<2;k++){
+-     const ridge=horizon-height*(.16-k*.11);
+-     ctx.beginPath();ctx.moveTo(0,ridge);
+-     for(let x=0;x<=span+10*unit;x+=8*unit){
+-      const t=x/height;ctx.lineTo(x,ridge+height*(.034*Math.sin(t*7+k)+.021*Math.sin(t*16+.8*k)));
+-     }
+-     ctx.lineTo(span+8*unit,horizon+height*.17);ctx.lineTo(0,horizon+height*.17);ctx.closePath();
+-     ctx.globalAlpha=.21;ctx.fillStyle=tone(.49+k*.12,.83);ctx.fill();ctx.globalAlpha=1;
+-    }
+-   }
+-   ctx.fillStyle=grainFill;ctx.fillRect(0,0,span+1,height);
+-   // Feather the join to the real edge without reflecting signs or people.
+-   const seam=Math.min(span,height*.12),bands=12;
+-   for(let j=0;j<bands;j++){
+-    const start=seam*j/bands,end=seam*(j+1)/bands;
+-    ctx.globalAlpha=(1-j/bands)**1.8;ctx.drawImage(edgePalette,start,0,end-start+.6,height);
+-   }
+-   ctx.restore();
+-  }
+-  ctx.restore();
+- }
+- function drawBackdrop(canvas,{worldWidth,worldHeight,offsetX=0,offsetY=0,dpr=1}={}){
+-  if(!canvas?.getContext)return;if(artwork)artBackdrop={canvas,options:{worldWidth,worldHeight,offsetX,offsetY,dpr}};const target=canvas.getContext('2d'),previous=g,size=sceneSize(),scale=(worldWidth||worldHeight/size.height*size.width||size.width)/size.width;
+-  backdropPending={canvas,options:{worldWidth,worldHeight,offsetX,offsetY,dpr}};
+-  const left=Math.floor(-offsetX/scale)-1,right=Math.ceil((canvas.width/dpr-offsetX)/scale)+1,top=Math.floor(-offsetY/scale)-1,bottom=Math.max(200,Math.ceil((canvas.height/dpr-offsetY)/scale)+1),place=physicalScene();
+-  target.save();target.setTransform(1,0,0,1,0,0);target.clearRect(0,0,canvas.width,canvas.height);target.setTransform(dpr*scale,0,0,dpr*scale,dpr*offsetX,dpr*offsetY);target.imageSmoothingEnabled=!!artwork;g=target;
+-  const d=roomDesign[place];
+-  if(!GameArtworkGate.ready(place,task)){GameArtworkGate.paper(g,right-left,bottom-top);g=previous;target.restore();return;}
+-  if(typeof GameSceneRestyle!=='undefined'&&GameSceneRestyle.extend(g,place,{left,top,right,bottom,w:size.width,h:size.height})){roomLighting({x:left,y:top,width:right-left,height:bottom-top},true);g=previous;target.restore();return;}
+-  if(GameArtV2.extendBackground(g,place+'-background',{left,top,right,bottom,w:size.width,h:size.height})){roomLighting({x:left,y:top,width:right-left,height:bottom-top},true);g=previous;target.restore();return;}
+-  if(d){if(!(place==='home'&&artwork?.homeSurface(g,{left,top,right,bottom}))){wallSurface(place,right,left,top);floorSurface(d[2],right,90,d[1],d[3],left,bottom)}}
+-  else if(place==='bathroom'){
+-   R(left,top,right-left,105-top,'#e3e1d2');for(let y=Math.floor(top/15)*15;y<105;y+=15)for(let x=Math.floor(left/20)*20;x<right;x+=20){R(x,y,19,14,((x/20+y/15)%3+3)%3===0?'#d3e0d6':'#e8ede0');line(x+1,y+13,18,'#b5c8bd')}
+-   R(left,105,right-left,bottom-105,'#b7c9bc');for(let y=107;y<bottom;y+=19)for(let x=Math.floor(left/24)*24+(y%2)*10;x<right;x+=24){R(x,y,22,17,'#c9d4c7');line(x,y+16,22,'#9eafa3')}R(left,102,right-left,4,'#80988c');
+-  }else{
+-   const spec=({bus:[100,'#cbbd91','#bbb58d'],train:[100,'#b5c8bb','#adb8a4'],plane:[100,'#d6dfd7','#a9b8b1'],concert:[116,'#3b5650','#9a8662'],cinema:[110,'#343e3c','#786b57'],theatre:[110,'#343e3c','#786b57'],street:[138,'#b9c99b','#9ca790'],busstop:[139,'#c6ceb0','#8e9991'],market:[66,null,'#c7b18a'],temple:[65,null,'#bfaf8a'],garage:[65,null,'#b5ac8d'],hiking:[123,null,'#95a97d'],school:[62,null,'#b9c593'],kindergarten:[62,null,'#b9c593'],citymap:[28,null,'#c3caaa']})[place]||[63,null,'#a7bb83'];
+-   R(left,top,right-left,bottom-top,spec[1]||sceneDaylight().sky);R(left,spec[0],right-left,bottom-spec[0],spec[2]);
+-   if(['street','busstop'].includes(place)){line(left,spec[0],right-left,'#d8d9bd');for(let x=Math.floor(left/45)*45;x<right;x+=45)R(x,place==='street'?163:180,22,2,'#d5dbbc')}
+-  }
+-  roomLighting({x:left,y:top,width:right-left,height:bottom-top},true);g=previous;target.restore();
++   const edge=right?offsetX+worldWidth:offsetX,span=right?canvas.width/dpr-edge:edge;
++   if(span<=0)continue;
++   target.save();target.translate(edge,offsetY);target.scale(right?1:-1,1);
++   extendPaintedEdge(wingSource,target,right,span,worldHeight,kind,place);target.restore();
++  }
++  target.restore();backdropStamp=stamp;
+@@ -1267,2 +1355,2 @@
+-  if(['office','bank'].includes(physicalScene())&&sceneBackground(physicalScene()+'-background',sceneSize().width,200)){roomLighting({x:0,y:0,width:sceneSize().width,height:200},true);return;}
+-  if(['home','kitchen','bathroom'].includes(physicalScene())&&sceneBackground('home-background',sceneSize().width,200)){if(physicalScene()!=='bathroom'){GameArtV2.sprite(g,'room',6,87,15,93,58);const cv=GameArtV2.cropCanvas('room',6);if(cv){const k=Math.min(93/cv.width,58/cv.height),w=cv.width*k,h=cv.height*k,x=87+(93-w)/2,y=73-h;g.save();g.beginPath();const glass=GameWeatherArt.windowRect(cv);GameWeatherArt.clipWindow(g,glass);g.translate(glass.x,glass.y);GameSceneAtmosphere.draw(g,{weatherTask:task,width:glass.width,height:glass.height,minute:timeMinutes(task.worldTime??task.time),season:task.season,raining:task.raining,snowing:task.snowing,frame,outdoor:true});g.restore();}}roomLighting({x:0,y:0,width:sceneSize().width,height:200},true);return;}
++  if(['office','bank'].includes(physicalScene())&&sceneBackground(physicalScene()+'-background',sceneSize().width,200)){return;}
++  if(['home','kitchen','bathroom'].includes(physicalScene())&&sceneBackground('home-background',sceneSize().width,200)){if(physicalScene()!=='bathroom'){GameArtV2.sprite(g,'room',6,87,15,93,58);const cv=GameArtV2.cropCanvas('room',6);if(cv){const k=Math.min(93/cv.width,58/cv.height),w=cv.width*k,h=cv.height*k,x=87+(93-w)/2,y=73-h;g.save();g.beginPath();const glass=GameWeatherArt.windowRect(cv);GameWeatherArt.clipWindow(g,glass);g.translate(glass.x,glass.y);GameSceneAtmosphere.draw(g,{weatherTask:task,width:glass.width,height:glass.height,minute:timeMinutes(task.worldTime??task.time),season:task.season,raining:task.raining,snowing:task.snowing,frame,outdoor:true});g.restore();}}return;}
+@@ -2074 +2162,7 @@
+-  if(!ambientOnly&&lit&&light.darkness>.02){const x=room==='home'?184:177,glow=Math.min(.085,light.darkness*.24);P([[x-7,27],[x+7,27],[x+56,169],[x-56,169]],alphaColour('#ffdea3',glow));P([[x-5,27],[x+5,27],[x+32,128],[x-32,128]],alphaColour('#ffedbc',glow*.75));R(x-5,18,10,8,'#ffe6a0');line(x-4,20,8,'#fff6c7')}
++  if(!ambientOnly&&lit&&light.darkness>.02){
++   const x=room==='home'?184:177,level=Math.min(.23,light.darkness*.74);
++   g.save();g.translate(x,22);g.scale(1,1.34);
++   const halo=g.createRadialGradient(0,0,0,0,9,89);
++   halo.addColorStop(0,alphaColour('#ffdea3',level));halo.addColorStop(.35,alphaColour('#ffe3ac',level*.54));halo.addColorStop(1,'rgba(255,223,165,0)');
++   g.fillStyle=halo;g.fillRect(-90,-90,180,190);g.restore();
++  }
+@@ -2102 +2196 @@
+-  }finally{g=target;GameSceneLayers.compose(g,scenePlanes,size.width,size.height);scenePlanes=null;worldDrawing=false;}
++  }finally{g=target;paintPanorama(scenePlanes,size);GameSceneLayers.compose(g,scenePlanes,size.width,size.height);scenePlanes=null;worldDrawing=false;}
+@@ -2106,5 +2199,0 @@
+-  if(backdropPending&&GameArtworkGate.ready(scene,task)){
+-   const {canvas,options}=backdropPending;
+-   if(physicalScene()==='home')drawBackdrop(canvas,options);else paintSideTones(c,canvas,options);
+-   backdropPending=null;
+-  }
+@@ -2190 +2279 @@
+- return {setSideTarget,fixedProfileFor,ready:portraitsReady,interlocutor,portrait,approach,stopApproach(){fox.tx=fox.x;fox.ty=fox.y;walkRoute=[];},drawBackdrop,newspaperArt,isPerson,frame:worldFrame,daylight,interfaceMode(level,tibetanLabels){task.immersion=level;task.objectLabelsTibetan=tibetanLabels;syncHotspots()},objectLabel(id){return hotspots.find(h=>h.id===id)?.name},objectTibetanLabel(id,name){const h=(name&&hotspots.find(h=>h.id===id&&h.name===name))||hotspots.find(h=>h.id===id);return h?.bo},init(canvas,cb,available,priceReader){readDisplayPrice=priceReader;isAvailable=available||(()=>true);c=canvas;ctx=c.getContext('2d');low=document.createElement('canvas');low.width=320*renderScale;low.height=200*renderScale;g=low.getContext('2d');g.scale(renderScale,renderScale);onPick=cb;asset.onload=makeSprites;asset.src=FOX_EVERYDAY_ASSET;traditionalAsset.src=FOX_ASSET;if(typeof CAT_ASSET!=='undefined')petCat.src=CAT_ASSET;atlas.onload=loadAtlas;atlas.src=artwork?.atlasSource||PIXEL_ATLAS;if(artwork){document.documentElement?.classList?.add('illustrated-world');Promise.all([artwork.ready,GameArtV2.ready,GameSceneRestyle.ready,GameUshaArt.ready,GameTravelArt.ready,GameResidentArt.ready,GamePaintedWeather.ready]).then(()=>{last=0;paint(performance.now()+100);syncHotspots();if(artBackdrop)drawBackdrop(artBackdrop.canvas,artBackdrop.options)})}requestAnimationFrame(loop)},set(t,e){const previous=physicalScene(),previousPosition=[fox.x,fox.y];if(t.scene==='home'&&!['home','kitchen','bathroom'].includes(previous)){homeVisits++;homeReturnFrame=frame;homeReturnSound=false;}if(t.scene==='bank'&&previous!=='bank'){bankVisits++;bankQueue=(bankVisits+2+(t.week||0))%4;}task=t;effects=e||{};scene=t.scene;syncCashier(t);GameCatAudio.setScene(physicalScene());GameDogAudio.setScene(physicalScene());if(!t.visualDone)hygieneKey=null;syncCatReaction(false);syncUshaCare(false);const size=sceneSize();c.width=low.width=size.width*renderScale;c.height=low.height=size.height*renderScale;document.getElementById('world').style.aspectRatio=size.width+' / '+size.height;g.setTransform(renderScale,0,0,renderScale,0,0);document.getElementById('world').classList.toggle('city-map-world',scene==='citymap');const [startX,startY]=t.keepHeroPosition&&physicalScene(t,t.scene)===previous?previousPosition:startingPoint(t);fox.x=fox.tx=startX;fox.y=fox.ty=scenicTerrace()?Math.max(179,startY):startY;walkRoute=[];hoveredHotspot=null;GameHotspotCaptions.hide();last=0;paint(performance.now()+100);syncHotspots()},setCityMeal(meal){if(JSON.stringify(task.cityMeal)!==JSON.stringify(meal))this.refresh({...task,cityMeal:meal},effects);},refresh(t=task,e=effects){if(!c)return;if(t.scene&&t.scene!==scene){this.set(t,e);return;}task=t;effects=e||{};syncCashier(t);GameCatAudio.setScene(physicalScene());GameDogAudio.setScene(physicalScene());syncCatReaction(true);syncUshaCare(true);last=0;paint(performance.now()+100);syncHotspots()},clockIcon(time){return clockSvg(time)},foodIcon(k){const cv2=document.createElement('canvas');cv2.width=224;cv2.height=176;const cg=cv2.getContext('2d');cg.scale(8,8);cg.translate(4,1);if(GameArtV2.item(cg,k))return cv2.toDataURL();const prev=g,cv=document.createElement('canvas');const factor=artwork?4:1;cv.width=56*factor;cv.height=44*factor;g=cv.getContext('2d');g.scale(factor,factor);g.imageSmoothingEnabled=!!artwork;g.translate(28,7);plated(0,5,k);if(k==='meat'){R(-10,7,20,8,'#916746');line(-8,8,15,'#d1a26a');for(const xx of [-8,-1,6])R(xx,9,3,5,'#bc8353')}if(k==='fish'){R(-10,7,20,8,'#c3a473');R(-8,7,14,2,'#e4c892');R(-8,10,2,2,'#705e40');for(const xx of [-2,3])R(xx,10,1,4,'#9d7e4e')}if(k==='veg'){R(-10,3,20,13,'#fff0d1');for(const[xx,yy]of [[-7,5],[0,9],[5,5],[-3,12]]){R(xx,yy,5,3,'#729a5d');R(xx+2,yy-2,3,3,'#9eb77b')}R(-7,10,3,3,'#ddaa69');R(4,11,4,2,'#ddaa69')}g=prev;return cv.toDataURL()},icon(k,col,place){let cv=document.createElement('canvas');const factor=artwork?4:1;cv.width=cv.height=24*factor;const prev=g;g=cv.getContext('2d');g.scale(factor,factor);item(place==='hiking'&&(k==='bag'||k==='water')?'hiking-'+k:k,2,2,1,col);g=prev;return cv.toDataURL()},thumbnail(place){const prev={g,scene,task,effects,hotspots,visiblePeople,worldDrawing};const cv=document.createElement('canvas'),size=sceneSize(place,{});cv.width=size.width*renderScale;cv.height=size.height*renderScale;g=cv.getContext('2d');g.scale(renderScale,renderScale);scene=place;task={scene:place,alarmTime:'07:00'};effects={};hotspots=[];visiblePeople=[];worldDrawing=scene!=='citymap';drawScene();const url=cv.toDataURL();g=prev.g;scene=prev.scene;task=prev.task;effects=prev.effects;hotspots=prev.hotspots;visiblePeople=prev.visiblePeople;worldDrawing=prev.worldDrawing;return url},objects(){return hotspots.filter(h=>['coat','shirt','glasses','candy','bread','milk','eggs','apple','rice','salt','sugar','banana','potato','veg','meat','fish','parcel','washer','detergent','car','bike','yak','tiger','soap','paste','brush','medicine','oil','veg','knife','fork','spoon','pillow','blanket','rug','catbed','water','envelope','stamp','paper','passport','money','shoes','hat','scarf'].includes(h.id))}};
++ return {setSideTarget,fixedProfileFor,ready:portraitsReady,interlocutor,portrait,approach,stopApproach(){fox.tx=fox.x;fox.ty=fox.y;walkRoute=[];},drawBackdrop,newspaperArt,isPerson,frame:worldFrame,daylight,interfaceMode(level,tibetanLabels){task.immersion=level;task.objectLabelsTibetan=tibetanLabels;syncHotspots()},objectLabel(id){return hotspots.find(h=>h.id===id)?.name},objectTibetanLabel(id,name){const h=(name&&hotspots.find(h=>h.id===id&&h.name===name))||hotspots.find(h=>h.id===id);return h?.bo},init(canvas,cb,available,priceReader){readDisplayPrice=priceReader;isAvailable=available||(()=>true);c=canvas;ctx=c.getContext('2d');low=document.createElement('canvas');low.width=320*renderScale;low.height=200*renderScale;g=low.getContext('2d');g.scale(renderScale,renderScale);onPick=cb;asset.onload=makeSprites;asset.src=FOX_EVERYDAY_ASSET;traditionalAsset.src=FOX_ASSET;if(typeof CAT_ASSET!=='undefined')petCat.src=CAT_ASSET;atlas.onload=loadAtlas;atlas.src=artwork?.atlasSource||PIXEL_ATLAS;if(artwork){document.documentElement?.classList?.add('illustrated-world');Promise.all([artwork.ready,GameArtV2.ready,GameSceneRestyle.ready,GameUshaArt.ready,GameTravelArt.ready,GameResidentArt.ready,GamePaintedWeather.ready]).then(()=>{last=0;paint(performance.now()+100);syncHotspots();if(artBackdrop)drawBackdrop(artBackdrop.canvas,artBackdrop.options)})}requestAnimationFrame(loop)},set(t,e){backdropStamp=null;const previous=physicalScene(),previousPosition=[fox.x,fox.y];if(t.scene==='home'&&!['home','kitchen','bathroom'].includes(previous)){homeVisits++;homeReturnFrame=frame;homeReturnSound=false;}if(t.scene==='bank'&&previous!=='bank'){bankVisits++;bankQueue=(bankVisits+2+(t.week||0))%4;}task=t;effects=e||{};scene=t.scene;syncCashier(t);GameCatAudio.setScene(physicalScene());GameDogAudio.setScene(physicalScene());if(!t.visualDone)hygieneKey=null;syncCatReaction(false);syncUshaCare(false);const size=sceneSize();c.width=low.width=size.width*renderScale;c.height=low.height=size.height*renderScale;document.getElementById('world').style.aspectRatio=size.width+' / '+size.height;g.setTransform(renderScale,0,0,renderScale,0,0);document.getElementById('world').classList.toggle('city-map-world',scene==='citymap');const [startX,startY]=t.keepHeroPosition&&physicalScene(t,t.scene)===previous?previousPosition:startingPoint(t);fox.x=fox.tx=startX;fox.y=fox.ty=scenicTerrace()?Math.max(179,startY):startY;walkRoute=[];hoveredHotspot=null;GameHotspotCaptions.hide();last=0;paint(performance.now()+100);syncHotspots()},setCityMeal(meal){if(JSON.stringify(task.cityMeal)!==JSON.stringify(meal))this.refresh({...task,cityMeal:meal},effects);},refresh(t=task,e=effects){if(!c)return;if(t.scene&&t.scene!==scene){this.set(t,e);return;}task=t;effects=e||{};syncCashier(t);GameCatAudio.setScene(physicalScene());GameDogAudio.setScene(physicalScene());syncCatReaction(true);syncUshaCare(true);last=0;paint(performance.now()+100);syncHotspots()},clockIcon(time){return clockSvg(time)},foodIcon(k){const cv2=document.createElement('canvas');cv2.width=224;cv2.height=176;const cg=cv2.getContext('2d');cg.scale(8,8);cg.translate(4,1);if(GameArtV2.item(cg,k))return cv2.toDataURL();const prev=g,cv=document.createElement('canvas');const factor=artwork?4:1;cv.width=56*factor;cv.height=44*factor;g=cv.getContext('2d');g.scale(factor,factor);g.imageSmoothingEnabled=!!artwork;g.translate(28,7);plated(0,5,k);if(k==='meat'){R(-10,7,20,8,'#916746');line(-8,8,15,'#d1a26a');for(const xx of [-8,-1,6])R(xx,9,3,5,'#bc8353')}if(k==='fish'){R(-10,7,20,8,'#c3a473');R(-8,7,14,2,'#e4c892');R(-8,10,2,2,'#705e40');for(const xx of [-2,3])R(xx,10,1,4,'#9d7e4e')}if(k==='veg'){R(-10,3,20,13,'#fff0d1');for(const[xx,yy]of [[-7,5],[0,9],[5,5],[-3,12]]){R(xx,yy,5,3,'#729a5d');R(xx+2,yy-2,3,3,'#9eb77b')}R(-7,10,3,3,'#ddaa69');R(4,11,4,2,'#ddaa69')}g=prev;return cv.toDataURL()},icon(k,col,place){let cv=document.createElement('canvas');const factor=artwork?4:1;cv.width=cv.height=24*factor;const prev=g;g=cv.getContext('2d');g.scale(factor,factor);item(place==='hiking'&&(k==='bag'||k==='water')?'hiking-'+k:k,2,2,1,col);g=prev;return cv.toDataURL()},thumbnail(place){const prev={g,scene,task,effects,hotspots,visiblePeople,worldDrawing};const cv=document.createElement('canvas'),size=sceneSize(place,{});cv.width=size.width*renderScale;cv.height=size.height*renderScale;g=cv.getContext('2d');g.scale(renderScale,renderScale);scene=place;task={scene:place,alarmTime:'07:00'};effects={};hotspots=[];visiblePeople=[];worldDrawing=scene!=='citymap';drawScene();const url=cv.toDataURL();g=prev.g;scene=prev.scene;task=prev.task;effects=prev.effects;hotspots=prev.hotspots;visiblePeople=prev.visiblePeople;worldDrawing=prev.worldDrawing;return url},objects(){return hotspots.filter(h=>['coat','shirt','glasses','candy','bread','milk','eggs','apple','rice','salt','sugar','banana','potato','veg','meat','fish','parcel','washer','detergent','car','bike','yak','tiger','soap','paste','brush','medicine','oil','veg','knife','fork','spoon','pillow','blanket','rug','catbed','water','envelope','stamp','paper','passport','money','shoes','hat','scarf'].includes(h.id))}};
+--- a/assets/js/game-29.js
++++ b/assets/js/game-29.js
+@@ -2860,0 +2861,8 @@
++ // This view has its own canvas and clock, including elapsed travel time.
++ if(!inside){
++  const light=GameWorld.daylight(countryCommerceTime(t));
++  g.save();
++  if(light.darkness>0){g.globalAlpha=Math.min(.72,light.darkness*(atStop?1.8:.50));g.fillStyle='#172744';g.fillRect(0,0,w,h);}
++  if(light.warmth>0){g.globalAlpha=light.warmth*.55;g.fillStyle='#edbd7c';g.fillRect(0,0,w,h);}
++  g.restore();
++ }
+--- a/characters-preview.html
++++ b/characters-preview.html
+@@ -7,4 +7,4 @@
+-<link rel="stylesheet" href="assets/regional-gallery.css?v=1.0.8.8">
+-<script src="assets/game-assets.js?v=1.0.8.8" defer></script>
+-<script src="assets/regional-gallery-data.js?v=1.0.8.8" defer></script>
+-<script src="assets/regional-gallery.js?v=1.0.8.8" defer></script>
++<link rel="stylesheet" href="assets/regional-gallery.css?v=1.0.8.9">
++<script src="assets/game-assets.js?v=1.0.8.9" defer></script>
++<script src="assets/regional-gallery-data.js?v=1.0.8.9" defer></script>
++<script src="assets/regional-gallery.js?v=1.0.8.9" defer></script>
+--- a/index.html
++++ b/index.html
+@@ -84,35 +84,35 @@
+-<link rel="stylesheet" href="assets/styles.css?v=1.0.8.8">
+-<link rel="stylesheet" href="assets/book-style.css?v=1.0.8.8">
+-<link rel="stylesheet" href="assets/country-layout.css?v=1.0.8.8">
+-<link rel="stylesheet" href="assets/journey-layout.css?v=1.0.8.8">
+-<script src="assets/game-assets.js?v=1.0.8.8"></script>
+-<script src="assets/js/game-00.js?v=1.0.8.8"></script>
+-<script src="assets/js/game-01.js?v=1.0.8.8"></script>
+-<script src="assets/js/game-02.js?v=1.0.8.8"></script>
+-<script src="assets/js/game-03.js?v=1.0.8.8"></script>
+-<script src="assets/js/game-04.js?v=1.0.8.8"></script>
+-<script src="assets/js/game-05.js?v=1.0.8.8"></script>
+-<script src="assets/js/game-06.js?v=1.0.8.8"></script>
+-<script src="assets/js/game-07.js?v=1.0.8.8"></script>
+-<script src="assets/js/game-08.js?v=1.0.8.8"></script>
+-<script src="assets/js/game-09.js?v=1.0.8.8"></script>
+-<script src="assets/js/game-10.js?v=1.0.8.8"></script>
+-<script src="assets/js/game-11.js?v=1.0.8.8"></script>
+-<script src="assets/js/game-12.js?v=1.0.8.8"></script>
+-<script src="assets/js/game-13.js?v=1.0.8.8"></script>
+-<script src="assets/js/game-14.js?v=1.0.8.8"></script>
+-<script src="assets/js/game-15.js?v=1.0.8.8"></script>
+-<script src="assets/js/game-16.js?v=1.0.8.8"></script>
+-<script src="assets/js/game-17.js?v=1.0.8.8"></script>
+-<script src="assets/js/game-18.js?v=1.0.8.8"></script>
+-<script src="assets/js/game-19.js?v=1.0.8.8"></script>
+-<script src="assets/js/game-20.js?v=1.0.8.8"></script>
+-<script src="assets/js/game-21.js?v=1.0.8.8"></script>
+-<script src="assets/js/game-22.js?v=1.0.8.8"></script>
+-<script src="assets/js/game-23.js?v=1.0.8.8"></script>
+-<script src="assets/js/game-24.js?v=1.0.8.8"></script>
+-<script src="assets/js/game-25.js?v=1.0.8.8"></script>
+-<script src="assets/js/game-26.js?v=1.0.8.8"></script>
+-<script src="assets/js/game-27.js?v=1.0.8.8"></script>
+-<script src="assets/js/game-28.js?v=1.0.8.8"></script>
+-<script src="assets/js/game-29.js?v=1.0.8.8"></script>
++<link rel="stylesheet" href="assets/styles.css?v=1.0.8.9">
++<link rel="stylesheet" href="assets/book-style.css?v=1.0.8.9">
++<link rel="stylesheet" href="assets/country-layout.css?v=1.0.8.9">
++<link rel="stylesheet" href="assets/journey-layout.css?v=1.0.8.9">
++<script src="assets/game-assets.js?v=1.0.8.9"></script>
++<script src="assets/js/game-00.js?v=1.0.8.9"></script>
++<script src="assets/js/game-01.js?v=1.0.8.9"></script>
++<script src="assets/js/game-02.js?v=1.0.8.9"></script>
++<script src="assets/js/game-03.js?v=1.0.8.9"></script>
++<script src="assets/js/game-04.js?v=1.0.8.9"></script>
++<script src="assets/js/game-05.js?v=1.0.8.9"></script>
++<script src="assets/js/game-06.js?v=1.0.8.9"></script>
++<script src="assets/js/game-07.js?v=1.0.8.9"></script>
++<script src="assets/js/game-08.js?v=1.0.8.9"></script>
++<script src="assets/js/game-09.js?v=1.0.8.9"></script>
++<script src="assets/js/game-10.js?v=1.0.8.9"></script>
++<script src="assets/js/game-11.js?v=1.0.8.9"></script>
++<script src="assets/js/game-12.js?v=1.0.8.9"></script>
++<script src="assets/js/game-13.js?v=1.0.8.9"></script>
++<script src="assets/js/game-14.js?v=1.0.8.9"></script>
++<script src="assets/js/game-15.js?v=1.0.8.9"></script>
++<script src="assets/js/game-16.js?v=1.0.8.9"></script>
++<script src="assets/js/game-17.js?v=1.0.8.9"></script>
++<script src="assets/js/game-18.js?v=1.0.8.9"></script>
++<script src="assets/js/game-19.js?v=1.0.8.9"></script>
++<script src="assets/js/game-20.js?v=1.0.8.9"></script>
++<script src="assets/js/game-21.js?v=1.0.8.9"></script>
++<script src="assets/js/game-22.js?v=1.0.8.9"></script>
++<script src="assets/js/game-23.js?v=1.0.8.9"></script>
++<script src="assets/js/game-24.js?v=1.0.8.9"></script>
++<script src="assets/js/game-25.js?v=1.0.8.9"></script>
++<script src="assets/js/game-26.js?v=1.0.8.9"></script>
++<script src="assets/js/game-27.js?v=1.0.8.9"></script>
++<script src="assets/js/game-28.js?v=1.0.8.9"></script>
++<script src="assets/js/game-29.js?v=1.0.8.9"></script>
