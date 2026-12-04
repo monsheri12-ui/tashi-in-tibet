@@ -97,7 +97,34 @@
 + return {draw,regionAt,registerMask};
 --- a/assets/js/game-29.js
 +++ b/assets/js/game-29.js
-@@ -93 +93,7 @@
+@@ -11,0 +12,5 @@
++ function legacyAssemblyPhraseKey(key){
++  if(!key.endsWith('|null'))return null;
++  const id=key.slice(0,-5);
++  return phraseMap.has(id)&&allTasks.get(id)?.exploration?id+'|ru-bo':null;
++ }
+@@ -74 +79,19 @@
+-  if(raw.phraseResults!==undefined){if(!record(raw.phraseResults))throw Error('Некорректные результаты викторины.');for(const[k,v]of Object.entries(raw.phraseResults)){const split=k.lastIndexOf('|'),id=k.slice(0,split),dir=k.slice(split+1);if(!phraseMap.has(id)||!['ru-bo','bo-ru'].includes(dir)||!record(v)||!Number.isInteger(v.tries)||!Number.isInteger(v.correct)||v.tries<0||v.tries>1000000||v.correct<0||v.correct>v.tries)throw Error('Некорректные результаты викторины.');if(v.lastOk!==undefined&&typeof v.lastOk!=='boolean')throw Error('Некорректный ответ викторины.');s.phraseResults[k]={tries:v.tries,correct:v.correct,lastOk:v.lastOk??v.correct===v.tries}}}
++  if(raw.phraseResults!==undefined){
++   if(!record(raw.phraseResults))throw Error('Некорректные результаты викторины.');
++   const olderAssembly=[];
++   for(const [key,value] of Object.entries(raw.phraseResults)){
++    const split=key.lastIndexOf('|'),id=key.slice(0,split),direction=key.slice(split+1),legacyKey=legacyAssemblyPhraseKey(key);
++    if(!phraseMap.has(id)||!legacyKey&&!['ru-bo','bo-ru'].includes(direction)||!record(value)||
++       !Number.isInteger(value.tries)||!Number.isInteger(value.correct)||value.tries<0||value.tries>1000000||
++       value.correct<0||value.correct>value.tries)throw Error('Некорректные результаты викторины.');
++    if(value.lastOk!==undefined&&typeof value.lastOk!=='boolean')throw Error('Некорректный ответ викторины.');
++    const result={tries:value.tries,correct:value.correct,lastOk:value.lastOk??value.correct===value.tries};
++    if(legacyKey)olderAssembly.push([legacyKey,result]);else s.phraseResults[key]=result;
++   }
++   for(const [key,legacy] of olderAssembly){
++    const result=s.phraseResults[key];
++    if(!result){s.phraseResults[key]=legacy;continue;}
++    result.tries=Math.min(1000000,result.tries+legacy.tries);
++    result.correct=Math.min(result.tries,result.correct+legacy.correct);
++   }
++  }
+@@ -93 +116,7 @@
 -  if(Learning)Learning.restore(s,raw.learning,DATA);if(Scenarios)Scenarios.restore(s,raw.story,DATA);s.artbooks=GameArtBooks.restore(raw.artbooks,s.story?.ledger||[]);if(Lifestyle)s.lifestyle=Lifestyle.restore(raw.lifestyle??undefined,s,DATA);s.pacing=GameDaytime.restore(s,raw.pacing,DATA);if(ComputerLife)s.computer=ComputerLife.restore(raw.computer??undefined);if(Baking)s.baking=Baking.restore(raw.baking,DATA,s.story?.ledger);
 +  if(Learning)Learning.restore(s,raw.learning,DATA);if(Scenarios)Scenarios.restore(s,raw.story,DATA);s.artbooks=GameArtBooks.restore(raw.artbooks,s.story?.ledger||[]);if(Lifestyle){
 +   s.lifestyle=Lifestyle.restore(raw.lifestyle??undefined,s,DATA);
@@ -106,12 +133,14 @@
 +    if(task.houseChange?.lightOn===false&&s.skipped.includes(task.id))Lifestyle.record(s,task.id,false,DATA);
 +   }
 +  }s.pacing=GameDaytime.restore(s,raw.pacing,DATA);if(ComputerLife)s.computer=ComputerLife.restore(raw.computer??undefined);if(Baking)s.baking=Baking.restore(raw.baking,DATA,s.story?.ledger);
-@@ -146,0 +153,4 @@
+@@ -146 +175,5 @@
+- const loadedProgress=GameProgressStorage.load({store:{getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)},key:KEY,fresh,validate,migration:(raw,s)=>raw.journey?.mode===null&&raw.journey?.paid&&s.journey.mode==='bus'?'repair':raw.version===1||raw.cursors.length<DATA.days.length||raw.curriculumRevision!==DATA.curriculumRevision?'migration':null});
++ const loadedProgress=GameProgressStorage.load({store:{getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)},key:KEY,fresh,validate,migration:(raw,s)=>raw.journey?.mode===null&&raw.journey?.paid&&s.journey.mode==='bus'||Object.keys(raw.phraseResults||{}).some(legacyAssemblyPhraseKey)?'repair':raw.version===1||raw.cursors.length<DATA.days.length||raw.curriculumRevision!==DATA.curriculumRevision?'migration':null});
 + if(loadedProgress.storage){
 +  const probe=GameProgressStorage.probe({setItem:(key,value)=>localStorage.setItem(key,value),removeItem:key=>localStorage.removeItem(key)},KEY);
 +  loadedProgress.storage=probe.ok;loadedProgress.issue=probe.issue;
 + }
-@@ -154,2 +164,26 @@
+@@ -154,2 +187,26 @@
 - function saveStatus(){return GameSaveMessages.text(saveBlocked?'unreadable':storage?'saved':storageIssue||'unavailable');}
 - function updateSaveStatus(){for(const id of ['save-status','menu-save-status','diary-save-status']){const el=$('#'+id);if(el){el.textContent=saveStatus();el.classList.toggle('save-recovery-warning',saveBlocked);el.setAttribute('role',saveBlocked?'alert':'status');}}const recovery=$('#menu-recovery');if(recovery)recovery.hidden=!saveBlocked;}
 + function saveKey(){return saveBlocked?'unreadable':storage?'saved':storageIssue||'unavailable';}
@@ -140,19 +169,25 @@
 +  live.hidden=!warning;
 +  if(live.textContent!==liveLabel)live.textContent=liveLabel;
 + }
-@@ -183 +217 @@
+@@ -183 +240 @@
 -  if(!review){const before=state.cursors[state.day];for(;;){const t=DATA.days[state.day].tasks[state.cursors[state.day]];if(!t)break;if(t.houseChange?.lightOn===false&&!state.household.lightOn&&!state.replayDays[state.day]){if(!state.skipped.includes(t.id))state.skipped.push(t.id);state.cursors[state.day]++;continue;}if(!GameDaytime.required(t,DATA,state.day)||!state.replayDays[state.day]&&(dayDone(t.id)||daySkipped(t.id))){state.cursors[state.day]++;continue;}if(!state.replayDays[state.day]&&GameHousehold.satisfied(state,t)){Lifestyle?.record(state,t.id,false,DATA);if(!state.skipped.includes(t.id))state.skipped.push(t.id);state.cursors[state.day]++;continue;}break;}if(before!==state.cursors[state.day])save();}
 +  if(!review){const before=state.cursors[state.day];for(;;){const t=DATA.days[state.day].tasks[state.cursors[state.day]];if(!t)break;if(t.houseChange?.lightOn===false&&!state.household.lightOn&&!state.replayDays[state.day]){Lifestyle?.record(state,t.id,false,DATA);if(!state.skipped.includes(t.id))state.skipped.push(t.id);state.cursors[state.day]++;continue;}if(!GameDaytime.required(t,DATA,state.day)||!state.replayDays[state.day]&&(dayDone(t.id)||daySkipped(t.id))){state.cursors[state.day]++;continue;}if(!state.replayDays[state.day]&&GameHousehold.satisfied(state,t)){Lifestyle?.record(state,t.id,false,DATA);if(!state.skipped.includes(t.id))state.skipped.push(t.id);state.cursors[state.day]++;continue;}break;}if(before!==state.cursors[state.day])save();}
-@@ -948 +982 @@
+@@ -600 +657 @@
+- function resultLegacy(ok,message){if(ok&&!physicalGuard())return;if(Followups&&current.followup){if(current._followupRepeat){if(ok)message=Followups.text(current.followupConsequence,followupOptions());if(current.followupExplanation)message=[message,current.followupExplanation].filter(Boolean).join(' ');passed=ok;current._answerShown=true;if(ok){hintOpen=false;delete current.hintDialogue;current.visualDone=true;GameWorld.refresh(current,effectMap())}let correct=current.gapFullAnswerBo||answerText();if(!ok&&!current.gapFullAnswerBo&&current.type==='dialogue')correct=current.options[current.correct[0]];feedback=feedbackMarkup(current,correct,message,ok);renderTask();return}const change=Followups.attempt(state.followups,FollowupData,current,{ok,assisted:!!current._answerShown||!!current._hintUsed||hintOpen,scene:state.travel?.place||current.scene,date:followupDate(),practice:practiceOnly||!!state.replayDays[state.day]});if(!change.applied)return;if(change.consequence)message=Followups.text(change.consequence,followupOptions());if(current.followupExplanation)message=[message,current.followupExplanation].filter(Boolean).join(' ');}if(ok&&Access){const change=Access.complete(current,state,{activeVisit:!!state.visit&&!objectReturns.length&&Access.ownsVisit(current,state.visit.id)});if(change){if(change.ok===false){ok=false;message=change.message}else{if(change.message)message=change.message;if(change.end)current.endEpisode=true}}}if(ok&&Scenarios){const story=Scenarios.commit(current,state,DATA,{option,transportId,orderSelf,orderFriend,budgetValue,destinationId,review:!!review&&!(state.visit&&!objectReturns.length&&Scenarios.ownsVisit(current,state.visit.id,state,DATA))});if(story){if(story.ok===false){ok=false;message=story.message||message}else{if(story.message)message=story.message;if(story.end)current.endEpisode=true;if(story.nextId)current.storyNextId=story.nextId}}}if(Learning&&!current.exploration&&!current.systemChoice)Learning.taskAttempt(state,current,ok,{data:DATA,choice:option,assisted:!!current._answerShown||!!current._hintUsed||hintOpen});const pacingChange=commitGameAction(ok);passed=ok;if(current.exploration&&!current.readingTask)recordPhrase(phraseMap.get(current.id),current.translationDirection,ok,!!current._answerShown||!!current._hintUsed||hintOpen);current._answerShown=ok||!hintFirst(current)||!!current._solutionRevealed;if(ok){hintOpen=false;delete current.hintDialogue}mark(ok);if(ok)performRoomMove();let correct=current.gapFullAnswerBo||answerText();if(!ok&&!current.gapFullAnswerBo&&['dialogue','clock','calendar'].includes(current.type))correct=current.options[current.correct[0]];feedback=feedbackMarkup(current,correct,message,ok)+arrivalMarkup(pacingChange?.arrival);renderTask();if(ok&&current.roomMoved){GameWorld.set({...current,...gameContext(),scene:current.physicalScene,target:null,visual:null},effectMap());syncGameClock();}if(ok)toast(current.type==='object'?gmNative('Предмет найден.','Item found.'):'Действие выполнено')}
++ function resultLegacy(ok,message){if(ok&&!physicalGuard())return;if(Followups&&current.followup){if(current._followupRepeat){if(ok)message=Followups.text(current.followupConsequence,followupOptions());if(current.followupExplanation)message=[message,current.followupExplanation].filter(Boolean).join(' ');passed=ok;current._answerShown=true;if(ok){hintOpen=false;delete current.hintDialogue;current.visualDone=true;GameWorld.refresh(current,effectMap())}let correct=current.gapFullAnswerBo||answerText();if(!ok&&!current.gapFullAnswerBo&&current.type==='dialogue')correct=current.options[current.correct[0]];feedback=feedbackMarkup(current,correct,message,ok);renderTask();return}const change=Followups.attempt(state.followups,FollowupData,current,{ok,assisted:!!current._answerShown||!!current._hintUsed||hintOpen,scene:state.travel?.place||current.scene,date:followupDate(),practice:practiceOnly||!!state.replayDays[state.day]});if(!change.applied)return;if(change.consequence)message=Followups.text(change.consequence,followupOptions());if(current.followupExplanation)message=[message,current.followupExplanation].filter(Boolean).join(' ');}if(ok&&Access){const change=Access.complete(current,state,{activeVisit:!!state.visit&&!objectReturns.length&&Access.ownsVisit(current,state.visit.id)});if(change){if(change.ok===false){ok=false;message=change.message}else{if(change.message)message=change.message;if(change.end)current.endEpisode=true}}}if(ok&&Scenarios){const story=Scenarios.commit(current,state,DATA,{option,transportId,orderSelf,orderFriend,budgetValue,destinationId,review:!!review&&!(state.visit&&!objectReturns.length&&Scenarios.ownsVisit(current,state.visit.id,state,DATA))});if(story){if(story.ok===false){ok=false;message=story.message||message}else{if(story.message)message=story.message;if(story.end)current.endEpisode=true;if(story.nextId)current.storyNextId=story.nextId}}}if(Learning&&!current.exploration&&!current.systemChoice)Learning.taskAttempt(state,current,ok,{data:DATA,choice:option,assisted:!!current._answerShown||!!current._hintUsed||hintOpen});const pacingChange=commitGameAction(ok);passed=ok;if(current.exploration&&!current.readingTask)recordPhrase(phraseMap.get(current.id),current._dailyExercise==='assembly'?'ru-bo':current.translationDirection,ok,!!current._answerShown||!!current._hintUsed||hintOpen);current._answerShown=ok||!hintFirst(current)||!!current._solutionRevealed;if(ok){hintOpen=false;delete current.hintDialogue}mark(ok);if(ok)performRoomMove();let correct=current.gapFullAnswerBo||answerText();if(!ok&&!current.gapFullAnswerBo&&['dialogue','clock','calendar'].includes(current.type))correct=current.options[current.correct[0]];feedback=feedbackMarkup(current,correct,message,ok)+arrivalMarkup(pacingChange?.arrival);renderTask();if(ok&&current.roomMoved){GameWorld.set({...current,...gameContext(),scene:current.physicalScene,target:null,visual:null},effectMap());syncGameClock();}if(ok)toast(current.type==='object'?gmNative('Предмет найден.','Item found.'):'Действие выполнено')}
+@@ -914 +971 @@
+- function recordPhrase(p,dir,ok,assisted=false){if(!p)return;if(Learning)Learning.attempt(state,{...allTasks.get(p.id),...p,...(p.sourceId?{id:p.sourceId}:{})},dir,ok,{assisted,context:allTasks.get(p.id)?.scene||p.missionId||'practice'});const k=p.id+'|'+dir;state.phraseResults[k]??={tries:0,correct:0};state.phraseResults[k].tries++;if(ok)state.phraseResults[k].correct++;for(const same of relatedPhrases(p)){const r=state.phraseResults[same.id+'|'+dir];if(r)r.lastOk=ok}save();renderFrame()}
++ function recordPhrase(p,dir,ok,assisted=false){if(!p||!['ru-bo','bo-ru'].includes(dir))return;if(Learning)Learning.attempt(state,{...allTasks.get(p.id),...p,...(p.sourceId?{id:p.sourceId}:{})},dir,ok,{assisted,context:allTasks.get(p.id)?.scene||p.missionId||'practice'});const k=p.id+'|'+dir;state.phraseResults[k]??={tries:0,correct:0};state.phraseResults[k].tries++;if(ok)state.phraseResults[k].correct++;for(const same of relatedPhrases(p)){const r=state.phraseResults[same.id+'|'+dir];if(r)r.lastOk=ok}save();renderFrame()}
+@@ -948 +1005 @@
 - $('#import-file').onchange=async ev=>{const file=ev.target.files[0];if(!file)return;try{if(file.size>3000000)throw Error('Файл слишком большой.');const candidate=validate(JSON.parse(await file.text()));state=candidate;saveBlocked=false;storageIssue=null;recoveryRaw=null;GameLocale.setMode(state.immersion);resumeBakingPanel=true;resumeUshaPanel=true;yakCatchPendingResume=true;radioCallResume=false;radioStationMemory={};radioSeek=null;radioAudio?.pause();review=null;objectReturns=[];objectContext=null;practiceLabel='';practiceOnly=false;enforceDayOrder();if(state.visit){const m=DATA.situations.find(m=>m.id===state.visit.id);review=visitQueue(m.id);reviewPos=resumePosition(m,review,state.visit);reviewReturnDay=state.day;practiceLabel=m.title.toUpperCase();if(!review.length){review=null;state.visit=null;practiceLabel=''}}save();$('#modal').close();render();toast('Прогресс импортирован')}catch(err){const status=$('#import-status');if(status)status.textContent=GameLocale.text('Файл отклонён; прогресс сохранён');else toast('Файл отклонён; прогресс сохранён')}finally{ev.target.value=''}};
 + $('#import-file').onchange=async ev=>{const file=ev.target.files[0];if(!file)return;try{if(file.size>3000000)throw Error('Файл слишком большой.');const candidate=validate(JSON.parse(await file.text()));state=candidate;saveBlocked=false;storageIssue=null;recoveryRaw=null;GameLocale.setMode(state.immersion);resumeBakingPanel=true;resumeUshaPanel=true;yakCatchPendingResume=true;radioCallResume=false;radioStationMemory={};radioSeek=null;radioAudio?.pause();review=null;objectReturns=[];objectContext=null;practiceLabel='';practiceOnly=false;enforceDayOrder();if(state.visit){const m=DATA.situations.find(m=>m.id===state.visit.id);review=visitQueue(m.id);reviewPos=resumePosition(m,review,state.visit);reviewReturnDay=state.day;practiceLabel=m.title.toUpperCase();if(!review.length){review=null;state.visit=null;practiceLabel=''}}save();$('#modal').close();if($('#welcome').hidden)render();else GameLocale.refreshWelcome();toast('Прогресс импортирован')}catch(err){const status=$('#import-status');if(status)status.textContent=GameLocale.text('Файл отклонён; прогресс сохранён');else toast('Файл отклонён; прогресс сохранён')}finally{ev.target.value=''}};
-@@ -1715 +1749 @@
+@@ -1715 +1772 @@
 -  modal(ru?'Мои предыдущие работы':'My earlier work',`<section class="artbook-reader numbered-coloring ab-archive-reader" data-archive-page="${abEscape(pageId)}"><header class=ab-numbered-heading><h2>${abEscape(name)}</h2><p>${ru?'Прежний фрагмент. Сохранённые цвета доступны для просмотра.':'Earlier detail. Your saved colors are shown for viewing.'}</p></header><div class=ab-paper-column><div class=artbook-image-scroll><figure class=artbook-sheet style="--page-ratio:${page.width/page.height};--zoom:${v.archiveZoom};aspect-ratio:${page.width}/${page.height}"><canvas id=ab-archive-canvas aria-label="${abEscape(ru?'Предыдущая раскраска, только просмотр':'Earlier coloring, view only')}"></canvas><div class=artbook-regions aria-hidden=true>${page.regions.filter(r=>!row.fills[r.id]).map(r=>`<span class="artbook-region ab-archived-number" style="left:${r.point[0]/page.width*100}%;top:${r.point[1]/page.height*100}%">${r.number}</span>`).join('')}</div></figure></div><div class=ab-paper-footer><span>${Object.keys(row.fills).length} / ${page.regions.length} ✓</span><div class=ab-zoom><button type=button id=ab-archive-zoom-out aria-label="${ru?'Уменьшить рисунок':'Zoom out'}" ${v.archiveZoom===1?'disabled':''}>−</button><span>${Math.round(v.archiveZoom*100)}%</span><button type=button id=ab-archive-zoom-in aria-label="${ru?'Увеличить рисунок':'Zoom in'}" ${v.archiveZoom>=2?'disabled':''}>+</button></div></div></div><p id=ab-archive-status role=status></p><p class=artbook-source><a href="${abEscape(page.source.sourceUrl)}" target=_blank rel=noopener>${abEscape(page.source.institution)} ↗</a></p><div class=ab-archive-actions><button type=button class=secondary id=ab-archive-back>${ru?'Вернуться к артбуку':'Back to the book'}</button><button type=button class=quiet id=ab-archive-export>${ru?'Сохранить эту работу':'Save this work'}</button></div></section>`);
 +  modal(ru?'Мои предыдущие работы':'My earlier work',`<section class="artbook-reader numbered-coloring ab-archive-reader" data-archive-page="${abEscape(pageId)}"><header class=ab-numbered-heading><h2>${abEscape(name)}</h2><p>${ru?'Прежний фрагмент. Сохранённые цвета доступны для просмотра.':'Earlier detail. Your saved colors are shown for viewing.'}</p></header><div class=ab-paper-column><div class=artbook-image-scroll><figure class=artbook-sheet style="--page-ratio:${page.width/page.height};--zoom:${v.archiveZoom};aspect-ratio:${page.width}/${page.height}"><canvas id=ab-archive-canvas aria-label="${abEscape(ru?'Предыдущая раскраска, только просмотр':'Earlier coloring, view only')}"></canvas><div class=artbook-regions aria-hidden=true>${page.regions.filter(r=>!row.fills[r.id]).map(r=>`<span class="artbook-region ab-archived-number" style="left:${r.point[0]/page.width*100}%;top:${r.point[1]/page.height*100}%">${r.number}</span>`).join('')}</div></figure></div><div class=ab-paper-footer><span>${Object.keys(row.fills).length} / ${page.regions.length} ✓</span><div class=ab-zoom><button type=button id=ab-archive-zoom-out aria-label="${ru?'Уменьшить рисунок':'Zoom out'}" ${v.archiveZoom===1?'disabled':''}>−</button><span>${Math.round(v.archiveZoom*100)}%</span><button type=button id=ab-archive-zoom-in aria-label="${ru?'Увеличить рисунок':'Zoom in'}" ${v.archiveZoom>=2?'disabled':''}>+</button></div></div></div><p id=ab-archive-status class=ab-page-status role=status></p><p class=artbook-source><a href="${abEscape(page.source.sourceUrl)}" target=_blank rel=noopener>${abEscape(page.source.institution)} ↗</a></p><div class=ab-archive-actions><button type=button class=secondary id=ab-archive-back>${ru?'Вернуться к артбуку':'Back to the book'}</button><button type=button class=quiet id=ab-archive-export>${ru?'Сохранить эту работу':'Save this work'}</button></div></section>`);
-@@ -1717 +1751 @@
+@@ -1717 +1774 @@
 -  GameArtBookRaster.draw(canvas,page,row.fills,null).catch(err=>{if(canvas.isConnected)$('#ab-archive-status').textContent=err.message;});
 +  drawArtBookPage(canvas,page,row.fills,null,$('#ab-archive-status'));
-@@ -1721,0 +1756,19 @@
+@@ -1721,0 +1779,19 @@
 + }
 + function drawArtBookPage(canvas,page,fills,selected,status){
 +  const en=GameLocale.language==='en';
@@ -172,7 +207,7 @@
 +   retry.onclick=()=>drawArtBookPage(canvas,page,fills,selected,status);
 +   status.append(retry);
 +  });
-@@ -1766,2 +1819,5 @@
+@@ -1766,2 +1842,5 @@
 -  const canvas=$('#ab-canvas');GameArtBookRaster.draw(canvas,page,fills,v.selected).catch(err=>{if(canvas.isConnected){root.querySelector('.ab-paint-feedback').textContent=err.message;}});
 -  function selectRegion(id){if(!canPaint)return;v.selected=id;v.feedback=null;v.reference=false;if(v.paint)abApplyPaint(id,v.paint);else renderArtbook();}
 +  const canvas=$('#ab-canvas'),status=document.createElement('p');
@@ -180,26 +215,26 @@
 +  root.querySelector('.artbook-sheet').after(status);
 +  drawArtBookPage(canvas,page,fills,v.selected,status);
 +  function selectRegion(id){if(!canPaint||canvas.dataset.pageReady!=='true')return;v.selected=id;v.feedback=null;v.reference=false;if(v.paint)abApplyPaint(id,v.paint);else renderArtbook();}
-@@ -2446 +2502,5 @@
+@@ -2446 +2525,5 @@
 - const routeAtlas=new Image(),routeSprites=new Image();routeAtlas.src=COMPLETION_ART.streetAtlas;routeSprites.src=COMPLETION_ART.routeSprites;
 + const routeAtlas=new Image(),routeSprites=new Image();
 + function loadRouteArt(){
 +  if(!routeAtlas.getAttribute('src'))routeAtlas.src=COMPLETION_ART.streetAtlas;
 +  if(!routeSprites.getAttribute('src'))routeSprites.src=COMPLETION_ART.routeSprites;
 + }
-@@ -2486 +2546 @@
+@@ -2486 +2569 @@
 - function streetWalkShow(){streetWalkHide();const l=streetWalkVisualLeg();if(!l)return;const p=streetWalkVisualPlan(),view=document.createElement('section');view.className='street-walk-view';view.setAttribute('aria-label',gmNative('Пешая дорога по улицам','Walk through the streets'));view.innerHTML=`<canvas class=street-first-person tabindex=0 aria-label="${gmNative('Улица. W A S D — шаги, стрелки и Q E — повороты, Page Up и Page Down — взгляд.','Street. W A S D take steps, arrows and Q E turn, Page Up and Page Down look.')}" role=application></canvas><div class=street-landmark-labels></div><div class=street-goal><span class=bo>${abEscape(GameRouteLanguage.goal(state.travel.trip.originZone||state.travel.trip.origin,p.target,DATA))}</span><time>${gameSnapshot().display}</time></div><button class=street-map-object data-object-label="${abEscape(GameObjectLabels.get('citymap'))}" aria-label="${gmNative('Развернуть схему дороги','Unfold the route map')}"><img src="${GameWorld.icon('map')}" alt=""></button><button class=street-notebook-object data-object-label="${abEscape(DATA.objectBo.book)}" aria-label="${gmNative('Взять блокнот и описать дорогу','Take my notebook and describe the route')}"><img src="${GameArtV2.cropCanvas('room-details',1)?.toDataURL('image/png')}" alt=""></button><aside class=street-paper hidden data-native-ui></aside><button class=street-phone-object data-object-label="${abEscape(DATA.objectBo.pocketphone||DATA.objectBo.phone)}" aria-label="${gmNative('Взять телефон','Open my phone')}"><img src="${GameArtV2.cropCanvas('details',2)?.toDataURL('image/png')||GameWorld.icon('phone')}" alt=""></button><div class=street-movement>${[['strafe-left','←','Шаг влево','Step left'],['left','↶','Повернуть налево','Turn left'],['forward','↑','Шаг вперёд','Step forward'],['back','↓','Шаг назад','Step back'],['strafe-right','→','Шаг вправо','Step right'],['right','↷','Повернуть направо','Turn right']].map(([id,arrow,ru,en])=>`<button data-street-move=${id} aria-label="${gmNative(ru,en)}">${arrow}</button>`).join('')}</div><div class=street-look><button data-street-move=look-up aria-label="${gmNative('Посмотреть вверх','Look up')}">⌃</button><button data-street-move=look-down aria-label="${gmNative('Посмотреть вниз','Look down')}">⌄</button></div><button class=street-walk-door hidden data-object-label="${abEscape(DATA.sceneBo[p.target])}" aria-label="${gmNative('Подойти к входу','Approach the entrance')}"></button>`;splitWalkView(view,'.street-first-person,.street-landmark-labels,.street-walk-door');document.getElementById('game-shell').append(view);streetWalkView=view;streetWalkCamera={x:l.x+.5,y:l.y+.5,a:l.heading*Math.PI/2-Math.PI/2,pitch:l.pitch||0};document.body.classList.add('walking-route');GameWeatherOverlay.mount(view.querySelector('.walk-picture'),()=>({...GameWeather.context(state,DATA),scene:'street'}),{owner:'route',sky:true});view.querySelectorAll('[data-street-move]').forEach(b=>b.onclick=()=>streetWalkMove(b.dataset.streetMove));view.querySelector('.street-first-person').onkeydown=e=>{const action=({ArrowUp:'forward',w:'forward',W:'forward',ArrowDown:'back',s:'back',S:'back',ArrowLeft:'left',a:'strafe-left',A:'strafe-left',ArrowRight:'right',d:'strafe-right',D:'strafe-right',PageUp:'look-up',PageDown:'look-down',q:'left',Q:'left',e:'right',E:'right'})[e.key];if(action){e.preventDefault();streetWalkMove(action);}};view.querySelector('.street-map-object').onclick=()=>streetWalkPaper('scheme');view.querySelector('.street-notebook-object').onclick=()=>streetWalkPaper('describe');view.querySelector('.street-walk-door').onclick=()=>streetWalkFinish();view.querySelector('.street-phone-object').onclick=()=>{streetWalkHide();lifePhonePick();};GameHotspotCaptions.hide();streetWalkResolution();Promise.all([GameArtV2.ready,new Promise(resolve=>{if(routeAtlas.complete&&routeAtlas.naturalWidth)resolve();else routeAtlas.addEventListener('load',resolve,{once:true});}),new Promise(resolve=>{if(routeSprites.complete&&routeSprites.naturalWidth)resolve();else routeSprites.addEventListener('load',resolve,{once:true});})]).then(()=>{if(streetWalkView===view){streetWalkPrepareTextures();streetWalkPaint();}});view.querySelector('.street-first-person').focus();save();}
 + function streetWalkShow(){loadRouteArt();streetWalkHide();const l=streetWalkVisualLeg();if(!l)return;const p=streetWalkVisualPlan(),view=document.createElement('section');view.className='street-walk-view';view.setAttribute('aria-label',gmNative('Пешая дорога по улицам','Walk through the streets'));view.innerHTML=`<canvas class=street-first-person tabindex=0 aria-label="${gmNative('Улица. W A S D — шаги, стрелки и Q E — повороты, Page Up и Page Down — взгляд.','Street. W A S D take steps, arrows and Q E turn, Page Up and Page Down look.')}" role=application></canvas><div class=street-landmark-labels></div><div class=street-goal><span class=bo>${abEscape(GameRouteLanguage.goal(state.travel.trip.originZone||state.travel.trip.origin,p.target,DATA))}</span><time>${gameSnapshot().display}</time></div><button class=street-map-object data-object-label="${abEscape(GameObjectLabels.get('citymap'))}" aria-label="${gmNative('Развернуть схему дороги','Unfold the route map')}"><img src="${GameWorld.icon('map')}" alt=""></button><button class=street-notebook-object data-object-label="${abEscape(DATA.objectBo.book)}" aria-label="${gmNative('Взять блокнот и описать дорогу','Take my notebook and describe the route')}"><img src="${GameArtV2.cropCanvas('room-details',1)?.toDataURL('image/png')}" alt=""></button><aside class=street-paper hidden data-native-ui></aside><button class=street-phone-object data-object-label="${abEscape(DATA.objectBo.pocketphone||DATA.objectBo.phone)}" aria-label="${gmNative('Взять телефон','Open my phone')}"><img src="${GameArtV2.cropCanvas('details',2)?.toDataURL('image/png')||GameWorld.icon('phone')}" alt=""></button><div class=street-movement>${[['strafe-left','←','Шаг влево','Step left'],['left','↶','Повернуть налево','Turn left'],['forward','↑','Шаг вперёд','Step forward'],['back','↓','Шаг назад','Step back'],['strafe-right','→','Шаг вправо','Step right'],['right','↷','Повернуть направо','Turn right']].map(([id,arrow,ru,en])=>`<button data-street-move=${id} aria-label="${gmNative(ru,en)}">${arrow}</button>`).join('')}</div><div class=street-look><button data-street-move=look-up aria-label="${gmNative('Посмотреть вверх','Look up')}">⌃</button><button data-street-move=look-down aria-label="${gmNative('Посмотреть вниз','Look down')}">⌄</button></div><button class=street-walk-door hidden data-object-label="${abEscape(DATA.sceneBo[p.target])}" aria-label="${gmNative('Подойти к входу','Approach the entrance')}"></button>`;splitWalkView(view,'.street-first-person,.street-landmark-labels,.street-walk-door');document.getElementById('game-shell').append(view);streetWalkView=view;streetWalkCamera={x:l.x+.5,y:l.y+.5,a:l.heading*Math.PI/2-Math.PI/2,pitch:l.pitch||0};document.body.classList.add('walking-route');GameWeatherOverlay.mount(view.querySelector('.walk-picture'),()=>({...GameWeather.context(state,DATA),scene:'street'}),{owner:'route',sky:true});view.querySelectorAll('[data-street-move]').forEach(b=>b.onclick=()=>streetWalkMove(b.dataset.streetMove));view.querySelector('.street-first-person').onkeydown=e=>{const action=({ArrowUp:'forward',w:'forward',W:'forward',ArrowDown:'back',s:'back',S:'back',ArrowLeft:'left',a:'strafe-left',A:'strafe-left',ArrowRight:'right',d:'strafe-right',D:'strafe-right',PageUp:'look-up',PageDown:'look-down',q:'left',Q:'left',e:'right',E:'right'})[e.key];if(action){e.preventDefault();streetWalkMove(action);}};view.querySelector('.street-map-object').onclick=()=>streetWalkPaper('scheme');view.querySelector('.street-notebook-object').onclick=()=>streetWalkPaper('describe');view.querySelector('.street-walk-door').onclick=()=>streetWalkFinish();view.querySelector('.street-phone-object').onclick=()=>{streetWalkHide();lifePhonePick();};GameHotspotCaptions.hide();streetWalkResolution();Promise.all([GameArtV2.ready,new Promise(resolve=>{if(routeAtlas.complete&&routeAtlas.naturalWidth)resolve();else routeAtlas.addEventListener('load',resolve,{once:true});}),new Promise(resolve=>{if(routeSprites.complete&&routeSprites.naturalWidth)resolve();else routeSprites.addEventListener('load',resolve,{once:true});})]).then(()=>{if(streetWalkView===view){streetWalkPrepareTextures();streetWalkPaint();}});view.querySelector('.street-first-person').focus();save();}
-@@ -2535 +2595 @@
+@@ -2535 +2618 @@
 - function vehicleRideShow(){vehicleRideHide();streetWalkHide();vehicleRideFeedback='';vehicleMapCamera={zoom:1,panX:0,panY:0,follow:true};const r=vehicleRideActive();if(!r)return;worldPanel={kind:'travel',scene:r.mode==='bus'?'bus':'street'};syncGameClock();const view=document.createElement('section');view.className='vehicle-ride-view';view.setAttribute('aria-label',gmNative(({bus:'Поездка на автобусе',taxi:'Поездка на такси',bike:'Поездка на байке'})[r.mode],({bus:'Bus journey',taxi:'Taxi journey',bike:'Bike journey'})[r.mode]));view.innerHTML=`<div class=vehicle-header><span class=bo>${abEscape(GameRouteLanguage.goal(r.origin,r.destination,DATA))}</span><small>${gmNative('В кошельке: ','Wallet: ')}${state.travel.wallet}</small><button type=button class=vehicle-map-frame data-native-ui></button></div><div class=vehicle-map><canvas tabindex=0 role=application aria-label="${gmNative('Улицы с видом сверху и транспорт на дороге','Top-down streets and the vehicle on the road')}"></canvas><div class=vehicle-map-objects></div><small class=vehicle-map-gesture data-native-ui>${gmNative('Колесо или жест — масштаб. Перетащите схему. Двойное нажатие — переключить масштаб.','Wheel or pinch to zoom. Drag the plan. Double click to switch scale.')}</small></div><div class=vehicle-controls data-native-ui></div><button class=vehicle-phone data-object-label="${abEscape(DATA.objectBo.pocketphone||DATA.objectBo.phone)}" aria-label="${gmNative('Взять телефон','Open my phone')}"><img src="${GameArtV2.cropCanvas('details',2)?.toDataURL('image/png')||GameWorld.icon('phone')}" alt=""></button>`;const rideHead=view.querySelector('.vehicle-header'),rideHelp=view.querySelector('.vehicle-map-gesture');
 + function vehicleRideShow(){loadRouteArt();vehicleRideHide();streetWalkHide();vehicleRideFeedback='';vehicleMapCamera={zoom:1,panX:0,panY:0,follow:true};const r=vehicleRideActive();if(!r)return;worldPanel={kind:'travel',scene:r.mode==='bus'?'bus':'street'};syncGameClock();const view=document.createElement('section');view.className='vehicle-ride-view';view.setAttribute('aria-label',gmNative(({bus:'Поездка на автобусе',taxi:'Поездка на такси',bike:'Поездка на байке'})[r.mode],({bus:'Bus journey',taxi:'Taxi journey',bike:'Bike journey'})[r.mode]));view.innerHTML=`<div class=vehicle-header><span class=bo>${abEscape(GameRouteLanguage.goal(r.origin,r.destination,DATA))}</span><small>${gmNative('В кошельке: ','Wallet: ')}${state.travel.wallet}</small><button type=button class=vehicle-map-frame data-native-ui></button></div><div class=vehicle-map><canvas tabindex=0 role=application aria-label="${gmNative('Улицы с видом сверху и транспорт на дороге','Top-down streets and the vehicle on the road')}"></canvas><div class=vehicle-map-objects></div><small class=vehicle-map-gesture data-native-ui>${gmNative('Колесо или жест — масштаб. Перетащите схему. Двойное нажатие — переключить масштаб.','Wheel or pinch to zoom. Drag the plan. Double click to switch scale.')}</small></div><div class=vehicle-controls data-native-ui></div><button class=vehicle-phone data-object-label="${abEscape(DATA.objectBo.pocketphone||DATA.objectBo.phone)}" aria-label="${gmNative('Взять телефон','Open my phone')}"><img src="${GameArtV2.cropCanvas('details',2)?.toDataURL('image/png')||GameWorld.icon('phone')}" alt=""></button>`;const rideHead=view.querySelector('.vehicle-header'),rideHelp=view.querySelector('.vehicle-map-gesture');
-@@ -3246 +3306 @@
+@@ -3246 +3329 @@
 -function bindYakCatch(){
 +function bindYakCatch(){loadRouteArt();
-@@ -3562 +3622 @@
+@@ -3562 +3645 @@
 - $('#personal-bag').onclick=openPersonalBag;GamePaintedWeather.ready.then(()=>{$('#personal-bag').innerHTML=`<img src="${GamePaintedWeather.url('props',1)}" alt="">`;});GameResidents.attach({getState:()=>state,minute:()=>GameDaytime.minute(state,DATA),save,open:openResident,available:()=>['location','expeditions','resident','fixed-person'].includes(worldPanel?.kind)||!worldPanel&&(!current?.wakeKind||passed)&&state.introSeen});GameWorld.init($('#canvas'),pickObject,canInteract,displayPrice);$('#scene-stage').appendChild($('#scene-hours'));GameHotspotCaptions.init();render();GameLocale.init(mode=>{applyInterfaceMode(mode)},()=>{radioAudio?.pause();suspendAnimalSounds()},()=>state.immersion,()=>state.introSeen||state.done.length>0||state.skipped.length>0);
 + $('#personal-bag').onclick=openPersonalBag;GamePaintedWeather.ready.then(()=>{$('#personal-bag').innerHTML=`<img src="${GamePaintedWeather.url('props',1)}" alt="">`;});GameResidents.attach({getState:()=>state,minute:()=>GameDaytime.minute(state,DATA),save,open:openResident,available:()=>['location','expeditions','resident','fixed-person'].includes(worldPanel?.kind)||!worldPanel&&(!current?.wakeKind||passed)&&state.introSeen});GameWorld.init($('#canvas'),pickObject,canInteract,displayPrice);$('#scene-stage').appendChild($('#scene-hours'));GameHotspotCaptions.init();render();GameLocale.init(mode=>{applyInterfaceMode(mode)},()=>{radioAudio?.pause();suspendAnimalSounds()},()=>state.immersion,()=>state.introSeen||!!state.prologueDraft||state.done.length>0||state.skipped.length>0,updateSaveStatus);
-@@ -3587,0 +3648,3 @@
+@@ -3587,0 +3671,3 @@
 + $('#game-save-warning').onclick=()=>{if(saveBlocked)showSaveRecovery();else showGameMenu()};
 + $('#welcome-save-export').onclick=()=>{if(saveBlocked)downloadOriginalSave();else exportProgress()};
 + $('#welcome-save-import').onclick=()=>$('#import-file').click();
@@ -210,10 +245,10 @@
 -<script src="assets/game-assets.js?v=1.0.8.14" defer></script>
 -<script src="assets/regional-gallery-data.js?v=1.0.8.14" defer></script>
 -<script src="assets/regional-gallery.js?v=1.0.8.14" defer></script>
-+<link rel="stylesheet" href="assets/regional-gallery.css?v=1.0.8.15">
-+<script src="assets/game-assets.js?v=1.0.8.15" defer></script>
-+<script src="assets/regional-gallery-data.js?v=1.0.8.15" defer></script>
-+<script src="assets/regional-gallery.js?v=1.0.8.15" defer></script>
++<link rel="stylesheet" href="assets/regional-gallery.css?v=1.0.8.16">
++<script src="assets/game-assets.js?v=1.0.8.16" defer></script>
++<script src="assets/regional-gallery-data.js?v=1.0.8.16" defer></script>
++<script src="assets/regional-gallery.js?v=1.0.8.16" defer></script>
 --- a/index.html
 +++ b/index.html
 @@ -59 +59 @@
@@ -257,38 +292,38 @@
 -<script src="assets/js/game-27.js?v=1.0.8.14"></script>
 -<script src="assets/js/game-28.js?v=1.0.8.14"></script>
 -<script src="assets/js/game-29.js?v=1.0.8.14"></script>
-+<link rel="stylesheet" href="assets/styles.css?v=1.0.8.15">
-+<link rel="stylesheet" href="assets/book-style.css?v=1.0.8.15">
-+<link rel="stylesheet" href="assets/country-layout.css?v=1.0.8.15">
-+<link rel="stylesheet" href="assets/journey-layout.css?v=1.0.8.15">
-+<script src="assets/game-assets.js?v=1.0.8.15"></script>
-+<script src="assets/js/game-00.js?v=1.0.8.15"></script>
-+<script src="assets/js/game-01.js?v=1.0.8.15"></script>
-+<script src="assets/js/game-02.js?v=1.0.8.15"></script>
-+<script src="assets/js/game-03.js?v=1.0.8.15"></script>
-+<script src="assets/js/game-04.js?v=1.0.8.15"></script>
-+<script src="assets/js/game-05.js?v=1.0.8.15"></script>
-+<script src="assets/js/game-06.js?v=1.0.8.15"></script>
-+<script src="assets/js/game-07.js?v=1.0.8.15"></script>
-+<script src="assets/js/game-08.js?v=1.0.8.15"></script>
-+<script src="assets/js/game-09.js?v=1.0.8.15"></script>
-+<script src="assets/js/game-10.js?v=1.0.8.15"></script>
-+<script src="assets/js/game-11.js?v=1.0.8.15"></script>
-+<script src="assets/js/game-12.js?v=1.0.8.15"></script>
-+<script src="assets/js/game-13.js?v=1.0.8.15"></script>
-+<script src="assets/js/game-14.js?v=1.0.8.15"></script>
-+<script src="assets/js/game-15.js?v=1.0.8.15"></script>
-+<script src="assets/js/game-16.js?v=1.0.8.15"></script>
-+<script src="assets/js/game-17.js?v=1.0.8.15"></script>
-+<script src="assets/js/game-18.js?v=1.0.8.15"></script>
-+<script src="assets/js/game-19.js?v=1.0.8.15"></script>
-+<script src="assets/js/game-20.js?v=1.0.8.15"></script>
-+<script src="assets/js/game-21.js?v=1.0.8.15"></script>
-+<script src="assets/js/game-22.js?v=1.0.8.15"></script>
-+<script src="assets/js/game-23.js?v=1.0.8.15"></script>
-+<script src="assets/js/game-24.js?v=1.0.8.15"></script>
-+<script src="assets/js/game-25.js?v=1.0.8.15"></script>
-+<script src="assets/js/game-26.js?v=1.0.8.15"></script>
-+<script src="assets/js/game-27.js?v=1.0.8.15"></script>
-+<script src="assets/js/game-28.js?v=1.0.8.15"></script>
-+<script src="assets/js/game-29.js?v=1.0.8.15"></script>
++<link rel="stylesheet" href="assets/styles.css?v=1.0.8.16">
++<link rel="stylesheet" href="assets/book-style.css?v=1.0.8.16">
++<link rel="stylesheet" href="assets/country-layout.css?v=1.0.8.16">
++<link rel="stylesheet" href="assets/journey-layout.css?v=1.0.8.16">
++<script src="assets/game-assets.js?v=1.0.8.16"></script>
++<script src="assets/js/game-00.js?v=1.0.8.16"></script>
++<script src="assets/js/game-01.js?v=1.0.8.16"></script>
++<script src="assets/js/game-02.js?v=1.0.8.16"></script>
++<script src="assets/js/game-03.js?v=1.0.8.16"></script>
++<script src="assets/js/game-04.js?v=1.0.8.16"></script>
++<script src="assets/js/game-05.js?v=1.0.8.16"></script>
++<script src="assets/js/game-06.js?v=1.0.8.16"></script>
++<script src="assets/js/game-07.js?v=1.0.8.16"></script>
++<script src="assets/js/game-08.js?v=1.0.8.16"></script>
++<script src="assets/js/game-09.js?v=1.0.8.16"></script>
++<script src="assets/js/game-10.js?v=1.0.8.16"></script>
++<script src="assets/js/game-11.js?v=1.0.8.16"></script>
++<script src="assets/js/game-12.js?v=1.0.8.16"></script>
++<script src="assets/js/game-13.js?v=1.0.8.16"></script>
++<script src="assets/js/game-14.js?v=1.0.8.16"></script>
++<script src="assets/js/game-15.js?v=1.0.8.16"></script>
++<script src="assets/js/game-16.js?v=1.0.8.16"></script>
++<script src="assets/js/game-17.js?v=1.0.8.16"></script>
++<script src="assets/js/game-18.js?v=1.0.8.16"></script>
++<script src="assets/js/game-19.js?v=1.0.8.16"></script>
++<script src="assets/js/game-20.js?v=1.0.8.16"></script>
++<script src="assets/js/game-21.js?v=1.0.8.16"></script>
++<script src="assets/js/game-22.js?v=1.0.8.16"></script>
++<script src="assets/js/game-23.js?v=1.0.8.16"></script>
++<script src="assets/js/game-24.js?v=1.0.8.16"></script>
++<script src="assets/js/game-25.js?v=1.0.8.16"></script>
++<script src="assets/js/game-26.js?v=1.0.8.16"></script>
++<script src="assets/js/game-27.js?v=1.0.8.16"></script>
++<script src="assets/js/game-28.js?v=1.0.8.16"></script>
++<script src="assets/js/game-29.js?v=1.0.8.16"></script>
