@@ -54,6 +54,9 @@ def apply_release(directory, meta, patch=PATCH):
     require_inventory(directory, meta["before"])
     subprocess.run(["git", "apply", "--unidiff-zero", "--whitespace=nowarn", str(patch)],
                    cwd=directory, check=True)
+    if patch.stem == "release-ready":
+        from split_assets import materialize
+        materialize(directory)
     manifest = directory / "assets/manifest.json"
     data = json.loads(manifest.read_bytes())
     data["htmlBytes"] = (directory / "index.html").stat().st_size
@@ -82,44 +85,47 @@ if __name__ == "__main__":
     parser.add_argument("--narrow-screen", action="store_true")
     parser.add_argument("--short-menu", action="store_true")
     parser.add_argument("--compact-dialogues", action="store_true")
+    parser.add_argument("--release-ready", action="store_true")
     args = parser.parse_args()
     info = json.loads(META.read_bytes())
     patch = PATCH
     stages = []
-    if args.shop_practice or args.scene_captions or args.learning_album or args.startup or args.viewport or args.panorama or args.playfield or args.branches or args.evening or args.pagination or args.objects or args.lighting or args.light_edges or args.weather_frames or args.narrow_screen or args.short_menu or args.compact_dialogues:
+    if args.shop_practice or args.scene_captions or args.learning_album or args.startup or args.viewport or args.panorama or args.playfield or args.branches or args.evening or args.pagination or args.objects or args.lighting or args.light_edges or args.weather_frames or args.narrow_screen or args.short_menu or args.compact_dialogues or args.release_ready:
         stages.append("shop-practice")
-    if args.scene_captions or args.learning_album or args.startup or args.viewport or args.panorama or args.playfield or args.branches or args.evening or args.pagination or args.objects or args.lighting or args.light_edges or args.weather_frames or args.narrow_screen or args.short_menu or args.compact_dialogues:
+    if args.scene_captions or args.learning_album or args.startup or args.viewport or args.panorama or args.playfield or args.branches or args.evening or args.pagination or args.objects or args.lighting or args.light_edges or args.weather_frames or args.narrow_screen or args.short_menu or args.compact_dialogues or args.release_ready:
         stages.append("scene-captions")
-    if args.learning_album or args.startup or args.viewport or args.panorama or args.playfield or args.branches or args.evening or args.pagination or args.objects or args.lighting or args.light_edges or args.weather_frames or args.narrow_screen or args.short_menu or args.compact_dialogues:
+    if args.learning_album or args.startup or args.viewport or args.panorama or args.playfield or args.branches or args.evening or args.pagination or args.objects or args.lighting or args.light_edges or args.weather_frames or args.narrow_screen or args.short_menu or args.compact_dialogues or args.release_ready:
         stages.append("learning-album")
-    if args.startup or args.viewport or args.panorama or args.playfield or args.branches or args.evening or args.pagination or args.objects or args.lighting or args.light_edges or args.weather_frames or args.narrow_screen or args.short_menu or args.compact_dialogues:
+    if args.startup or args.viewport or args.panorama or args.playfield or args.branches or args.evening or args.pagination or args.objects or args.lighting or args.light_edges or args.weather_frames or args.narrow_screen or args.short_menu or args.compact_dialogues or args.release_ready:
         stages.append("startup")
-    if args.viewport or args.panorama or args.playfield or args.branches or args.evening or args.pagination or args.objects or args.lighting or args.light_edges or args.weather_frames or args.narrow_screen or args.short_menu or args.compact_dialogues:
+    if args.viewport or args.panorama or args.playfield or args.branches or args.evening or args.pagination or args.objects or args.lighting or args.light_edges or args.weather_frames or args.narrow_screen or args.short_menu or args.compact_dialogues or args.release_ready:
         stages.append("viewport")
-    if args.panorama or args.playfield or args.branches or args.evening or args.pagination or args.objects or args.lighting or args.light_edges or args.weather_frames or args.narrow_screen or args.short_menu or args.compact_dialogues:
+    if args.panorama or args.playfield or args.branches or args.evening or args.pagination or args.objects or args.lighting or args.light_edges or args.weather_frames or args.narrow_screen or args.short_menu or args.compact_dialogues or args.release_ready:
         stages.append("panorama")
-    if args.playfield or args.branches or args.evening or args.pagination or args.objects or args.lighting or args.light_edges or args.weather_frames or args.narrow_screen or args.short_menu or args.compact_dialogues:
+    if args.playfield or args.branches or args.evening or args.pagination or args.objects or args.lighting or args.light_edges or args.weather_frames or args.narrow_screen or args.short_menu or args.compact_dialogues or args.release_ready:
         stages.append("playfield")
-    if args.branches or args.evening or args.pagination or args.objects or args.lighting or args.light_edges or args.weather_frames or args.narrow_screen or args.short_menu or args.compact_dialogues:
+    if args.branches or args.evening or args.pagination or args.objects or args.lighting or args.light_edges or args.weather_frames or args.narrow_screen or args.short_menu or args.compact_dialogues or args.release_ready:
         stages.append("branches")
-    if args.evening or args.pagination or args.objects or args.lighting or args.light_edges or args.weather_frames or args.narrow_screen or args.short_menu or args.compact_dialogues:
+    if args.evening or args.pagination or args.objects or args.lighting or args.light_edges or args.weather_frames or args.narrow_screen or args.short_menu or args.compact_dialogues or args.release_ready:
         stages.append("evening")
-    if args.pagination or args.objects or args.lighting or args.light_edges or args.weather_frames or args.narrow_screen or args.short_menu or args.compact_dialogues:
+    if args.pagination or args.objects or args.lighting or args.light_edges or args.weather_frames or args.narrow_screen or args.short_menu or args.compact_dialogues or args.release_ready:
         stages.append("pagination")
-    if args.objects or args.lighting or args.light_edges or args.weather_frames or args.narrow_screen or args.short_menu or args.compact_dialogues:
+    if args.objects or args.lighting or args.light_edges or args.weather_frames or args.narrow_screen or args.short_menu or args.compact_dialogues or args.release_ready:
         stages.append("objects")
-    if args.lighting or args.light_edges or args.weather_frames or args.narrow_screen or args.short_menu or args.compact_dialogues:
+    if args.lighting or args.light_edges or args.weather_frames or args.narrow_screen or args.short_menu or args.compact_dialogues or args.release_ready:
         stages.append("lighting")
-    if args.light_edges or args.weather_frames or args.narrow_screen or args.short_menu or args.compact_dialogues:
+    if args.light_edges or args.weather_frames or args.narrow_screen or args.short_menu or args.compact_dialogues or args.release_ready:
         stages.append("light-edges")
-    if args.weather_frames or args.narrow_screen or args.short_menu or args.compact_dialogues:
+    if args.weather_frames or args.narrow_screen or args.short_menu or args.compact_dialogues or args.release_ready:
         stages.append("weather-frames")
-    if args.narrow_screen or args.short_menu or args.compact_dialogues:
+    if args.narrow_screen or args.short_menu or args.compact_dialogues or args.release_ready:
         stages.append("narrow-screen")
-    if args.short_menu or args.compact_dialogues:
+    if args.short_menu or args.compact_dialogues or args.release_ready:
         stages.append("short-menu")
-    if args.compact_dialogues:
+    if args.compact_dialogues or args.release_ready:
         stages.append("compact-dialogues")
+    if args.release_ready:
+        stages.append("release-ready")
     for stage in stages:
         update = json.loads((FILES / (stage + ".json")).read_bytes())
         info = {"pages": info["pages"], "before": {**info["before"], **info["changes"]}, **update}
