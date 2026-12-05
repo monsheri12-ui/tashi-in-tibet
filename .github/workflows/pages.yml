@@ -3,7 +3,7 @@ name: Publish Tashi to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: [.github/workflows/pages.yml, patches/school-dialogue.patch, patches/cinema-cashier.patch, patches/location-labels.patch, patches/object-labels.patch, patches/purchases.patch, patches/dining-room.patch, patches/venues.patch, patches/release-integrity.patch, patches/release-integrity.json, patches/verified_release.py, patches/shop-practice.patch, patches/shop-practice.json, patches/scene-captions.json, patches/scene-captions.patch, patches/learning-album.patch, patches/learning-album.json, patches/deploy-uploaded-pages.cjs, patches/startup.patch, patches/startup.json, patches/viewport.patch, patches/viewport.json, patches/panorama.patch, patches/panorama.json, patches/playfield.patch, patches/playfield.json, patches/branches.patch, patches/branches.json, patches/evening.patch, patches/evening.json, patches/pagination.patch, patches/pagination.json, patches/objects.patch, patches/objects.json, patches/lighting.patch, patches/lighting.json, patches/light-edges.patch, patches/light-edges.json, patches/weather-frames.patch, patches/weather-frames.json, patches/narrow-screen.patch, patches/narrow-screen.json, patches/short-menu.patch, patches/short-menu.json, patches/compact-dialogues.patch, patches/compact-dialogues.json, patches/release-ready.patch, patches/release-ready.json, patches/split_assets.py, patches/weekly_language.py]
+    paths: [.github/workflows/pages.yml, patches/school-dialogue.patch, patches/cinema-cashier.patch, patches/location-labels.patch, patches/object-labels.patch, patches/purchases.patch, patches/dining-room.patch, patches/venues.patch, patches/release-integrity.patch, patches/release-integrity.json, patches/verified_release.py, patches/shop-practice.patch, patches/shop-practice.json, patches/scene-captions.json, patches/scene-captions.patch, patches/learning-album.patch, patches/learning-album.json, patches/deploy-uploaded-pages.cjs, patches/startup.patch, patches/startup.json, patches/viewport.patch, patches/viewport.json, patches/panorama.patch, patches/panorama.json, patches/playfield.patch, patches/playfield.json, patches/branches.patch, patches/branches.json, patches/evening.patch, patches/evening.json, patches/pagination.patch, patches/pagination.json, patches/objects.patch, patches/objects.json, patches/lighting.patch, patches/lighting.json, patches/light-edges.patch, patches/light-edges.json, patches/weather-frames.patch, patches/weather-frames.json, patches/narrow-screen.patch, patches/narrow-screen.json, patches/short-menu.patch, patches/short-menu.json, patches/compact-dialogues.patch, patches/compact-dialogues.json, patches/release-ready.patch, patches/release-ready.json, patches/split_assets.py, patches/weekly_language.py, patches/calendar-visual.json, patches/calendar_visual_update.py, patches/narrow-scene.css]
   workflow_dispatch:
 
 permissions:
@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.event_name != 'push' || github.event.before != '9aeecccb59ce101aba27c0555cfd72cec85ccda0'
+    if: github.event_name != 'push' || github.event.before != 'fdabe4c073584fb9d0b93318de4e2b9bdb6958aa'
     runs-on: macos-15
     environment:
       name: github-pages
@@ -784,6 +784,9 @@ jobs:
       - name: Verify startup, saved progress and coloring assets
         run: python3 school-update/patches/verified_release.py --release-ready dist
 
+      - name: Verify the tested scene and transport changes
+        run: python3 school-update/patches/verified_release.py --calendar-visual dist
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
@@ -805,7 +808,7 @@ jobs:
             await publish({ github, context, core });
 
   publish-verified-release:
-    if: github.event_name == 'push' && github.event.before == '9aeecccb59ce101aba27c0555cfd72cec85ccda0'
+    if: github.event_name == 'push' && github.event.before == 'fdabe4c073584fb9d0b93318de4e2b9bdb6958aa'
     runs-on: ubuntu-24.04
     environment:
       name: github-pages
@@ -817,7 +820,7 @@ jobs:
           persist-credentials: false
           path: release-source
       - name: Apply the update to the verified previous public release
-        run: python3 release-source/patches/verified_release.py --release-ready --from-pages dist
+        run: python3 release-source/patches/verified_release.py --calendar-visual --from-pages dist
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         id: upload
