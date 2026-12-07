@@ -13,8 +13,8 @@ def inventory_hash(root):
     manifest = json.dumps(files, sort_keys=True, separators=(",", ":")).encode()
     return len(files), hashlib.sha256(manifest).hexdigest()
 
-def apply_update(root):
-    package = json.loads(gzip.decompress(base64.b64decode(PAYLOAD.read_text())))
+def apply_update(root, payload=PAYLOAD):
+    package = json.loads(gzip.decompress(base64.b64decode(payload.read_text())))
     if inventory_hash(root)[1] != package["from"]:
         raise ValueError("The base game differs from the verified previous release")
     for name, operations in package["files"].items():

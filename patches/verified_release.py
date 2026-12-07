@@ -145,3 +145,5 @@ if __name__ == "__main__":
         apply_update(args.directory)
         from tashi_hints import apply_update as apply_hints
         apply_hints(args.directory)
+        from tashi_room_release import apply_update as apply_room_release
+        apply_room_release(args.directory)
