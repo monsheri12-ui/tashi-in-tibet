@@ -149,3 +149,5 @@ if __name__ == "__main__":
         apply_room_release(args.directory)
         from tashi_line_release import apply_update as apply_line_release
         apply_line_release(args.directory)
+        from tashi_reviewed_release import apply_update as apply_reviewed_release
+        apply_reviewed_release(args.directory)
