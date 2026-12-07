@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.event_name != 'push' || (github.event.before != 'fdabe4c073584fb9d0b93318de4e2b9bdb6958aa' && github.event.before != '88d82b05a0400c0a193746cc84c03c4a84b0a8e1')
+    if: github.event_name != 'push' || (github.event.before != 'fdabe4c073584fb9d0b93318de4e2b9bdb6958aa' && github.event.before != '88d82b05a0400c0a193746cc84c03c4a84b0a8e1' && github.event.before != '41345b9ee4fb6af44022076402e63c6197d90108')
     runs-on: macos-15
     environment:
       name: github-pages
@@ -808,7 +808,7 @@ jobs:
             await publish({ github, context, core });
 
   publish-verified-release:
-    if: github.event_name == 'push' && (github.event.before == 'fdabe4c073584fb9d0b93318de4e2b9bdb6958aa' || github.event.before == '88d82b05a0400c0a193746cc84c03c4a84b0a8e1')
+    if: github.event_name == 'push' && (github.event.before == 'fdabe4c073584fb9d0b93318de4e2b9bdb6958aa' || github.event.before == '88d82b05a0400c0a193746cc84c03c4a84b0a8e1' || github.event.before == '41345b9ee4fb6af44022076402e63c6197d90108')
     runs-on: ubuntu-24.04
     environment:
       name: github-pages
@@ -825,6 +825,9 @@ jobs:
       - name: Rebuild this release from the exact public bundle
         if: github.event.before == '88d82b05a0400c0a193746cc84c03c4a84b0a8e1'
         run: python3 release-source/patches/tashi_room_release.py dist
+      - name: Verify the line breakdown release from Pages
+        if: github.event.before == '41345b9ee4fb6af44022076402e63c6197d90108'
+        run: python3 release-source/patches/tashi_line_release.py dist
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         id: upload
