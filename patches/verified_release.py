@@ -143,3 +143,5 @@ if __name__ == "__main__":
     if args.calendar_visual:
         from tashi_december import apply_update
         apply_update(args.directory)
+        from tashi_hints import apply_update as apply_hints
+        apply_hints(args.directory)
