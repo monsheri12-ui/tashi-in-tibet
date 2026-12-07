@@ -140,3 +140,6 @@ if __name__ == "__main__":
     if args.from_pages:
         read_previous_site(args.directory, info)
     apply_release(args.directory, info, patch)
+    if args.calendar_visual:
+        from tashi_december import apply_update
+        apply_update(args.directory)
