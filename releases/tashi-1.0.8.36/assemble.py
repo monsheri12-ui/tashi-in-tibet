@@ -2,6 +2,7 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
+from http.client import IncompleteRead
 import gzip
 import io
 import json
@@ -71,7 +72,7 @@ def fetch(path, version, expected=None):
             if expected and digest(data)!=expected:
                 raise ValueError(f'Stale or unexpected published file: {path}')
             return data
-        except (OSError,ValueError):
+        except (IncompleteRead, OSError, ValueError):
             if attempt==3:
                 raise
             sleep(1+attempt)
