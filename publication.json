@@ -1,23 +1,25 @@
 {
   "edition": "main",
   "repository": "monsheri12-ui/tashi-in-tibet",
-  "build": "1.0.8.55-ux.10.2",
-  "baseCommit": "f19827dbc032aabd1570a657e96a176133783090",
-  "baseTree": "59d0718b74726aa04d068a7c703df81883496d90",
-  "packagePath": "releases/tashi-1.0.8.55-ux.10.2",
-  "approvedZip": "Tashi-in-Tibet-1.0.8.55-ux.10.2-main.zip",
-  "approvedZipSha256": "60a9d90ef79301324d018dc0ece2ae9ebfa50e64a633634983d8cc197d44feb4",
+  "build": "1.0.8.55-ux.11",
+  "baseCommit": "765295dfdf80f0d0278b3dbcf41525c13e08702f",
+  "baseTree": "ac17475d80f5a4ed7e38f8c78a818e91f439b78e",
+  "packagePath": "releases/tashi-1.0.8.55-ux.11",
+  "approvedZip": "Tashi-in-Tibet-1.0.8.55-ux.11-main.zip",
+  "approvedZipSha256": "4e86b91bc616be3916ff40dceb36a70cbd7cae7bad58c354c09fd68dc1048ae2",
   "targetFiles": 614,
   "changedFiles": [
     "README.txt",
     "assets/journey-layout.css",
+    "assets/js/game-02.js",
+    "assets/manifest.json",
     "build-info.json",
     "index.html"
   ],
-  "chunkCount": 2,
+  "chunkCount": 5,
   "assembledMatchesApproved": true,
-  "indexSha256": "db85829b7d2a802969fb1fe7835b527872aa7eec5abb5928b8a3f98035c15ebc",
-  "rollbackBranch": "codex/rollback-pre-ux10-2-20261209",
-  "releaseBranch": "codex/release-ux10-2-20261209",
-  "workflowFile": ".github/workflows/tashi-release-ux10-2.yml"
+  "indexSha256": "68113367ece47739ccffc1555ea7b8ed7a18970eaf85e045446a63d33556def2",
+  "rollbackBranch": "codex/rollback-pre-ux11-20261209",
+  "releaseBranch": "codex/release-ux11-20261209",
+  "workflowFile": ".github/workflows/tashi-release-ux11.yml"
 }
