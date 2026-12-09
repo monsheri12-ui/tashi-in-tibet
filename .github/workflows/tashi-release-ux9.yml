@@ -1,0 +1,53 @@
+name: Publish Tashi 1.0.8.55-ux.9
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/tashi-release-ux9.yml
+      - 'releases/tashi-1.0.8.55-ux.9/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            releases/tashi-1.0.8.55-ux.9
+            patches
+      - name: Assemble and verify the tested game
+        run: python3 releases/tashi-1.0.8.55-ux.9/assemble.py assemble releases/tashi-1.0.8.55-ux.9 dist
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        id: upload
+        with:
+          path: dist
+          include-hidden-files: true
+      - name: Confirm this is still the current release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+      - name: Deploy the verified game
+        id: deployment
+        uses: actions/github-script@v8
+        env:
+          PAGES_ARTIFACT_ID: ${{ steps.upload.outputs.artifact_id }}
+        with:
+          script: |
+            const publish = require('./patches/deploy-uploaded-pages.cjs');
+            await publish({ github, context, core });
